@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/sections.css">
   <link rel="stylesheet" href="css/remake.css">
+  <link rel="stylesheet" href="css/kit.css">
 </head>
 <body class="locked">
 
@@ -50,10 +51,8 @@
   </div>
 </div>
 
-<!-- ============================== SHUTTER ================================== -->
-<svg class="shutter" id="shutter" aria-hidden="true" focusable="false"><path class="shutter-fill" fill-rule="evenodd"/><path class="shutter-seams"/><path class="shutter-edge"/></svg>
-<div class="static-fx" aria-hidden="true"></div>
-<div class="static-fx static-fx-b" aria-hidden="true"></div>
+<!-- ============================== FIXED GRAIN ============================== -->
+<div class="grain" aria-hidden="true"></div>
 
 <!-- ============================== FIXED CHROME ============================== -->
 <div class="frame-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -162,20 +161,20 @@
       </div>
     </div>
 
-    <div class="pillars reveal">
-      <article class="pillar">
+    <div class="pillars">
+      <article class="pillar" data-pop>
         <span class="pillar-n" aria-hidden="true">01</span>
         <span class="pillar-k">The places</span>
         <h3>Built by hand. Left to rot.</h3>
         <p>Six sites with a history. No procedural maps.</p>
       </article>
-      <article class="pillar">
+      <article class="pillar" data-pop>
         <span class="pillar-n" aria-hidden="true">02</span>
         <span class="pillar-k">The camera</span>
         <h3>Every clip gets a grade.</h3>
         <p>Framing, stability, light, novelty, moment, length.</p>
       </article>
-      <article class="pillar">
+      <article class="pillar" data-pop>
         <span class="pillar-n" aria-hidden="true">03</span>
         <span class="pillar-k">The job</span>
         <h3>In. Shoot. Out.</h3>
@@ -343,18 +342,54 @@
       <p class="lead">Six slots, one trade-off each. A flood panel lights the whole room, and tells every caretaker in it where you are.</p>
     </div>
 
-    <div class="bench">
-      <div class="bench-left">
-        <div class="slots mono" id="gearSlots" role="tablist" aria-label="Gear slots"></div>
-        <div class="gear-grid" id="gearItems"></div>
+    <div class="rig-bench">
+      <div class="rig-stage" role="group" aria-label="Current rig, rendered gear models" data-pop="zoom">
+        <span class="rig-grid" aria-hidden="true"></span>
+        <span class="rig-glow" aria-hidden="true"></span>
+        <div class="rig-body-wrap" id="rigBodyWrap">
+          <img class="rig-body" id="rigBody" src="assets/gear/camcorder.webp" alt="Camcorder Mk I body" width="440" height="440" decoding="async">
+        </div>
+
+        <button class="rig-dock" type="button" data-dock="light" data-pop="zoom" aria-label="Pick the light slot">
+          <img data-dock-img src="assets/gear/torch.webp" alt="" width="220" height="220" decoding="async">
+          <span class="rig-dock-k">Light</span>
+          <span class="rig-dock-label" data-dock-label>Torch</span>
+        </button>
+        <button class="rig-dock" type="button" data-dock="lens" data-pop="zoom" aria-label="Pick the lens slot">
+          <img data-dock-img src="assets/gear/standard.webp" alt="" width="220" height="220" decoding="async">
+          <span class="rig-dock-k">Lens</span>
+          <span class="rig-dock-label" data-dock-label>Standard</span>
+        </button>
+        <button class="rig-dock is-empty" type="button" data-dock="tool" data-pop="zoom" aria-label="Pick the tool slot">
+          <img data-dock-img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='34' fill='none' stroke='%23d0e0d8' stroke-opacity='.34' stroke-width='1.5' stroke-dasharray='5 6'/%3E%3Cpath d='M37 50h26' stroke='%23e9e4d6' stroke-opacity='.6' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E" alt="" width="220" height="220" decoding="async">
+          <span class="rig-dock-k">Tool</span>
+          <span class="rig-dock-label" data-dock-label>Travel Light</span>
+        </button>
+        <button class="rig-dock" type="button" data-dock="support" data-pop="zoom" aria-label="Pick the support slot">
+          <img data-dock-img src="assets/gear/tripod.webp" alt="" width="220" height="220" decoding="async">
+          <span class="rig-dock-k">Support</span>
+          <span class="rig-dock-label" data-dock-label>Tripod</span>
+        </button>
+        <button class="rig-dock" type="button" data-dock="van" data-pop="zoom" aria-label="Pick the van slot">
+          <img data-dock-img src="assets/gear/stock.webp" alt="" width="220" height="220" decoding="async">
+          <span class="rig-dock-k">Van</span>
+          <span class="rig-dock-label" data-dock-label>Stock Van</span>
+        </button>
+        <span class="rig-hint mono" aria-hidden="true">Pick a dock to swap gear</span>
       </div>
-      <aside class="loadout" aria-live="polite">
+
+      <aside class="loadout" aria-live="polite" data-pop="right">
         <div class="loadout-head"><span>Loadout</span><span id="loadoutCount">6 of 6 slots</span></div>
         <ul class="loadout-list" id="loadoutList"></ul>
         <div class="loadout-stats" id="loadoutStats"></div>
         <p class="loadout-note" id="gearNote">Stock kit. Quiet, cheap, limited.</p>
-        <div class="loadout-foot"><span>Tip</span><span>Swap slots to see the stats change.</span></div>
+        <div class="loadout-foot"><span>Last swap</span><span id="swapLog">Stock loadout</span></div>
       </aside>
+
+      <div class="rig-picker" data-pop>
+        <div class="rig-tabs" id="gearSlots" role="tablist" aria-label="Gear slots"></div>
+        <div class="rig-items" id="gearItems"></div>
+      </div>
     </div>
   </div>
 </section>
@@ -391,10 +426,10 @@
           </div>
         </div>
 
-        <div class="feed-stats reveal">
-          <div><strong>1,000</strong><span>views unlocks ad share</span></div>
-          <div><strong>×2.5</strong><span>max trend multiplier</span></div>
-          <div><strong>4–6</strong><span>trips per gear tier</span></div>
+        <div class="feed-stats">
+          <div data-pop="zoom"><strong>1,000</strong><span>views unlocks ad share</span></div>
+          <div data-pop="zoom"><strong>×2.5</strong><span>max trend multiplier</span></div>
+          <div data-pop="zoom"><strong>4–6</strong><span>trips per gear tier</span></div>
         </div>
       </div>
 
@@ -433,9 +468,9 @@
 
     <div class="roles" id="roles"><!-- rendered by main.js --></div>
 
-    <p class="crew-solo serif reveal"><em>Solo works too. A tripod and a selfie grip cover every clip type. Someone still has to hold the light.</em></p>
+    <p class="crew-solo serif" data-pop="left"><em>Solo works too. A tripod and a selfie grip cover every clip type. Someone still has to hold the light.</em></p>
 
-    <div class="crew-cta reveal">
+    <div class="crew-cta" data-pop="zoom">
       <a class="btn btn-solid btn-xl magnetic" href="https://www.roblox.com/" target="_blank" rel="noopener" data-wishlist>
         <span class="btn-label"><span>Add to wishlist on Roblox</span></span>
       </a>
@@ -459,7 +494,7 @@
       <p class="footer-tag">A co-op urbex game on Roblox</p>
     </div>
     <div class="footer-cols">
-      <div class="footer-col">
+      <div class="footer-col" data-pop>
         <span class="footer-k">Sections</span>
         <a href="#pitch" data-nav>The game</a>
         <a href="#places" data-nav>The places</a>
@@ -468,13 +503,13 @@
         <a href="#feed" data-nav>The feed</a>
         <a href="#crew" data-nav>The crew</a>
       </div>
-      <div class="footer-col">
+      <div class="footer-col" data-pop>
         <span class="footer-k">Elsewhere</span>
         <a href="https://www.roblox.com/" target="_blank" rel="noopener" data-wishlist>Roblox</a>
         <a href="#footer" data-anomaly-open>Unconfirmed anomaly log</a>
         <a href="#top" data-nav>Back to start</a>
       </div>
-      <div class="footer-col">
+      <div class="footer-col" data-pop>
         <span class="footer-k">Easter egg</span>
         <p class="footer-egg">Type <kbd>L</kbd><kbd>E</kbd><kbd>N</kbd><kbd>S</kbd> somewhere on the page.</p>
         <p class="footer-egg">Or press <kbd>R</kbd> to rewind the tape.</p>

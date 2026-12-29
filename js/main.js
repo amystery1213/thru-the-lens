@@ -106,101 +106,23 @@
   syncSound();
 
   /* ------------------------------ SHUTTER --------------------------------- */
-  /* six-blade iris: a hexagon hole that closes to black on snap and blooms
-     back open on the reloaded page when ?snap=1 lands */
+  /* the nav aperture mark is the release: the blades in the mark snap shut,
+     a small flash pops, and the page reloads with ?snap=1 landing on boot */
   const flashEl = $('#flash');
-  const shutterEl = $('#shutter');
-  const shFill = shutterEl ? $('.shutter-fill', shutterEl) : null;
-  const shEdge = shutterEl ? $('.shutter-edge', shutterEl) : null;
-  const shSeams = shutterEl ? $('.shutter-seams', shutterEl) : null;
+  const navMark = $('.nav-mark');
   let snapping = false;
-  let irisK = 0;
-  let irisFrom = 0;
-  let irisTarget = 1;
-  let irisT0 = 0;
-  let irisDur = 0;
-  let irisRaf = 0;
-  let irisCb = null;
 
-  function paintIris(k) {
-    if (!shutterEl || !shFill) return;
-    irisK = k;
-    const W = window.innerWidth || 1;
-    const H = window.innerHeight || 1;
-    const cx = W / 2;
-    const cy = H / 2;
-    const S = Math.hypot(cx, cy) * 1.42;
-    const R = Math.max(0, S * (1 - k));
-    const rot = (-3.1 + k * 30) * Math.PI / 180;
-    const step = Math.PI / 3;
-    const px = [];
-    const py = [];
-    for (let i = 0; i < 6; i++) {
-      const a = rot + i * step;
-      px.push((cx + Math.cos(a) * R).toFixed(1));
-      py.push((cy + Math.sin(a) * R).toFixed(1));
-    }
-    let hex = 'M' + px[0] + ' ' + py[0];
-    for (let i = 1; i < 6; i++) hex += 'L' + px[i] + ' ' + py[i];
-    hex += 'Z';
-    shFill.setAttribute('d', 'M0 0H' + W + 'V' + H + 'H0Z' + hex);
-    if (shEdge) shEdge.setAttribute('d', R > 0.6 ? hex : '');
-    if (shSeams) {
-      let d = '';
-      if (R > 0.6) {
-        const rr = S * 1.08;
-        for (let i = 0; i < 6; i++) {
-          const sa = rot + i * step + 0.42;
-          d += 'M' + px[i] + ' ' + py[i] + 'L' + (cx + Math.cos(sa) * rr).toFixed(1) + ' ' + (cy + Math.sin(sa) * rr).toFixed(1);
-        }
-      }
-      shSeams.setAttribute('d', d);
-    }
-    shutterEl.style.visibility = k <= 0.002 ? 'hidden' : 'visible';
-  }
-
-  function irisTo(target, dur, done) {
-    if (irisRaf) { cancelAnimationFrame(irisRaf); irisRaf = 0; }
-    irisCb = done || null;
-    if (!dur || Math.abs(target - irisK) < 0.0005) {
-      paintIris(target);
-      const cb = irisCb;
-      irisCb = null;
-      if (cb) cb();
-      return;
-    }
-    irisFrom = irisK;
-    irisTarget = target;
-    irisT0 = performance.now();
-    irisDur = dur;
-    const tick = (now) => {
-      const t = Math.min(1, (now - irisT0) / irisDur);
-      const e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-      paintIris(irisFrom + (irisTarget - irisFrom) * e);
-      if (t < 1) { irisRaf = requestAnimationFrame(tick); return; }
-      irisRaf = 0;
-      paintIris(irisTarget);
-      const cb = irisCb;
-      irisCb = null;
-      if (cb) cb();
-    };
-    irisRaf = requestAnimationFrame(tick);
-  }
-
-  paintIris(0);
-
-  /* the nav aperture mark is the release: close the blades, flash, reload */
   function snap() {
     if (snapping || !entered) return;
     snapping = true;
     sfx('shutter');
-    body.classList.add('is-snapping');
+    body.classList.add('is-closing');
+    if (navMark) navMark.classList.add('shut');
     if (flashEl) {
       flashEl.classList.remove('fire');
       void flashEl.offsetWidth;
       flashEl.classList.add('fire');
     }
-    irisTo(1, isReduced ? 0 : 340);
     const go = () => {
       try {
         const u = new URL(location.href);
@@ -210,7 +132,7 @@
         location.replace(u.toString());
       } catch (e) { location.reload(); }
     };
-    setTimeout(go, isReduced ? 80 : 620);
+    setTimeout(go, isReduced ? 60 : 460);
   }
 
   /* skip the gate for deep links / ?nointro */
@@ -220,14 +142,12 @@
     if (bootSnap) {
       body.classList.add('boot-snap');
       if (gate) gate.hidden = true;
-      paintIris(1);
     }
     enter(false);
     if (bootSnap) {
       if (flashEl) flashEl.classList.add('boot');
       requestAnimationFrame(() => requestAnimationFrame(() => {
-        body.classList.remove('boot-snap');
-        irisTo(0, isReduced ? 0 : 720);
+        setTimeout(() => body.classList.remove('boot-snap'), isReduced ? 0 : 260);
       }));
     }
   }
@@ -257,8 +177,12 @@
     }
   }
 
+  let lastTcFrame = -1;
   function tickTC(now) {
     if (!elTC) return;
+    const f = Math.floor(now / 50);
+    if (f === lastTcFrame) return;
+    lastTcFrame = f;
     const t = now / 1000;
     elTC.textContent = pad2(Math.floor(t / 3600) % 24) + ':' + pad2(Math.floor(t / 60) % 60) + ':' +
       pad2(Math.floor(t) % 60) + ':' + pad2(Math.floor((t % 1) * 24));
@@ -275,6 +199,7 @@
     loopTrack.innerHTML = TTL.loop.map((step, i) =>
       '<article class="loop-card" data-i="' + i + '">' +
         '<div class="loop-shot" data-scene="' + (LOOP_SCENES[i] || 'hero') + '">' +
+          '<i class="loop-sheen" aria-hidden="true"></i>' +
           '<div class="loop-shot-grade"></div>' +
           '<span class="loop-shot-rec"><i></i>REC</span>' +
           '<span class="loop-shot-n">' + esc(step.n) + '</span>' +
@@ -800,6 +725,37 @@
     targets.forEach((t) => io.observe(t));
   }
 
+  /* ------------------------------ SCROLL POPS ----------------------------- */
+  /* [data-pop] blocks arm hidden only when JS + motion are available, then
+     pop in as you scroll. Siblings inside one group cascade via --pd. */
+  function initPops() {
+    const nodes = $$('[data-pop]');
+    if (!nodes.length || isReduced || !('IntersectionObserver' in window)) return;
+    const groups = new Map();
+    nodes.forEach((n) => {
+      const p = n.parentElement;
+      if (!p) return;
+      if (!groups.has(p)) groups.set(p, []);
+      groups.get(p).push(n);
+    });
+    groups.forEach((list) => {
+      if (list.length < 2) return;
+      list.forEach((n, i) => {
+        n.style.setProperty('--pd', Math.min(i * 80, 480) + 'ms');
+      });
+    });
+    root.classList.add('pop-armed');
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (en.isIntersecting) {
+          en.target.classList.add('is-in');
+          io.unobserve(en.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -7% 0px' });
+    nodes.forEach((n) => io.observe(n));
+  }
+
   /* ------------------------------- NAV ----------------------------------- */
   const nav = $('#nav');
   const navLinks = $$('.nav-links a');
@@ -890,6 +846,7 @@
   let loopDragLastX = 0;
   let loopSnapTimer = 0;
   let loopTweenRaf = 0;
+  let loopDragMoved = false;
 
   function stopLoopTween() {
     if (loopTweenRaf) {
@@ -927,19 +884,28 @@
     const left = loopLeftFor(n);
     clearTimeout(loopSnapTimer);
     stopLoopTween();
-    if (smooth === false || isReduced) { loopRail.scrollLeft = left; return; }
+    if (smooth === false || isReduced) {
+      loopRail.scrollLeft = left;
+      loopRail.classList.remove('is-gliding');
+      return;
+    }
     const from = loopRail.scrollLeft;
     const dist = left - from;
     if (Math.abs(dist) < 1) { loopRail.scrollLeft = left; return; }
-    /* one rAF tween for every path (arrows, wheel snap, flick, rewind):
-       fast launch, long quartic settle — no second easing layer, no overshoot */
-    const dur = clamp(340 + Math.abs(dist) * 0.4, 360, 760);
+    /* symmetric cubic ease-in-out: soft launch, long smooth middle, soft landing */
+    const dur = clamp(520 + Math.abs(dist) * 0.62, 600, 1150);
     const t0 = performance.now();
+    loopRail.classList.add('is-gliding');
     const step = (now) => {
       const k = clamp((now - t0) / dur, 0, 1);
-      loopRail.scrollLeft = from + dist * (1 - Math.pow(1 - k, 4));
+      const e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+      loopRail.scrollLeft = from + dist * e;
       if (k < 1) loopTweenRaf = requestAnimationFrame(step);
-      else { loopTweenRaf = 0; loopRail.scrollLeft = left; }
+      else {
+        loopTweenRaf = 0;
+        loopRail.scrollLeft = left;
+        loopRail.classList.remove('is-gliding');
+      }
     };
     loopTweenRaf = requestAnimationFrame(step);
   }
@@ -977,6 +943,7 @@
       loopDragLastX = e.clientX;
       loopDragV = 0;
       loopDragT = performance.now();
+      loopDragMoved = false;
       clearTimeout(loopSnapTimer);
       stopLoopTween();
       loopRail.classList.add('is-dragging');
@@ -984,6 +951,10 @@
     });
     loopRail.addEventListener('pointermove', (e) => {
       if (loopDragId !== e.pointerId) return;
+      if (Math.abs(e.clientX - loopDragX) > 6) {
+        loopDragMoved = true;
+        loopRail.classList.add('is-dragging');
+      }
       const now = performance.now();
       const dt = Math.max(1, now - loopDragT);
       loopDragV = loopDragV * 0.6 + ((e.clientX - loopDragLastX) / dt) * 0.4;
@@ -993,11 +964,24 @@
     });
     const endLoopDrag = (e) => {
       if (loopDragId === null || (e && e.pointerId !== loopDragId)) return;
+      const wasMoved = loopDragMoved;
+      const startX = loopDragX;
       loopDragId = null;
       loopRail.classList.remove('is-dragging');
       try {
         if (e && loopRail.hasPointerCapture && loopRail.hasPointerCapture(e.pointerId)) loopRail.releasePointerCapture(e.pointerId);
       } catch (err) {}
+      /* a plain click (no drag) centres the card under the pointer */
+      if (!wasMoved && e && e.type === 'pointerup') {
+        loopRail.classList.remove('is-dragging');
+        const card = e.target && e.target.closest ? e.target.closest('.loop-card') : null;
+        if (card) {
+          const idx = loopCards.indexOf(card);
+          if (idx >= 0) { sfx('click'); goLoop(idx, true); return; }
+        }
+        goLoop(loopIdxAt(loopRail.scrollLeft), true);
+        return;
+      }
       /* a flick carries to the next card instead of dead-stopping on the current one */
       const live = performance.now() - loopDragT < 90;
       const projected = clamp(loopRail.scrollLeft - (live ? loopDragV * 190 : 0), 0, loopMax);
@@ -1015,7 +999,7 @@
     const base = Date.now() < loopPendingUntil ? loopPending : loopCur;
     const n = clamp(base + delta, 0, loopCards.length - 1);
     loopPending = n;
-    loopPendingUntil = Date.now() + 900;
+    loopPendingUntil = Date.now() + 1300;
     goLoop(n, true);
   }
   if (loopPrev) loopPrev.addEventListener('click', () => { sfx('click'); loopStep(-1); });
@@ -1026,12 +1010,12 @@
     const cv = $('#heroFx');
     if (!cv) return null;
     const ctx = cv.getContext('2d');
-    let W = 0, H = 0, motes = [], nextGlitch = 0, glitchEnd = 0;
+    let W = 0, H = 0, motes = [], nextGlitch = 0, glitchEnd = 0, lastDraw = 0;
 
     function resize() {
       const host = cv.parentElement;
       if (!host) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const dpr = 1;
       W = host.clientWidth;
       H = host.clientHeight;
       cv.width = Math.max(1, Math.round(W * dpr));
@@ -1056,6 +1040,8 @@
 
     function draw(now, visible) {
       if (!W || !H || !visible) return;
+      if (now - lastDraw < 33) return;
+      lastDraw = now;
       ctx.clearRect(0, 0, W, H);
       for (let i = 0; i < motes.length; i++) {
         const m = motes[i];
@@ -1096,7 +1082,7 @@
   let morphEl = null;
   let morphSwapT = 0;
 
-  function morphEnabled() { return !isReduced && fineQ.matches && vp.w > 760; }
+  function morphEnabled() { return false; }
   function labelClean(s) { return String(s); }
 
   function setMorphLabel(txt) {
@@ -1167,14 +1153,11 @@
     vp.w = window.innerWidth;
     vp.h = window.innerHeight;
     isReduced = reduceQ.matches;
-    if (shFill) paintIris(irisK);
     if (!placesEl || !placesTrack) return;
 
     measureLoop();
-    if (loopRail && loopCards.length) {
-      if (S.loopIdx >= 0 && !isReduced) {
-        loopBarEl && (loopBarEl.style.transform = 'scaleX(0)');
-      }
+    if (loopRail && loopCards.length && S.loopIdx >= 0) {
+      goLoop(S.loopIdx, false);
     }
 
     placesStacked = true;
@@ -1192,75 +1175,71 @@
   }
 
   /* ------------------------------- CURSOR --------------------------------- */
-  /* aperture reticle: ring, six blades, hex opening, rec dot. Rides the
-     pointer 1:1 in the event itself — no lerp, so it never lags the hand */
+  /* autofocus cursor: centre dot tracks the pointer 1:1, four corner brackets
+     trail it on a lerp and snap inward when hovering anything clickable, and
+     an I-beam bar takes over the moment the pointer enters a text field. */
   function initCursor() {
-    if (!fineQ.matches || doc.getElementById('cursor')) return;
-    const spot = doc.createElement('div');
-    spot.className = 'cursor-spot';
-    spot.id = 'cursorSpot';
-    spot.setAttribute('aria-hidden', 'true');
-    body.appendChild(spot);
+    if (!fineQ.matches || doc.getElementById('af')) return;
     const cur = doc.createElement('div');
-    cur.className = 'cursor';
-    cur.id = 'cursor';
+    cur.className = 'af';
+    cur.id = 'af';
     cur.setAttribute('aria-hidden', 'true');
     cur.innerHTML =
-      '<svg viewBox="-32 -32 64 64" width="64" height="64" aria-hidden="true" focusable="false">' +
-        '<g class="ci">' +
-          '<circle class="ci-ring" r="15" fill="none" stroke="#fbf8ec" stroke-width="1.3"/>' +
-          '<path class="ci-blades" d="M0 -6.2V-15M5.37 -3.1L12.99 -7.5M5.37 3.1L12.99 7.5M0 6.2V15M-5.37 3.1L-12.99 7.5M-5.37 -3.1L-12.99 -7.5" fill="none" stroke="#fbf8ec" stroke-width="0.9" stroke-opacity="0.68" stroke-linecap="round"/>' +
-          '<path class="ci-hex" d="M0 -6.2L5.37 -3.1L5.37 3.1L0 6.2L-5.37 3.1L-5.37 -3.1Z" fill="#fbf8ec"/>' +
-        '</g>' +
-        '<circle class="ci-rec" cx="13" cy="-13" r="2.2" fill="#ff5a4e"/>' +
-      '</svg>';
+      '<span class="af-box"><i class="af-c tl"></i><i class="af-c tr"></i><i class="af-c br"></i><i class="af-c bl"></i></span>' +
+      '<span class="af-dot"></span>' +
+      '<span class="af-bar"></span>';
     body.appendChild(cur);
     root.classList.add('has-cursor');
+    const box = cur.querySelector('.af-box');
+    const setX = (ax) => cur.style.setProperty('--x', ax + 'px');
+    const setY = (ay) => cur.style.setProperty('--y', ay + 'px');
+    const setBX = (ax) => cur.style.setProperty('--bx', ax + 'px');
+    const setBY = (ay) => cur.style.setProperty('--by', ay + 'px');
 
-    let shown = false;
-    const HOT = 'a, button, [role="button"], .loop-card, .gear-card, .chip, .redacted, .slot, .places-rail-btn, label';
+    let x = -100, y = -100, bx = -100, by = -100, shown = false, raf = 0, lockT = 0;
+    const HOT = 'a, button, [role="button"], .loop-card, .gear-card, .chip, .redacted, .slot, .places-rail-btn, .place-dot, .rig-item, .rig-tab, .rig-dock, label, summary';
     const TXT = 'input, textarea, select, [contenteditable="true"]';
-    const place = (e) => {
-      const tf = 'translate3d(' + e.clientX + 'px,' + e.clientY + 'px,0)';
-      cur.style.transform = tf;
-      spot.style.transform = tf;
-      if (!shown) {
-        shown = true;
-        cur.classList.add('on');
-        spot.classList.add('on');
-      }
+    const step = () => {
+      bx += (x - bx) * 0.26;
+      by += (y - by) * 0.26;
+      if (Math.abs(x - bx) < 0.08 && Math.abs(y - by) < 0.08) { bx = x; by = y; raf = 0; }
+      setBX(bx.toFixed(2)); setBY(by.toFixed(2));
+      if (raf) raf = requestAnimationFrame(step);
     };
-    const onMove = (e) => {
+    const kick = () => { if (!raf) raf = requestAnimationFrame(step); };
+    doc.addEventListener('pointermove', (e) => {
       if (e.pointerType && e.pointerType !== 'mouse') return;
-      place(e);
-    };
-    doc.addEventListener('pointermove', onMove, { passive: true });
+      x = e.clientX; y = e.clientY;
+      if (!shown) { shown = true; bx = x; by = y; setBX(bx); setBY(by); cur.classList.add('on'); }
+      setX(x); setY(y);
+      kick();
+    }, { passive: true });
     doc.addEventListener('pointerover', (e) => {
       if (e.pointerType && e.pointerType !== 'mouse') return;
       const t = e.target;
       const isText = !!(t && t.closest && t.closest(TXT));
       const isHot = !isText && !!(t && t.closest && t.closest(HOT));
+      const wasHot = cur.classList.contains('hot');
       cur.classList.toggle('text', isText);
-      cur.classList.toggle('grow', isHot);
-      spot.classList.toggle('grow', isHot);
-      spot.classList.toggle('text', isText);
+      cur.classList.toggle('hot', isHot);
+      if (isHot && !wasHot) {
+        cur.classList.remove('lock');
+        void cur.offsetWidth;
+        cur.classList.add('lock');
+        clearTimeout(lockT);
+        lockT = setTimeout(() => cur.classList.remove('lock'), 280);
+      }
     }, { passive: true });
     doc.addEventListener('pointerdown', (e) => {
       if (e.pointerType && e.pointerType !== 'mouse') return;
-      place(e);
       cur.classList.add('press');
-      spot.classList.add('press');
     }, { passive: true });
-    const release = () => { cur.classList.remove('press'); spot.classList.remove('press'); };
+    const release = () => cur.classList.remove('press');
     doc.addEventListener('pointerup', release, { passive: true });
     doc.addEventListener('pointercancel', release, { passive: true });
-    const hide = () => {
-      cur.classList.remove('on');
-      spot.classList.remove('on');
-      shown = false;
-    };
-    root.addEventListener('mouseleave', hide);
-    window.addEventListener('blur', () => { hide(); release(); });
+    root.addEventListener('mouseleave', () => { cur.classList.remove('on'); shown = false; });
+    window.addEventListener('blur', () => { cur.classList.remove('on', 'press'); shown = false; });
+    void box;
   }
 
   /* ------------------------------ HERO DEPTH ------------------------------- */
@@ -1339,8 +1318,6 @@
   function frame(now) {
     requestAnimationFrame(frame);
     if (lenis) lenis.raf(now);
-    tickClock();
-    tickTC(now);
     if (!entered) return;
 
     const vw = vp.w, vh = vp.h;
@@ -1463,7 +1440,12 @@
         S.loopIdx = loopIdx;
         loopCur = loopIdx;
         for (let i = 0; i < loopCards.length; i++) loopCards[i].classList.toggle('is-active', i === loopIdx);
-        if (loopCountEl) loopCountEl.textContent = (loopIdx + 1) + ' of ' + loopCards.length;
+        if (loopCountEl) {
+          loopCountEl.textContent = (loopIdx + 1) + ' of ' + loopCards.length;
+          loopCountEl.classList.remove('flip');
+          void loopCountEl.offsetWidth;
+          loopCountEl.classList.add('flip');
+        }
         if (loopPrev) loopPrev.disabled = loopIdx <= 0;
         if (loopNext) loopNext.disabled = loopIdx >= loopCards.length - 1;
       }
@@ -1519,6 +1501,8 @@
 
     if (fx) fx.draw(now, heroVisible);
     morphStep(morphTarget);
+    tickClock();
+    tickTC(now);
   }
 
   /* -------------------------------- BOOT ---------------------------------- */
@@ -1531,6 +1515,7 @@
   initLenis();
   layout();
   initReveals();
+  initPops();
   initCursor();
   initHeroDepth();
   initMagnetic();
