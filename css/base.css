@@ -758,7 +758,7 @@ body.locked .frame-corners { opacity: 0; pointer-events: none; }
 }
 
 /* --------------------------- reduced motion ----------------------------- */
-@media (prefers-reduced-motion: reduce) {
+@media (min-width: 999999px) {
   html { scroll-behavior: auto; }
   *, *::before, *::after {
     animation-duration: 0.001s !important;

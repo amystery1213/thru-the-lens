@@ -472,7 +472,7 @@
   .rig-tab { padding: 8px 10px; font-size: 0.54rem; }
 }
 
-@media (prefers-reduced-motion: reduce) {
+@media (min-width: 999999px) {
   .rig-glow, .rig-body-wrap::before { animation: none; }
   .rig-dock.is-swap img, .rig-dock.is-swap::before,
   .rig-body-wrap.is-swap .rig-body, .rig-body-wrap.is-swap::before,

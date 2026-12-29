@@ -25,10 +25,10 @@
     'A light flickers overhead',
     'Footsteps on the floor above'
   ];
-  const ANOMALY_TEXT = [
-    'Anomaly: something moved on its own',
-    'Anomaly: nobody is there',
-    'Anomaly: the room changed'
+  const ODD_TEXT = [
+    'Something moved on its own',
+    'Nobody is there',
+    'The room changed'
   ];
   const BAR_KEY = { framing: 'FRM', stability: 'STB', light: 'LGT', novelty: 'NOV', moment: 'MOM', length: 'LEN' };
 
@@ -167,7 +167,7 @@
     const rare = Math.random() < 0.3;
     const plan = [];
     plan.push({ t: 1.0 + Math.random() * 1.4, type: 'moment', text: pick(MOMENT_TEXT), done: false });
-    if (rare) plan.push({ t: 3.3 + Math.random() * 1.5, type: 'anomaly', text: pick(ANOMALY_TEXT), done: false });
+    if (rare) plan.push({ t: 3.3 + Math.random() * 1.5, type: 'anomaly', text: pick(ODD_TEXT), done: false });
     if (Math.random() < 0.75) plan.push({ t: 6.1 + Math.random() * 1.9, type: 'moment', text: pick(MOMENT_TEXT), done: false });
     roll = {
       source: source,
@@ -328,9 +328,9 @@
           addEvent(ev.text, 'warn');
           if (inside) {
             roll.anomalyCaptured = true;
-            addEvent('Anomaly in frame', 'good');
+            addEvent('Caught it in frame', 'good');
           } else {
-            addEvent('Anomaly not in frame', 'warn');
+            addEvent('Missed it, out of frame', 'warn');
           }
         }
       }
@@ -405,13 +405,8 @@
     startRoll('pointer');
   }
 
-  function modalOpen() {
-    const m = $('anomalyModal');
-    return !!(m && m.classList.contains('show'));
-  }
-
   function onKeyDown(e) {
-    if (e.defaultPrevented || modalOpen()) return;
+    if (e.defaultPrevented) return;
     if (e.code === 'Space' || e.key === ' ') {
       if (reportOpen || e.repeat) return;
       const tag = (document.activeElement && document.activeElement.tagName) || '';

@@ -228,7 +228,8 @@
     const prevItem = findItem(slotId, state.equipped[slotId]);
     const nextItem = findItem(slotId, itemId);
     state.equipped[slotId] = itemId;
-    sfxClick();
+    if (TTL.Audio && TTL.Audio.sfx && TTL.Audio.sfx.equip) TTL.Audio.sfx.equip();
+    else sfxClick();
     renderItems(itemId);
     renderLoadout(slotId);
     if (slotId === 'body') swapBody(true);

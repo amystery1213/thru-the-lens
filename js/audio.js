@@ -1,6 +1,7 @@
 /* ==========================================================================
-   THRU THE LENS — synthesized ambient + SFX (Web Audio, zero assets)
-   low drone · filtered wind · tape hiss · distant thumps · UI sounds
+   THRU THE LENS — synthesized room tone + mechanical SFX (Web Audio, zero assets)
+   room tone: low rumble · mains hum · tape hiss · rare structural creaks
+   one-shots: mechanical ticks · mount clacks · shutter · stamp · glitch
    ========================================================================== */
 (function () {
   'use strict';
@@ -11,7 +12,7 @@
   let master = null;
   let on = false;
   let ambient = null;
-  let thumpTimer = 0;
+  let creakTimer = 0;
 
   function ensureCtx() {
     if (!AC) return null;
@@ -45,116 +46,101 @@
     return buf;
   }
 
-  function scheduleThump() {
-    clearTimeout(thumpTimer);
-    if (!on || !ctx) return;
-    const wait = 8000 + Math.random() * 12000;
-    thumpTimer = setTimeout(function () {
-      if (on && ctx) {
-        const t = ctx.currentTime;
-        const o = ctx.createOscillator();
-        o.type = 'sine';
-        o.frequency.setValueAtTime(48 + Math.random() * 16, t);
-        o.frequency.exponentialRampToValueAtTime(30, t + 0.5);
-        const g = ctx.createGain();
-        g.gain.setValueAtTime(0.0001, t);
-        g.gain.exponentialRampToValueAtTime(0.2, t + 0.035);
-        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.85);
-        o.connect(g);
-        g.connect(master);
-        o.start(t);
-        o.stop(t + 0.9);
-      }
-      scheduleThump();
-    }, wait);
+  /* cached one-shot noise beds so short bursts never allocate per call */
+  const noiseCache = {};
+  function noiseOnce(brown) {
+    const key = brown ? 'b' : 'w';
+    if (!noiseCache[key]) noiseCache[key] = noiseBuffer(0.8, !!brown);
+    return noiseCache[key];
   }
 
+  /* ------------------------------- ROOM TONE ------------------------------ */
+  /* flat, unmodulated bed: sub rumble, faint mains hum, tape hiss. No swell,
+     no wind. Occasional high-Q creaks keep it from feeling like a dead loop. */
   function startAmbient() {
     if (!ctx || ambient) return;
     const t = ctx.currentTime;
     const nodes = [];
 
-    // low drone (55 Hz + a detuned fifth-ish partial)
-    const drone = ctx.createGain();
-    drone.gain.setValueAtTime(0.0001, t);
-    drone.gain.linearRampToValueAtTime(0.16, t + 3.2);
-    const lp = ctx.createBiquadFilter();
-    lp.type = 'lowpass';
-    lp.frequency.value = 150;
-    lp.Q.value = 0.6;
-    const o1 = ctx.createOscillator();
-    o1.type = 'sine';
-    o1.frequency.value = 55;
-    const o2 = ctx.createOscillator();
-    o2.type = 'triangle';
-    o2.frequency.value = 82.6;
-    const o2g = ctx.createGain();
-    o2g.gain.value = 0.3;
-    o1.connect(lp);
-    o2.connect(o2g);
-    o2g.connect(lp);
-    lp.connect(drone);
-    drone.connect(master);
-    o1.start(t);
-    o2.start(t);
-    nodes.push(o1, o2);
+    /* 1 · low room rumble */
+    const rumble = ctx.createBufferSource();
+    rumble.buffer = noiseBuffer(7, true);
+    rumble.loop = true;
+    const rumbleLp = ctx.createBiquadFilter();
+    rumbleLp.type = 'lowpass';
+    rumbleLp.frequency.value = 105;
+    rumbleLp.Q.value = 0.4;
+    const rumbleG = ctx.createGain();
+    rumbleG.gain.setValueAtTime(0.0001, t);
+    rumbleG.gain.linearRampToValueAtTime(0.085, t + 2.6);
+    rumble.connect(rumbleLp);
+    rumbleLp.connect(rumbleG);
+    rumbleG.connect(master);
+    rumble.start(t);
+    nodes.push(rumble);
 
-    // slow swell on the drone
-    const lfo = ctx.createOscillator();
-    lfo.frequency.value = 0.07;
-    const lfoG = ctx.createGain();
-    lfoG.gain.value = 0.055;
-    lfo.connect(lfoG);
-    lfoG.connect(drone.gain);
-    lfo.start(t);
-    nodes.push(lfo);
+    /* 2 · mains hum: 60 Hz with its harmonics, steady */
+    const humG = ctx.createGain();
+    humG.gain.setValueAtTime(0.0001, t);
+    humG.gain.linearRampToValueAtTime(0.05, t + 2.2);
+    const humLp = ctx.createBiquadFilter();
+    humLp.type = 'lowpass';
+    humLp.frequency.value = 420;
+    [60, 120, 180].forEach(function (hz, i) {
+      const o = ctx.createOscillator();
+      o.type = 'sine';
+      o.frequency.value = hz;
+      const g = ctx.createGain();
+      g.gain.value = i === 0 ? 0.5 : (i === 1 ? 0.34 : 0.10);
+      o.connect(g);
+      g.connect(humLp);
+      o.start(t);
+      nodes.push(o);
+    });
+    humLp.connect(humG);
+    humG.connect(master);
 
-    // brown-noise wind through a bandpass, breathing
-    const wind = ctx.createBufferSource();
-    wind.buffer = noiseBuffer(5, true);
-    wind.loop = true;
-    const bp = ctx.createBiquadFilter();
-    bp.type = 'bandpass';
-    bp.frequency.value = 330;
-    bp.Q.value = 0.55;
-    const windG = ctx.createGain();
-    windG.gain.value = 0.1;
-    const wlfo = ctx.createOscillator();
-    wlfo.frequency.value = 0.045;
-    const wlfoG = ctx.createGain();
-    wlfoG.gain.value = 0.05;
-    wlfo.connect(wlfoG);
-    wlfoG.connect(windG.gain);
-    wind.connect(bp);
-    bp.connect(windG);
-    windG.connect(master);
-    wind.start(t);
-    wlfo.start(t);
-    nodes.push(wind, wlfo);
-
-    // tape hiss
+    /* 3 · tape hiss, high and quiet */
     const hiss = ctx.createBufferSource();
-    hiss.buffer = noiseBuffer(3, false);
+    hiss.buffer = noiseBuffer(4, false);
     hiss.loop = true;
     const hp = ctx.createBiquadFilter();
     hp.type = 'highpass';
-    hp.frequency.value = 5200;
+    hp.frequency.value = 5600;
     const hissG = ctx.createGain();
-    hissG.gain.value = 0.011;
+    hissG.gain.setValueAtTime(0.0001, t);
+    hissG.gain.linearRampToValueAtTime(0.012, t + 1.8);
     hiss.connect(hp);
     hp.connect(hissG);
     hissG.connect(master);
     hiss.start(t);
     nodes.push(hiss);
 
+    /* 4 · room air: fixed broadband whisper, no movement */
+    const air = ctx.createBufferSource();
+    air.buffer = noiseBuffer(5, false);
+    air.loop = true;
+    const airBp = ctx.createBiquadFilter();
+    airBp.type = 'bandpass';
+    airBp.frequency.value = 1400;
+    airBp.Q.value = 0.35;
+    const airG = ctx.createGain();
+    airG.gain.setValueAtTime(0.0001, t);
+    airG.gain.linearRampToValueAtTime(0.012, t + 2.6);
+    air.connect(airBp);
+    airBp.connect(airG);
+    airG.connect(master);
+    air.start(t);
+    nodes.push(air);
+
     ambient = { nodes: nodes };
-    scheduleThump();
+    scheduleCreak();
   }
 
   function stopAmbient(delay) {
     const cur = ambient;
     ambient = null;
-    clearTimeout(thumpTimer);
+    clearTimeout(creakTimer);
     if (!cur || !ctx) return;
     setTimeout(function () {
       cur.nodes.forEach(function (n) {
@@ -162,6 +148,38 @@
         try { n.disconnect(); } catch (e) {}
       });
     }, delay || 0);
+  }
+
+  /* rare structural creak: 18–40 s apart, narrow band, falls in pitch */
+  function scheduleCreak() {
+    clearTimeout(creakTimer);
+    if (!on || !ctx) return;
+    const wait = 18000 + Math.random() * 22000;
+    creakTimer = setTimeout(function () {
+      if (on && ctx) {
+        const t = ctx.currentTime;
+        const base = 300 + Math.random() * 520;
+        const src = ctx.createBufferSource();
+        src.buffer = noiseOnce(true);
+        src.loop = true;
+        const f = ctx.createBiquadFilter();
+        f.type = 'bandpass';
+        f.Q.value = 16 + Math.random() * 16;
+        const dur = 0.3 + Math.random() * 0.22;
+        f.frequency.setValueAtTime(base, t);
+        f.frequency.exponentialRampToValueAtTime(base * (0.55 + Math.random() * 0.25), t + dur);
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.03 + Math.random() * 0.025, t + 0.05);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        src.connect(f);
+        f.connect(g);
+        g.connect(master);
+        src.start(t, Math.random() * 0.3);
+        src.stop(t + dur + 0.08);
+      }
+      scheduleCreak();
+    }, wait);
   }
 
   function enable() {
@@ -172,7 +190,7 @@
     const t = c.currentTime;
     master.gain.cancelScheduledValues(t);
     master.gain.setValueAtTime(Math.max(master.gain.value, 0.0001), t);
-    master.gain.linearRampToValueAtTime(0.6, t + 1.1);
+    master.gain.linearRampToValueAtTime(0.6, t + 0.9);
     startAmbient();
     return true;
   }
@@ -183,8 +201,8 @@
     const t = ctx.currentTime;
     master.gain.cancelScheduledValues(t);
     master.gain.setValueAtTime(Math.max(master.gain.value, 0.0001), t);
-    master.gain.linearRampToValueAtTime(0.0001, t + 0.3);
-    stopAmbient(320);
+    master.gain.linearRampToValueAtTime(0.0001, t + 0.25);
+    stopAmbient(260);
   }
 
   function toggle() {
@@ -193,7 +211,7 @@
     return on;
   }
 
-  /* ------------------------------- one-shots ------------------------------ */
+  /* ------------------------------- ONE-SHOTS ------------------------------- */
   function beep(freq, at, dur, type, vol, slideTo) {
     const o = ctx.createOscillator();
     o.type = type || 'sine';
@@ -201,7 +219,7 @@
     if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, at + dur);
     const g = ctx.createGain();
     g.gain.setValueAtTime(0.0001, at);
-    g.gain.exponentialRampToValueAtTime(vol, at + 0.008);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), at + 0.004);
     g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
     o.connect(g);
     g.connect(master);
@@ -209,41 +227,67 @@
     o.stop(at + dur + 0.02);
   }
 
+  /* short filtered noise tick; offset randomises within the cached bed */
   function burst(at, dur, freq, q, vol, brown) {
     const src = ctx.createBufferSource();
-    src.buffer = noiseBuffer(Math.max(0.12, dur + 0.05), !!brown);
+    src.buffer = noiseOnce(!!brown);
+    src.loop = true;
     const f = ctx.createBiquadFilter();
     f.type = 'bandpass';
     f.frequency.setValueAtTime(freq, at);
     f.Q.value = q || 1;
     const g = ctx.createGain();
     g.gain.setValueAtTime(0.0001, at);
-    g.gain.exponentialRampToValueAtTime(vol, at + 0.01);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), at + 0.003);
     g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
     src.connect(f);
     f.connect(g);
     g.connect(master);
-    src.start(at);
-    src.stop(at + dur + 0.05);
+    src.start(at, Math.random() * 0.45);
+    src.stop(at + dur + 0.03);
+  }
+
+  /* mechanical switch tick: contact noise + tiny pitched resonance + body
+     thump. frequency jitter keeps repeat clicks from sounding machine-gunned */
+  function tick(at, weight, pitch) {
+    const j = 0.9 + Math.random() * 0.2;
+    const p = pitch * j;
+    burst(at, 0.014 + weight * 0.008, 4200 / p, 4.6, 0.16 + weight * 0.1);
+    burst(at + 0.011, 0.012, 6200 / p, 6.0, 0.06 + weight * 0.04);
+    beep(1720 * p, at, 0.026 + weight * 0.01, 'triangle', 0.05, 840 * p);
+    beep(340 * p, at, 0.04 + weight * 0.02, 'sine', 0.075, 205 * p);
   }
 
   const sfx = {
+    /* light switch tick, fires on every button, tab, chip, arrow */
     click: function () {
       if (!ctx || !on) return;
+      tick(ctx.currentTime, 0.35, 1);
+    },
+    /* heavier two-stage clack: gear going onto the mount */
+    equip: function () {
+      if (!ctx || !on) return;
       const t = ctx.currentTime;
-      beep(1200, t, 0.05, 'square', 0.035, 520);
+      burst(t, 0.055, 820, 1.1, 0.24);
+      beep(185, t, 0.085, 'sine', 0.22, 82);
+      beep(330, t + 0.015, 0.07, 'triangle', 0.035, 470);
+      burst(t + 0.1, 0.024, 3100, 5.0, 0.18);
+      beep(1480, t + 0.1, 0.028, 'triangle', 0.045, 860);
+      beep(260, t + 0.1, 0.05, 'sine', 0.07, 170);
     },
     recStart: function () {
       if (!ctx || !on) return;
       const t = ctx.currentTime;
-      beep(660, t, 0.07, 'sine', 0.07);
-      beep(990, t + 0.09, 0.09, 'sine', 0.07);
+      tick(t, 0.7, 0.78);
+      beep(880, t + 0.07, 0.06, 'sine', 0.055);
+      beep(1320, t + 0.14, 0.075, 'sine', 0.045);
     },
     recStop: function () {
       if (!ctx || !on) return;
       const t = ctx.currentTime;
-      beep(560, t, 0.09, 'sine', 0.065, 420);
-      beep(320, t + 0.1, 0.13, 'sine', 0.06);
+      beep(1320, t, 0.055, 'sine', 0.045, 880);
+      beep(660, t + 0.07, 0.09, 'sine', 0.05, 440);
+      tick(t + 0.16, 0.7, 0.7);
     },
     glitch: function () {
       if (!ctx || !on) return;
@@ -262,20 +306,21 @@
     declassify: function () {
       if (!ctx || !on) return;
       const t = ctx.currentTime;
-      beep(240, t, 0.18, 'triangle', 0.05, 720);
-      beep(1320, t + 0.16, 0.14, 'sine', 0.05);
+      burst(t, 0.11, 2600, 0.6, 0.09);
+      beep(420, t, 0.11, 'triangle', 0.04, 760);
     },
     /* mechanical camera shutter: curtain tick, mirror slap, curtain close */
     shutter: function () {
       if (!ctx || !on) return;
       const t = ctx.currentTime;
-      burst(t, 0.045, 3400, 2.2, 0.26);
-      beep(1900, t, 0.03, 'square', 0.06, 900);
-      burst(t + 0.008, 0.09, 420, 0.7, 0.2, true);
-      beep(170, t + 0.012, 0.12, 'sine', 0.32, 58);
-      burst(t + 0.13, 0.05, 2500, 2.6, 0.16);
-      beep(1250, t + 0.13, 0.035, 'square', 0.04, 640);
-      burst(t + 0.15, 0.07, 300, 0.6, 0.1, true);
+      burst(t, 0.04, 3600, 2.4, 0.26);
+      beep(2050, t, 0.026, 'square', 0.055, 980);
+      burst(t + 0.008, 0.085, 430, 0.7, 0.2, true);
+      beep(176, t + 0.012, 0.115, 'sine', 0.3, 60);
+      beep(860, t + 0.03, 0.07, 'triangle', 0.022, 800);
+      burst(t + 0.125, 0.044, 2700, 2.8, 0.17);
+      beep(1380, t + 0.128, 0.03, 'square', 0.038, 700);
+      burst(t + 0.148, 0.065, 310, 0.6, 0.1, true);
     }
   };
 

@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="css/sections.css">
   <link rel="stylesheet" href="css/remake.css">
   <link rel="stylesheet" href="css/kit.css">
+  <link rel="stylesheet" href="css/polish.css">
 </head>
 <body class="locked">
 
@@ -172,7 +173,7 @@
         <span class="pillar-n" aria-hidden="true">02</span>
         <span class="pillar-k">The camera</span>
         <h3>Every clip gets a grade.</h3>
-        <p>Framing, stability, light, novelty, moment, length.</p>
+        <p>The moment you stop recording, the clip is scored. Sharp frame, steady hands, something worth seeing.</p>
       </article>
       <article class="pillar" data-pop>
         <span class="pillar-n" aria-hidden="true">03</span>
@@ -194,7 +195,7 @@
     <div class="loop-head reveal">
       <span class="loop-kicker">How one run goes</span>
       <h3 class="display-2">FROM THE HUB TO THE FEED.</h3>
-      <p class="loop-sub">A full trip runs 15 to 25 minutes. Drag the strip, scroll it, or use the arrows below.</p>
+      <p class="loop-sub">A full trip takes 15 to 25 minutes. Drag the strip, scroll it with the wheel, or use the arrows.</p>
     </div>
   </div>
 
@@ -253,15 +254,15 @@
   <div class="wrap">
     <div class="sec-head reveal">
       <span class="sec-num"><b>03</b>The camera</span>
-      <span class="sec-side">6 axes, 1 grade</span>
+      <span class="sec-side">One clip, one grade</span>
     </div>
 
     <div class="camera-head reveal">
       <h2 class="display" id="camera-title">
-        <span class="mline"><span>ROLL IT.</span></span>
-        <span class="mline"><span>IT GRADES <em class="serif">itself</em>.</span></span>
+        <span class="mline"><span>HOLD THE FRAME.</span></span>
+        <span class="mline"><span>THEN LET IT <em class="serif">roll</em>.</span></span>
       </h2>
-      <p class="lead">Stop rolling, get a score. Six axes, one letter grade. High grades go to the feed; the rest sell as raw footage.</p>
+      <p class="lead">Aim the viewfinder at something worth shooting and let the tape run. When you stop, the clip gets a letter grade. High grades go on the feed. The rest sell as raw footage.</p>
     </div>
 
     <!-- interactive viewfinder -->
@@ -283,7 +284,7 @@
         <div class="vf-events" id="vfEvents" aria-hidden="true"></div>
         <div class="vf-bars mono" id="vfBars" aria-hidden="true"></div>
 
-        <div class="vf-prompt" id="vfPrompt"><span>Move to aim</span><span>Hold click or space to roll</span></div>
+        <div class="vf-prompt" id="vfPrompt"><span>Move to aim</span><span>Hold click or space to record</span></div>
 
         <div class="vf-report" id="vfReport" hidden>
           <div class="vf-report-in">
@@ -302,7 +303,7 @@
       </div>
       <div class="vf-controls">
         <button class="vf-torch-btn" id="vfTorchBtn" type="button">Torch <kbd>L</kbd></button>
-        <span class="vf-controls-note">Live demo. Scored with the real rules.</span>
+        <span class="vf-controls-note">Live demo. Same rules as the game.</span>
       </div>
     </div>
 
@@ -317,10 +318,10 @@
       </ul>
 
       <div class="grades-row reveal">
-        <span><b class="g g-s">S</b> 90+ <em>on-trend banger</em></span>
+        <span><b class="g g-s">S</b> 90+ <em>goes straight to the top</em></span>
         <span><b class="g g-a">A</b> 75–89 <em>strong short</em></span>
-        <span><b class="g g-b">B</b> 55–74 <em>raw-footage money</em></span>
-        <span><b class="g g-c">C</b> under 55 <em>junk</em></span>
+        <span><b class="g g-b">B</b> 55–74 <em>sells as raw footage</em></span>
+        <span><b class="g g-c">C</b> under 55 <em>dead take</em></span>
       </div>
     </div>
   </div>
@@ -506,20 +507,21 @@
       <div class="footer-col" data-pop>
         <span class="footer-k">Elsewhere</span>
         <a href="https://www.roblox.com/" target="_blank" rel="noopener" data-wishlist>Roblox</a>
-        <a href="#footer" data-anomaly-open>Unconfirmed anomaly log</a>
         <a href="#top" data-nav>Back to start</a>
+        <a href="#crew" data-nav>Wishlist</a>
       </div>
       <div class="footer-col" data-pop>
-        <span class="footer-k">Easter egg</span>
-        <p class="footer-egg">Type <kbd>L</kbd><kbd>E</kbd><kbd>N</kbd><kbd>S</kbd> somewhere on the page.</p>
-        <p class="footer-egg">Or press <kbd>R</kbd> to rewind the tape.</p>
-        <p class="footer-egg">Open any site still and flip all six with <kbd>←</kbd><kbd>→</kbd>.</p>
+        <span class="footer-k">Controls</span>
+        <p class="footer-egg"><kbd>R</kbd> winds the tape back to the start.</p>
+        <p class="footer-egg"><kbd>P</kbd> or the lens mark snaps the shutter.</p>
+        <p class="footer-egg"><kbd>←</kbd><kbd>→</kbd> flips between sites when a still is open.</p>
+        <p class="footer-egg"><kbd>L</kbd> toggles the torch in the camera demo.</p>
       </div>
     </div>
   </div>
   <div class="wrap footer-base">
     <span>© 2026 Thru The Lens</span>
-    <span>A Zen production</span>
+    <span>Made by aMystery</span>
     <span>Made for Roblox</span>
   </div>
 </footer>
@@ -573,25 +575,6 @@
   </div>
 </div>
 
-<!-- ============================== ANOMALY MODAL ============================== -->
-<div class="modal" id="anomalyModal" role="dialog" aria-modal="true" aria-labelledby="anomalyTitle" hidden>
-  <div class="modal-bg" data-scene="room13" aria-hidden="true"></div>
-  <div class="modal-panel">
-    <div class="modal-head">
-      <div>
-        <span class="modal-k"><span class="dot dot-rec"></span> Unconfirmed anomaly log</span>
-        <h2 class="display-2" id="anomalyTitle">Things nobody can explain</h2>
-      </div>
-      <button class="modal-close" id="anomalyClose" type="button" aria-label="Close anomaly log">Close</button>
-    </div>
-    <ul class="anomaly-list" id="anomalyList"></ul>
-    <div class="modal-foot">
-      <span id="anomalyCount">0 of 6 revealed</span>
-      <span>Click a line to reveal it</span>
-    </div>
-  </div>
-</div>
-
 <!-- rewind overlay -->
 <div class="rewind" id="rewind" aria-hidden="true">
   <div class="rewind-bars"></div>
@@ -611,5 +594,6 @@
 <script src="js/feed.js" defer></script>
 <script src="js/vendor/lenis.min.js" defer></script>
 <script src="js/main.js" defer></script>
+<script src="js/polish.js" defer></script>
 </body>
 </html>

@@ -1698,7 +1698,7 @@ body.entered .hero-cue { opacity: 1; }
 }
 
 /* =========================== REDUCED MOTION ============================== */
-@media (prefers-reduced-motion: reduce) {
+@media (min-width: 999999px) {
   .hero { height: auto; }
   .hero-sticky { position: relative; height: 100svh; }
   .hero-scene, .hero-copy { transform: none !important; opacity: 1 !important; }

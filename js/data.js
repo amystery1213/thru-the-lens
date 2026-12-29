@@ -1,5 +1,5 @@
 /* ==========================================================================
-   THRU THE LENS — site data (all copy pulled from the design vault)
+   THRU THE LENS — site data (locations, loop, kit, trends, feed seed)
    ========================================================================== */
 (function () {
   'use strict';
@@ -14,7 +14,7 @@
       unlock: 'Free entry', tools: 'None needed',
       hazard: 'Groundskeeper on patrol, slippery tile, one weak deck panel',
       shots: ['Slide-tower wide over the dry pool', 'Tele down the pump-room stairwell', 'Lazy-river tunnel with roots through the ceiling', 'Snack-bar menu board, one light still flickering'],
-      anomaly: 'A single splash and ripple in the bone-dry pool. The slide lights flick once.',
+      note: 'A single splash and ripple in the bone-dry pool. The slide lights flick once.',
       tag: '#AbandonedWaterPark', hot: true
     },
     {
@@ -25,7 +25,7 @@
       unlock: '500 followers or 250 cash after your first short', tools: 'Light recommended',
       hazard: 'Torch patrol in the atrium, ceiling panels drop when bumped, shutter needs two hands',
       shots: ['Skylight shaft through drifting dust', 'Escalators leading into the dark upper floor', 'Carousel close-up: peeling horses, one bulb still on', 'Back-room corridors with staff rosters pinned up'],
-      anomaly: 'The PA crackles with half a store announcement. The mannequins change pose when you look back.',
+      note: 'The PA crackles with half a store announcement. The mannequins change pose when you look back.',
       tag: '#DeadMall', hot: false
     },
     {
@@ -36,7 +36,7 @@
       unlock: 'Sponsor note from the mall and 2K followers', tools: 'Respirator, light',
       hazard: 'Groundskeeper checks the generator, mold zones, breakers make noise',
       shots: ['Long corridor, half the lights dead', 'Flashlight sweep through the surgical room', 'Records room: shelves, one reading lamp', 'Stairwell light shaft through a broken roof panel'],
-      anomaly: 'A call-button light blinks down an empty corridor. A wheelchair rolls a foot on its own.',
+      note: 'A call-button light blinks down an empty corridor. A wheelchair rolls a foot on its own.',
       tag: '#ScaryMoments', hot: true
     },
     {
@@ -47,7 +47,7 @@
       unlock: 'Hospital intel and waders owned', tools: 'Waders, light',
       hazard: 'Track-side caretaker on a timer, deep water slows and splashes, dripping hides footsteps',
       shots: ['Platform reflection: water + dead emergency lights', 'Tunnel mouth with one far work-lamp (tele)', 'Turnstile row and ticket hall from above', 'A teammate wading through the platform with a light'],
-      anomaly: 'A distant train rumble and headlights far down the tunnel, where no track remains.',
+      note: 'A distant train rumble and headlights far down the tunnel, where no track remains.',
       tag: '#Flooded', hot: false
     },
     {
@@ -58,7 +58,7 @@
       unlock: 'Subway intel and 10K followers', tools: 'Torch or panel light, night site',
       hazard: 'Night manager with a swinging torch, wide open lot, loose rail and a sparking sign box',
       shots: ['Neon sign half-lit over the empty lot', 'Long balcony walkway: doors receding into dark', 'Room interior: unmade bed, dead blue TV glow', 'Pool at night with one underwater light still on'],
-      anomaly: 'Room 13’s TV turns on by itself. A shower runs behind a locked door.',
+      note: 'Room 13’s TV turns on by itself. A shower runs behind a locked door.',
       tag: '#LostPlaces', hot: true
     },
     {
@@ -69,7 +69,7 @@
       unlock: 'Motel intel and 25K followers', tools: 'Rope, strong light',
       hazard: 'Site watchman around the crusher house, rope access, loose rock and deep drops, total dark',
       shots: ['Quarry wall wide from the lip, fog in the pit', 'Conveyor belts catching a torch beam', 'Mine-cart rails leading into the tunnel mouth', 'Shaft descent on rope'],
-      anomaly: 'A mine-cart rolls on its own along the rails. A voice mutters up from the shaft.',
+      note: 'A mine-cart rolls on its own along the rails. A voice mutters up from the shaft.',
       tag: '#HiddenRooms', hot: true
     }
   ];
@@ -157,9 +157,11 @@
 
   TTL.posts = [
     { handle: '@dead_air.di', scene: 'subway', title: 'we walked the flooded platform at 3am', tags: ['#Flooded', '#LostPlaces'], views: 128400, grade: 'A', dur: '0:12', comment: 'bro the water moved at 0:09', hot: false },
-    { handle: '@lens.crew', scene: 'hospital', title: 'something at the end of the corridor. we ran.', tags: ['#ScaryMoments', '#HiddenRooms'], views: 1240000, grade: 'S', dur: '0:08', comment: 'ANOMALY?? unconfirmed. lock the replies', hot: true },
+    { handle: '@lens.crew', scene: 'hospital', title: 'something at the end of the corridor. we ran.', tags: ['#ScaryMoments', '#HiddenRooms'], views: 1240000, grade: 'S', dur: '0:08', comment: 'the light at the end of the corridor was on. then it wasnt', hot: true },
     { handle: '@rusted.hours', scene: 'mall', title: 'the carousel still has one bulb on', tags: ['#DeadMall', '#Unfiltered'], views: 46800, grade: 'B', dur: '0:10', comment: 'the horses look different in pic 2', hot: false },
-    { handle: '@static.kid', scene: 'motel', title: 'room 13 had the tv on. nobody booked 13.', tags: ['#LostPlaces', '#ScaryMoments'], views: 318200, grade: 'A', dur: '0:07', comment: 'no signal out there + tv is on = i’m out', hot: true }
+    { handle: '@static.kid', scene: 'motel', title: 'room 13 had the tv on. nobody booked 13.', tags: ['#LostPlaces', '#ScaryMoments'], views: 318200, grade: 'A', dur: '0:07', comment: 'no signal out there + tv is on = i’m out', hot: true },
+    { handle: '@pale.lamp', scene: 'quarry', title: 'the shaft kept going past the ladder', tags: ['#HiddenRooms', '#Unfiltered'], views: 74200, grade: 'A', dur: '0:14', comment: 'count the rungs on the way down. there are more coming up', hot: false },
+    { handle: '@soft.rewind', scene: 'waterpark', title: 'empty pool, 6am, nobody on the deck', tags: ['#AbandonedWaterPark', '#LostPlaces'], views: 21500, grade: 'B', dur: '0:09', comment: 'the slide lights blinked right at the end', hot: false }
   ];
 
   TTL.roles = [
@@ -169,20 +171,11 @@
     { id: 'talent', name: 'Talent', line: 'Gets in frame. Walks into the dark room. Slips on the wet floor. Best Moment scores.' }
   ];
 
-  TTL.anomalies = [
-    { site: 'Abandoned Water Park', text: 'A single splash and ripple in the bone-dry pool; the slide lights flick once.' },
-    { site: 'Dead Mall', text: 'PA system crackles with half a store announcement; mannequins change pose behind you.' },
-    { site: 'Derelict Hospital', text: 'A call-button light blinks down an empty corridor; a wheelchair rolls a foot on its own.' },
-    { site: 'Flooded Subway', text: 'A distant train rumble and headlights down the tunnel, where no track remains.' },
-    { site: 'Motel Resort', text: 'Room 13’s TV turns on by itself; a shower runs behind a locked door.' },
-    { site: 'Quarry Mine', text: 'A mine-cart rolls on its own along the rails; a voice mutters up from the shaft.' }
-  ];
-
   TTL.grades = {
-    S: { line: 'On-trend banger. Post it now.', min: 90 },
-    A: { line: 'Strong short. The feed will eat it up.', min: 75 },
-    B: { line: 'Usable filler. Raw-footage money.', min: 55 },
-    C: { line: 'Junk. Delete from the reel.', min: 0 }
+    S: { line: 'Top of the feed. Post it now.', min: 90 },
+    A: { line: 'Strong short. The feed will run it.', min: 75 },
+    B: { line: 'Fine as filler. Sells as raw footage.', min: 55 },
+    C: { line: 'Dead take. Cut it.', min: 0 }
   };
 
   TTL.axes = [

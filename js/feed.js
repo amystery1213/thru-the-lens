@@ -1,15 +1,27 @@
 /* ==========================================================================
    THRU THE LENS — simulated feed
    weekly hot tags → reach multiplier (×1.0 – ×2.5) → post a short → phone feed
+   story row filters the feed · likes are live · fresh posts count up
    ========================================================================== */
 (function () {
   'use strict';
   const TTL = (window.TTL = window.TTL || {});
   const $ = function (id) { return document.getElementById(id); };
   const MAX_TAGS = 3;
+  const MAX_POSTS = 7;
 
   let els = null;
   let selected = [];
+  let storyFilter = '';
+
+  const STORIES = [
+    { handle: '@lens.crew', scene: 'hospital' },
+    { handle: '@dead_air.di', scene: 'subway' },
+    { handle: '@rusted.hours', scene: 'mall' },
+    { handle: '@static.kid', scene: 'motel' },
+    { handle: '@pale.lamp', scene: 'quarry' },
+    { handle: '@soft.rewind', scene: 'waterpark' }
+  ];
 
   const SCENE_BY_TAG = {
     '#AbandonedWaterPark': 'waterpark',
@@ -63,14 +75,16 @@
     ]
   };
   const COMMENTS = [
-    'ANOMALY?? unconfirmed. lock the replies',
+    'the light at the end of the corridor was on. then it wasnt',
     'bro the water moved at 0:09',
     'the horses look different in pic 2',
     'no signal out there + tv is on = i am out',
     'how did you get in there',
     'that is a caretaker torch at 0:05',
     'watch the hallway again. second 4.',
-    'gear check?? drop the loadout'
+    'gear check?? drop the loadout',
+    'the wind in the mic is not wind',
+    'ok the ladder rungs count does not match'
   ];
 
   function fmtViews(n) {
@@ -86,6 +100,7 @@
   function buildPost(p, fresh) {
     const el = document.createElement('article');
     el.className = 'post' + (fresh ? ' fresh' : '');
+    el.setAttribute('data-handle', p.handle);
     const tagHtml = p.tags.map(function (t) { return '<span class="post-tag">' + t + '</span>'; }).join('');
     const av = p.handle.replace(/[^a-z0-9]/gi, '').slice(0, 1).toUpperCase() || 'Y';
     const likes = p.likes !== undefined ? p.likes : Math.round(p.views * 0.084);
@@ -105,8 +120,8 @@
       '<div class="post-tags">' + tagHtml + '</div>' +
       '<div class="post-stats">' +
         '<span class="views"><b>' + fmtViews(p.views) + '</b> views</span>' +
-        '<span>' + fmtViews(likes) + ' likes</span>' +
-        '<span>' + fmtViews(replies) + ' replies</span>' +
+        '<button class="post-like" type="button" aria-pressed="false" aria-label="Like this post" data-likes="' + likes + '"><b>' + fmtViews(likes) + '</b> likes</button>' +
+        '<span class="post-replies"><b>' + fmtViews(replies) + '</b> replies</span>' +
       '</div>' +
       '<div class="post-comment"><b>@' + p.commenter + '</b> ' + p.comment + '</div>';
     const media = el.querySelector('.post-media');
@@ -128,8 +143,21 @@
     requestAnimationFrame(step);
   }
 
+  function renderStories() {
+    const row = document.createElement('div');
+    row.className = 'phone-stories';
+    row.innerHTML = STORIES.map(function (s, i) {
+      const name = s.handle.replace(/^@/, '');
+      return '<button class="story" type="button" style="--h:' + (i * 58) + 'deg" data-handle="' + s.handle + '" aria-pressed="false" aria-label="Show posts from ' + s.handle + '">' +
+        '<span class="story-ring"><span class="story-av">' + name.slice(0, 1).toUpperCase() + '</span></span>' +
+        '<span class="story-name">' + name + '</span>' +
+      '</button>';
+    }).join('');
+    els.feed.appendChild(row);
+  }
+
   function renderSeed() {
-    const metas = ['2H', '5H', '1D', '3H'];
+    const metas = ['2H', '5H', '1D', '3H', '8H', '2D'];
     TTL.posts.forEach(function (p, i) {
       const el = buildPost({
         handle: p.handle,
@@ -142,7 +170,7 @@
         views: p.views,
         commenter: 'viewer_' + (11 + i * 7),
         comment: p.comment,
-        meta: metas[i] || '1D'
+        meta: p.meta || metas[i] || '1D'
       }, false);
       el.style.animationDelay = (i * 90) + 'ms';
       els.feed.appendChild(el);
@@ -171,6 +199,30 @@
       c.classList.toggle('locked', !on && n >= MAX_TAGS);
       c.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
+  }
+
+  function applyStoryFilter() {
+    els.feed.querySelectorAll('.story').forEach(function (s) {
+      const on = s.getAttribute('data-handle') === storyFilter;
+      s.classList.toggle('on', on);
+      s.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    els.feed.querySelectorAll('.post').forEach(function (post) {
+      const match = !storyFilter || post.getAttribute('data-handle') === storyFilter;
+      post.classList.toggle('filtered', !match);
+    });
+  }
+
+  function toggleLike(btn) {
+    const base = parseInt(btn.getAttribute('data-likes'), 10) || 0;
+    const on = btn.getAttribute('aria-pressed') !== 'true';
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    const b = btn.querySelector('b');
+    if (b) b.textContent = fmtViews(Math.max(0, base + (on ? 1 : 0)));
+    btn.classList.remove('pop');
+    void btn.offsetWidth;
+    btn.classList.add('pop');
+    if (TTL.Audio) TTL.Audio.sfx.click();
   }
 
   function postShort() {
@@ -204,11 +256,24 @@
       meta: 'NOW'
     };
     const el = buildPost(p, true);
-    els.feed.insertBefore(el, els.feed.firstChild);
-    while (els.feed.children.length > 7) els.feed.removeChild(els.feed.lastChild);
+    storyFilter = '';
+    applyStoryFilter();
+    const stories = els.feed.querySelector('.phone-stories');
+    els.feed.insertBefore(el, stories ? stories.nextSibling : els.feed.firstChild);
+    while (els.feed.children.length > MAX_POSTS + 1) els.feed.removeChild(els.feed.lastChild);
     els.feed.scrollTop = 0;
     const viewsEl = el.querySelector('.post-stats .views b');
     if (viewsEl) countUp(viewsEl, views, 1100);
+    const likeBtn = el.querySelector('.post-like');
+    const likeB = el.querySelector('.post-like b');
+    const repB = el.querySelector('.post-replies b');
+    const targetLikes = Math.round(views * 0.084);
+    const targetReplies = Math.max(3, Math.round(views / 1400));
+    setTimeout(function () {
+      if (likeB) countUp(likeB, targetLikes, 800);
+      if (repB) countUp(repB, targetReplies, 650);
+      if (likeBtn) likeBtn.setAttribute('data-likes', String(targetLikes));
+    }, 460);
     if (TTL.Audio) {
       TTL.Audio.sfx.stamp();
       if (grade === 'S') setTimeout(function () { TTL.Audio.sfx.declassify(); }, 240);
@@ -230,6 +295,7 @@
     if (!els.chips || !els.feed) return;
 
     renderChips();
+    renderStories();
     renderSeed();
     updateUI();
 
@@ -245,6 +311,18 @@
       }
       if (TTL.Audio) TTL.Audio.sfx.click();
       updateUI();
+    });
+
+    els.feed.addEventListener('click', function (e) {
+      const like = e.target.closest('.post-like');
+      if (like) { toggleLike(like); return; }
+      const story = e.target.closest('.story');
+      if (!story) return;
+      const h = story.getAttribute('data-handle');
+      storyFilter = storyFilter === h ? '' : h;
+      applyStoryFilter();
+      if (storyFilter) els.feed.scrollTop = 0;
+      if (TTL.Audio) TTL.Audio.sfx.click();
     });
 
     els.postBtn.addEventListener('click', postShort);

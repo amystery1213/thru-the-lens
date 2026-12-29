@@ -15,9 +15,12 @@
   const lerp = (a, b, t) => a + (b - a) * t;
   const pad2 = (n) => (n < 10 ? '0' + n : '' + n);
   const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  const reduceQ = window.matchMedia('(prefers-reduced-motion: reduce)');
+  /* Motion is always on. The OS "reduced motion" switch (Windows animation
+     effects off) used to switch every transition, pop, glide and the smooth
+     scroller off on machines that simply have visual effects disabled. */
+  let isReduced = false;
   const fineQ = window.matchMedia('(hover: hover) and (pointer: fine)');
-  let isReduced = reduceQ.matches;
+
   const sfx = (name) => {
     try { if (TTL.Audio && TTL.Audio.sfx && TTL.Audio.sfx[name]) TTL.Audio.sfx[name](); } catch (e) {}
   };
@@ -48,9 +51,15 @@
 
   function scrollToY(top, immediate) {
     if (lenis) {
+      const dist = Math.abs((window.scrollY || 0) - top);
+      const dur = clamp(0.62 + Math.sqrt(dist) * 0.0058, 0.72, 1.45);
       lenis.scrollTo(top, immediate
         ? { immediate: true, force: true }
-        : { duration: 1, easing: (t) => 1 - Math.pow(1 - t, 4) });
+        : {
+            duration: dur,
+            easing: (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2),
+            force: true
+          });
       return;
     }
     try { window.scrollTo({ top: top, behavior: (immediate || isReduced) ? 'auto' : 'smooth' }); }
@@ -215,7 +224,7 @@
     if (TTL.Scenes && TTL.Scenes.apply) TTL.Scenes.apply(loopTrack);
   }
 
-  /* ------------------------- REDACTION (anomaly copy) --------------------- */
+  /* ------------------------- REDACTION (field notes) ---------------------- */
   function redactBars(text) {
     return String(text).split(/\s+/).filter(Boolean).map((w, i) => {
       const letters = w.replace(/[^\p{L}\p{N}]/gu, '').length || w.length;
@@ -271,10 +280,10 @@
             '<div class="place-anomaly">' +
               '<button class="redacted" type="button" aria-expanded="false">' +
                 '<span class="redacted-head">' +
-                  '<span class="redacted-k"><i aria-hidden="true"></i>Unconfirmed anomaly</span>' +
-                  '<span class="redacted-cue">Click to declassify</span>' +
+                  '<span class="redacted-k"><i aria-hidden="true"></i>Field note</span>' +
+                  '<span class="redacted-cue">Tap to read</span>' +
                 '</span>' +
-                redactBlock(loc.anomaly) +
+                redactBlock(loc.note) +
               '</button>' +
             '</div>' +
             '<dl class="place-meta">' +
@@ -318,7 +327,7 @@
       btn.classList.add('revealed');
       btn.setAttribute('aria-expanded', 'true');
       const cue = $('.redacted-cue', btn);
-      if (cue) cue.textContent = 'Declassified';
+      if (cue) cue.textContent = 'Logged';
       sfx('declassify');
     });
   }
@@ -343,87 +352,6 @@
       '</article>'
     ).join('');
   }
-
-  /* -------------------------- MODAL · ANOMALIES --------------------------- */
-  const modal = $('#anomalyModal');
-  const modalList = $('#anomalyList');
-  const modalClose = $('#anomalyClose');
-  const modalCount = $('#anomalyCount');
-  const modalBg = modal ? $('.modal-bg', modal) : null;
-  let modalOpen = false;
-  let modalPainted = false;
-  let revealedCount = 0;
-  let lastFocus = null;
-  let modalHideTimer = 0;
-
-  function renderAnomalies() {
-    if (!modalList || !TTL.anomalies) return;
-    modalList.innerHTML = TTL.anomalies.map((a, i) =>
-      '<li class="anomaly-row" role="button" tabindex="0" aria-expanded="false">' +
-        '<span class="anomaly-site">Site ' + pad2(i + 1) + ', ' + esc(a.site) + '</span>' +
-        '<span class="anomaly-flag">Redacted</span>' +
-        '<span class="anomaly-body">' + redactBlock(a.text) + '</span>' +
-      '</li>'
-    ).join('');
-  }
-
-  function revealRow(row) {
-    if (!row || row.classList.contains('open')) return;
-    row.classList.add('open');
-    row.setAttribute('aria-expanded', 'true');
-    const flag = $('.anomaly-flag', row);
-    if (flag) flag.textContent = 'Revealed';
-    revealedCount++;
-    if (modalCount && TTL.anomalies) modalCount.textContent = revealedCount + ' of ' + TTL.anomalies.length + ' revealed';
-    sfx('declassify');
-  }
-
-  if (modalList) {
-    modalList.addEventListener('click', (e) => {
-      const row = e.target.closest ? e.target.closest('.anomaly-row') : null;
-      if (row) revealRow(row);
-    });
-    modalList.addEventListener('keydown', (e) => {
-      if (e.key !== 'Enter' && e.key !== ' ') return;
-      const row = e.target.closest ? e.target.closest('.anomaly-row') : null;
-      if (row) { e.preventDefault(); revealRow(row); }
-    });
-  }
-
-  function openAnomaly() {
-    if (!modal || modalOpen) return;
-    modalOpen = true;
-    if (!modalPainted && modalBg && TTL.Scenes) {
-      if (TTL.Scenes.assign) TTL.Scenes.assign(modalBg, 'room13');
-      else modalBg.style.backgroundImage = TTL.Scenes.dataUrlCss('room13');
-      modalPainted = true;
-    }
-    lastFocus = doc.activeElement;
-    modal.hidden = false;
-    void modal.offsetWidth;
-    modal.classList.add('show');
-    if (lenis) lenis.stop();
-    body.classList.add('modal-open');
-    if (modalClose) { try { modalClose.focus({ preventScroll: true }); } catch (e) {} }
-    sfx('click');
-  }
-
-  function closeAnomaly() {
-    if (!modal || !modalOpen) return;
-    modalOpen = false;
-    modal.classList.remove('show');
-    body.classList.remove('modal-open');
-    if (lenis && entered && !menuOpen) lenis.start();
-    clearTimeout(modalHideTimer);
-    modalHideTimer = setTimeout(() => { modal.hidden = true; }, 460);
-    if (lastFocus && lastFocus.focus) { try { lastFocus.focus({ preventScroll: true }); } catch (e) {} }
-  }
-
-  if (modalClose) modalClose.addEventListener('click', closeAnomaly);
-  if (modal) modal.addEventListener('click', (e) => {
-    if (e.target === modal || (e.target.classList && e.target.classList.contains('modal-bg'))) closeAnomaly();
-  });
-  $$('[data-anomaly-open]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); openAnomaly(); }));
 
   /* ----------------------------- STILL VIEWER ------------------------------ */
   /* full-frame look at any site still. arrows / strip flip through all six,
@@ -530,7 +458,7 @@
     lbOpen = false;
     lb.classList.remove('show');
     body.classList.remove('modal-open');
-    if (lenis && entered && !menuOpen && !modalOpen) lenis.start();
+    if (lenis && entered && !menuOpen) lenis.start();
     clearTimeout(lbHideTimer);
     lbHideTimer = setTimeout(() => { if (!lbOpen) lb.hidden = true; }, 420);
     if (/^#still-/.test(location.hash || '')) {
@@ -586,7 +514,7 @@
   /* ------------------------------- REWIND --------------------------------- */
   const rewind = $('#rewind');
   const rewindText = $('#rewindText');
-  const REW_WORDS = ['REWIND', 'REWINDING', 'R E W I N D', 'REWINDING'];
+  const REW_WORDS = ['REWIND', 'REWINDING', 'REWINDING.', 'REWINDING..', 'REWINDING...', '◄◄ REWIND'];
   let rewTimer = 0;
   let rewScramble = 0;
 
@@ -599,14 +527,14 @@
     rewScramble = setInterval(() => {
       i++;
       if (rewindText) rewindText.textContent = REW_WORDS[i % REW_WORDS.length];
-    }, 110);
+    }, 72);
     /* tape spool: the page itself winds back to the head while the deck rolls */
     const from = window.scrollY || 0;
     if (from > 2) {
       if (lenis) {
         lenis.scrollTo(0, {
-          duration: isReduced ? 0 : 0.95,
-          easing: (t) => 1 - Math.pow(1 - t, 4),
+          duration: isReduced ? 0 : 1.06,
+          easing: (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2),
           force: true,
           lock: true
         });
@@ -623,12 +551,12 @@
       rewind.classList.remove('on');
       body.classList.remove('is-rewinding');
       if (rewindText) { rewindText.textContent = 'REWIND'; rewindText.classList.remove('spin'); }
+      sfx('click');
       rewTimer = 0;
-    }, isReduced ? 320 : 980);
+    }, isReduced ? 320 : 1180);
   }
 
   /* ------------------------------- KEYS ----------------------------------- */
-  let keyBuf = '';
   doc.addEventListener('keydown', (e) => {
     if (e.defaultPrevented) return;
     const t = e.target;
@@ -637,7 +565,6 @@
     if (!entered) return;
     if (e.key === 'Escape') {
       if (lbOpen) closeLightbox();
-      else if (modalOpen) closeAnomaly();
       return;
     }
     if (lbOpen) {
@@ -645,16 +572,8 @@
       else if (e.key === 'ArrowLeft') { e.preventDefault(); lightboxStep(-1); }
       return;
     }
-    if (e.key.length === 1) {
-      keyBuf = (keyBuf + e.key.toLowerCase()).slice(-4);
-      if (keyBuf === 'lens') {
-        keyBuf = '';
-        if (!modalOpen) openAnomaly();
-        return;
-      }
-    }
-    if ((e.key === 'r' || e.key === 'R') && !modalOpen) triggerRewind();
-    if ((e.key === 'p' || e.key === 'P') && !modalOpen) snap();
+    if (e.key === 'r' || e.key === 'R') triggerRewind();
+    if (e.key === 'p' || e.key === 'P') snap();
   });
 
   /* --------------------------- HEADINGS · SPLIT --------------------------- */
@@ -780,7 +699,7 @@
     } else {
       menu.classList.remove('show');
       menuTimer = setTimeout(() => { menu.hidden = true; }, 420);
-      if (lenis && entered && !modalOpen) lenis.start();
+      if (lenis && entered) lenis.start();
     }
   }
   if (navToggle) navToggle.addEventListener('click', () => setMenu(!menuOpen));
@@ -837,6 +756,7 @@
   /* ------------------------------ LOOP RAIL -------------------------------- */
   let loopCenters = [];
   let loopMax = 0;
+  let loopWidth = 1;
   let loopCur = 0;
   let loopDragId = null;
   let loopDragX = 0;
@@ -847,6 +767,10 @@
   let loopSnapTimer = 0;
   let loopTweenRaf = 0;
   let loopDragMoved = false;
+  let loopWheelTarget = -1;
+  let loopWheelRaf = 0;
+  let loopWheelIdle = 0;
+  const loopPose = { lc: [], ab: [] };
 
   function stopLoopTween() {
     if (loopTweenRaf) {
@@ -855,9 +779,35 @@
     }
   }
 
+  function stopLoopWheel() {
+    if (loopWheelRaf) {
+      cancelAnimationFrame(loopWheelRaf);
+      loopWheelRaf = 0;
+    }
+    loopWheelTarget = -1;
+    clearTimeout(loopWheelIdle);
+  }
+
+  /* wheel input accumulates into one target and the rail eases toward it, so a
+     half-tick on the notched wheel slides the strip instead of jumping it */
+  function loopWheelStep() {
+    loopWheelRaf = 0;
+    if (!loopRail || loopWheelTarget < 0) return;
+    const cur = loopRail.scrollLeft;
+    const d = loopWheelTarget - cur;
+    if (Math.abs(d) < 0.5) {
+      loopRail.scrollLeft = loopWheelTarget;
+      loopWheelTarget = -1;
+      return;
+    }
+    loopRail.scrollLeft = cur + d * 0.22;
+    loopWheelRaf = requestAnimationFrame(loopWheelStep);
+  }
+
   function measureLoop() {
     if (!loopRail || !loopCards.length) return;
-    loopMax = Math.max(1, loopRail.scrollWidth - loopRail.clientWidth);
+    loopWidth = Math.max(1, loopRail.clientWidth);
+    loopMax = Math.max(1, loopRail.scrollWidth - loopWidth);
     loopCenters = loopCards.map((c) => c.offsetLeft + c.offsetWidth / 2);
   }
 
@@ -884,6 +834,7 @@
     const left = loopLeftFor(n);
     clearTimeout(loopSnapTimer);
     stopLoopTween();
+    stopLoopWheel();
     if (smooth === false || isReduced) {
       loopRail.scrollLeft = left;
       loopRail.classList.remove('is-gliding');
@@ -925,14 +876,23 @@
       const dy = e.deltaY * unit;
       if (!dy) return;
       const max = Math.max(0, loopRail.scrollWidth - loopRail.clientWidth);
-      const atStart = loopRail.scrollLeft <= 0 && dy < 0;
-      const atEnd = loopRail.scrollLeft >= max - 1 && dy > 0;
+      const base = loopWheelTarget >= 0 ? loopWheelTarget : loopRail.scrollLeft;
+      const atStart = base <= 0.5 && dy < 0;
+      const atEnd = base >= max - 0.5 && dy > 0;
       if (atStart || atEnd) return;
       e.preventDefault();
       e.stopPropagation();
       stopLoopTween();
-      loopRail.scrollLeft += dy;
-      armLoopSnap();
+      loopRail.classList.add('is-gliding');
+      loopWheelTarget = clamp(base + dy * 1.12, 0, max);
+      if (!loopWheelRaf) loopWheelRaf = requestAnimationFrame(loopWheelStep);
+      clearTimeout(loopWheelIdle);
+      loopWheelIdle = setTimeout(() => {
+        if (loopDragId !== null) return;
+        loopWheelTarget = -1;
+        loopRail.classList.remove('is-gliding');
+        goLoop(loopIdxAt(loopRail.scrollLeft), true);
+      }, 150);
     }, { passive: false });
 
     loopRail.addEventListener('pointerdown', (e) => {
@@ -946,6 +906,7 @@
       loopDragMoved = false;
       clearTimeout(loopSnapTimer);
       stopLoopTween();
+      stopLoopWheel();
       loopRail.classList.add('is-dragging');
       try { loopRail.setPointerCapture(e.pointerId); } catch (err) {}
     });
@@ -1152,7 +1113,6 @@
   function layout() {
     vp.w = window.innerWidth;
     vp.h = window.innerHeight;
-    isReduced = reduceQ.matches;
     if (!placesEl || !placesTrack) return;
 
     measureLoop();
@@ -1449,6 +1409,21 @@
         if (loopPrev) loopPrev.disabled = loopIdx <= 0;
         if (loopNext) loopNext.disabled = loopIdx >= loopCards.length - 1;
       }
+      /* card poses: distance from rail centre drives tilt, lift and fade */
+      if (loopCenters.length === loopCards.length) {
+        const mid = loopLeft + loopWidth * 0.5;
+        const span = Math.max(1, loopWidth * 0.6);
+        for (let i = 0; i < loopCards.length; i++) {
+          const off = (loopCenters[i] - mid) / span;
+          const ab = Math.round(clamp(Math.abs(off), 0, 1.5) * 1000) / 1000;
+          const lc = Math.round(clamp(off, -1.2, 1.2) * 1000) / 1000;
+          if (ab === loopPose.ab[i] && lc === loopPose.lc[i]) continue;
+          loopPose.ab[i] = ab;
+          loopPose.lc[i] = lc;
+          loopCards[i].style.setProperty('--ab', ab.toFixed(3));
+          loopCards[i].style.setProperty('--lc', lc.toFixed(3));
+        }
+      }
     }
 
     if (placesEl && placesCards.length) {
@@ -1482,7 +1457,7 @@
         nav.classList.toggle('nav-solid', solid);
       }
       let hide;
-      if (y > 360 && y > lastY + 5 && !menuOpen && !modalOpen) hide = true;
+      if (y > 360 && y > lastY + 5 && !menuOpen) hide = true;
       else if (y < lastY - 5 || y <= 360) hide = false;
       else hide = S.hiddenNav;
       if (hide !== S.hiddenNav) {
@@ -1511,7 +1486,6 @@
   renderLoop();
   renderPlaces();
   renderRoles();
-  renderAnomalies();
   initLenis();
   layout();
   initReveals();
@@ -1531,18 +1505,6 @@
   window.addEventListener('load', () => layout());
   if (doc.fonts && doc.fonts.ready && doc.fonts.ready.then) {
     doc.fonts.ready.then(() => layout()).catch(() => {});
-  }
-  if (reduceQ.addEventListener) {
-    reduceQ.addEventListener('change', () => {
-      isReduced = reduceQ.matches;
-      if (isReduced) {
-        if (lenis) { try { lenis.destroy(); } catch (e) {} lenis = null; }
-      } else {
-        initLenis();
-        if (lenis && entered) lenis.start();
-      }
-      layout();
-    });
   }
   if (autoSkip && location.hash && location.hash.length > 1) {
     setTimeout(() => {

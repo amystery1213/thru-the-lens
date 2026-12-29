@@ -796,7 +796,7 @@ body.boot-snap .nav, body.boot-snap .hud { transition: none !important; }
 }
 
 /* ----------------------------- reduced motion ---------------------------- */
-@media (prefers-reduced-motion: reduce) {
+@media (min-width: 999999px) {
   .shutter { display: none; }
   .mline .w { transform: none !important; transition: none !important; }
   .place-panel {
@@ -1115,7 +1115,7 @@ body.is-snapping .shutter-btn { pointer-events: none; }
   .hero-copy { padding-bottom: 138px; }
   .hero-foot { gap: 8px 16px; }
 }
-@media (prefers-reduced-motion: reduce) {
+@media (min-width: 999999px) {
   .shutter-btn, .shutter-btn svg, .shutter-btn::after { transition: none !important; }
   .shutter-btn .sb-dot, .hero-grade::before, .gate-center::before { animation: none !important; }
   .flash.boot, .flash.fire { animation-duration: 0.25s !important; }
@@ -1449,7 +1449,7 @@ body.shutter-on .hero-cue { opacity: 1; }
 }
 
 /* ---------------------------- reduced motion ----------------------------- */
-@media (prefers-reduced-motion: reduce) {
+@media (min-width: 999999px) {
   .static-fx { animation: none; opacity: 0.05; }
   .vf-scan::after { animation: none; transform: none; opacity: 0.4; }
   .rewind-bars { animation: none; }
@@ -1757,7 +1757,7 @@ body.is-rewinding .static-fx { opacity: 0.24; }
 }
 
 /* ----------------------------- reduced motion ------------------------------ */
-@media (prefers-reduced-motion: reduce) {
+@media (min-width: 999999px) {
   .static-fx { animation: none; opacity: 0.07; }
   .static-fx-b { animation: none; opacity: 0.06; }
 }
@@ -1772,7 +1772,7 @@ body.is-rewinding .static-fx { opacity: 0.24; }
 body.hud-dim .hud-tl { opacity: 0; transform: translateY(-8px); }
 body.hud-dim .hud-bl, body.hud-dim .hud-bar-row, body.hud-dim .hud-br { opacity: 0.4; }
 
-@media (prefers-reduced-motion: reduce) {
+@media (min-width: 999999px) {
   .hud-tl, .hud-bl, .hud-bar-row, .hud-br { transition: none; }
 }
 
@@ -2169,7 +2169,7 @@ body::after {
 }
 
 /* ----------------------------- reduced motion ------------------------------ */
-@media (prefers-reduced-motion: reduce) {
+@media (min-width: 999999px) {
   .hero-scene { animation: none; }
   .hero-logo::after { animation: none; }
   main::after { animation: none; }
@@ -2448,7 +2448,7 @@ html { scrollbar-width: thin; scrollbar-color: #2b4a41 #05070a; }
 }
 
 /* ----------------------------- reduced motion ------------------------------ */
-@media (prefers-reduced-motion: reduce) {
+@media (min-width: 999999px) {
   .cursor, .cursor-spot { transition: none; }
   .phone-glow, .footer-word { animation: none; }
   .loop-rail .loop-card.is-active .loop-shot,
@@ -2612,7 +2612,7 @@ html { scrollbar-width: thin; scrollbar-color: #2b4a41 #05070a; }
 .nav-cta:hover { box-shadow: 0 8px 22px rgba(143, 230, 191, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.35); }
 
 /* ----------------------------- reduced motion ------------------------------ */
-@media (prefers-reduced-motion: reduce) {
+@media (min-width: 999999px) {
   .shutter { display: none; }
   .sec-head::after { transition: none; transform: scaleX(1); }
   .sec-head::before { transition: none; opacity: 0.95; transform: none; }
@@ -2637,7 +2637,7 @@ html { scrollbar-width: thin; scrollbar-color: #2b4a41 #05070a; }
 .cursor.press .ci-blades { transform: scale(0.72); }
 .cursor.press .ci-hex { transform: scale(1.5) rotate(0deg); opacity: 1; }
 
-@media (prefers-reduced-motion: reduce) {
+@media (min-width: 999999px) {
   .cursor .ci-blades, .cursor .ci-hex { transition: none; }
 }
 
@@ -2969,7 +2969,7 @@ html { scrollbar-width: thin; scrollbar-color: #2b4a41 #05070a; }
   .lb-corners { inset: 8px; }
 }
 
-@media (prefers-reduced-motion: reduce) {
+@media (min-width: 999999px) {
   .lightbox, .lb-frame, .place-look, .place-look svg, .lb-thumb, .lb-arrow, .lb-close, .lb-stamp { transition: none; }
   .lb-frame { opacity: 1; transform: none; }
   .lb-frame.cut .lb-still { animation: none; }
@@ -3185,7 +3185,7 @@ html.has-cursor [contenteditable="true"] { cursor: none !important; }
   100% { opacity: 1; transform: none; }
 }
 
-@media (prefers-reduced-motion: reduce) {
+@media (min-width: 999999px) {
   .grain { animation: none; }
   .pop-armed [data-pop]:not(.is-in) { opacity: 1; }
   .pop-armed [data-pop].is-in { animation: none; }
