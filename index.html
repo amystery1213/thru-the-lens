@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thru The Lens | A co-op urbex game on Roblox</title>
+  <meta name="description" content="Thru The Lens is a co-op urbex game on Roblox. Sneak into abandoned places, film clips through a real viewfinder, stay clear of the caretakers, and turn the footage into posts that pay for deeper sites.">
+  <meta name="theme-color" content="#06080b">
+  <meta property="og:title" content="Thru The Lens | A co-op urbex game on Roblox">
+  <meta property="og:description" content="Six abandoned places. One camera. Solo or co-op up to four, coming to Roblox.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='12'%20fill='%23080c11'/%3E%3Ccircle%20cx='32'%20cy='32'%20r='22'%20fill='none'%20stroke='%239fe3d0'%20stroke-width='4.5'/%3E%3Cpath%20d='M32%2023L40%2027.5V36.5L32%2041L24%2036.5V27.5Z'%20fill='%23d6f7ec'/%3E%3Cpath%20d='M32%2023V32M40%2027.5L32.7%2032M40%2036.5L32.7%2032.3M32%2041V32M24%2036.5L31.3%2032.3M24%2027.5L31.3%2031.8'%20fill='none'%20stroke='%23070b1c'%20stroke-opacity='0.55'%20stroke-width='1.5'/%3E%3Ccircle%20cx='46.5'%20cy='17.5'%20r='4.6'%20fill='%23ff4d47'/%3E%3C/svg%3E">
+  <link rel="preload" href="assets/fonts/dafora.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/ibm-plex-mono-500.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/sections.css">
+  <link rel="stylesheet" href="css/remake.css">
+</head>
+<body class="locked">
+
+<!-- ============================== LOGO SPRITE ============================== -->
+<svg class="ttl-sprite" aria-hidden="true" focusable="false" width="0" height="0"><defs><linearGradient id="ttlGold" gradientUnits="userSpaceOnUse" x1="0" y1="124" x2="0" y2="360"><stop offset="0" stop-color="#f2fffb"/><stop offset="0.4" stop-color="#b6fbf0"/><stop offset="0.74" stop-color="#67f5db"/><stop offset="1" stop-color="#1fc4ad"/></linearGradient><radialGradient id="ttlLensLight" gradientUnits="userSpaceOnUse" cx="180" cy="180" r="75.6"><stop offset="0" stop-color="#f0fffc"/><stop offset="0.45" stop-color="#d8fff7"/><stop offset="0.8" stop-color="#67f5db"/><stop offset="1" stop-color="#1fc4ad"/></radialGradient><g id="ttlEmblem"><circle cx="180" cy="180" r="157.5" fill="#070b1c" fill-opacity="0.94"/><path d="M220.4 177.8L202.1 213.9L161.7 216.1L139.6 182.2L157.9 146.1L198.3 143.9Z" fill="url(#ttlLensLight)"/><path d="M210.4 197.6L141.9 332.8M180 215.1L28.6 223.4M149.6 197.6L66.7 70.6M149.6 162.4L218.1 27.2M180 144.9L331.4 136.6M210.4 162.4L293.3 289.4" fill="none" stroke="#f3f0ea" stroke-opacity="0.34" stroke-width="2" stroke-linecap="round"/><circle cx="180" cy="180" r="157.5" fill="none" stroke="#f3f0ea" stroke-opacity="0.24" stroke-width="1.4"/><circle cx="180" cy="180" r="171.4" fill="none" stroke="#67f5db" stroke-width="5"/><circle cx="315" cy="74.5" r="11.9" fill="#ff4d47" stroke="#070b1c" stroke-width="3.2"/></g><g id="ttlRow1" fill="#f3f0ea"><path d="M464.1 92V16.7Q464.1 16 464.2 14.3Q464.3 12.6 464.3 11.6Q464.3 3 458.3 3.1Q450.2 3.1 448.1 3.5Q441.6 4.3 438.3 7.5Q435.5 10 432 13.8V2.4Q432 0.2 434.9 0Q443 -0.2 503.8 0Q508.7 0 509 3.6V13.4Q504.4 7 499.4 4.7Q495.8 3.2 483.8 3.3Q479.2 3.5 477.9 6.5Q477.2 8.2 477.2 13.8V87.4Q477.2 91.7 473.4 92Z"/><path d="M530.5 0V91.9H539.5Q543.5 91.9 543.7 87.5V49.3H583.1Q588.7 49.3 589.2 54.5V88.2Q589.5 91.9 593 91.9H602.4V0H593.1Q589.2 -0.5 588.9 6.1V46H548.5Q544.1 46.9 543.7 40.8V5.4Q543.7 0 539.1 0Z"/><path d="M676.9 9.2Q671.9 3.7 660.1 1.5Q659.5 1.4 647.5 0.3Q645 0.1 629.1 0.1Q627.7 0.2 626.7 0.7Q624.3 2 623.9 5.2V92H634.1Q637.7 91.7 637.7 87.4V57.1H647.8Q648.4 57.1 649 57.4Q650.5 58.1 651.7 60.1L668.8 86.9Q672.8 92.6 676.1 91.9L684.8 92L660.6 56.6Q667.7 54.5 672.8 51.3Q684.9 43.5 684.9 30.7V29.7Q684.9 18 676.9 9.2ZM653.4 53.5Q644.7 54.4 637.7 54V6.8Q637.7 3.2 642.1 2.9Q649.2 2.9 654 4.3Q661.8 6.6 667 13.9Q672.2 21.2 672.2 29.5Q672.2 37.2 666.7 45Q660.7 53.3 653.4 53.5Z"/><path d="M708.1 0.3H719.3Q721.6 0.6 721.1 5.5Q720.7 8 720.4 24.7Q720 38.7 719.9 52.6Q719.8 64 721.1 70.2Q723.5 82.5 732.2 86.8Q736.7 89 741.5 89Q749.4 89 754.1 83.1Q758.3 78.1 759.7 69.9Q760.5 65.3 760.5 59.7Q760.5 54.2 759.2 42.2Q759.1 40.6 757.1 6.5Q756.9 5.5 756.9 4.7Q756.9 0.6 761.6 0.3H769.8Q771.1 10.7 772.1 23.7Q773.5 41.2 773.5 50.2Q773.5 65.4 770.4 73.4Q768 79.9 764.6 83.7Q760.3 88.5 756.8 90.4Q752.9 92.3 741.7 93.4Q736.2 93.8 728.8 91.3Q712.2 85.7 708 68.8Q706.9 64.2 706.4 48Q706.3 43.1 706.5 36.4Q707.2 25.6 707.6 17.9Q707.8 9.1 708.1 0.3Z"/><path d="M874.3 92V16.7Q874.3 16 874.4 14.3Q874.5 12.6 874.5 11.6Q874.5 3 868.5 3.1Q860.5 3.1 858.4 3.5Q851.8 4.3 848.6 7.5Q845.7 10 842.2 13.8V2.4Q842.2 0.2 845.1 0Q853.2 -0.2 914.1 0Q918.9 0 919.3 3.6V13.4Q914.6 7 909.7 4.7Q906 3.2 894 3.3Q889.4 3.5 888.1 6.5Q887.4 8.2 887.4 13.8V87.4Q887.4 91.7 883.6 92Z"/><path d="M940.7 0V91.9H949.7Q953.8 91.9 954 87.5V49.3H993.3Q999 49.3 999.4 54.5V88.2Q999.8 91.9 1003.2 91.9H1012.7V0H1003.3Q999.4 -0.5 999.2 6.1V46H958.7Q954.3 46.9 954 40.8V5.4Q954 0 949.4 0Z"/><path d="M1095.6 16.8V6.9Q1095.6 0.7 1087.9 0.2Q1077.4 -0.1 1044.4 0.2Q1034.8 0.2 1034.2 9.6V92.1H1090.5Q1092.6 92.1 1094 91.3Q1095.6 90 1095.6 87.4V75.1Q1095.1 81 1086.7 84.9Q1077.2 88.5 1062.4 88.5H1047.2V55.6Q1047.2 49.5 1051.7 49H1076.7Q1079.4 49.7 1079.5 46.9Q1078.9 46.1 1075.5 46H1047.4V10.5Q1047.4 4.4 1052.8 3.9Q1066.3 3.9 1063.9 3.8Q1072.8 4 1080.6 5.5Q1084.3 6.5 1087.2 7.8Q1094 11.2 1095.6 16.8Z"/></g><g id="ttlRow2" fill="url(#ttlGold)"><path d="M432 124.3V360H578.4Q588.4 358.8 589 347.3V323.6Q580.8 339.9 556.2 346.7Q529.6 352.6 467.2 352.6V134.4Q467.2 124.9 458 124.3Z"/><path d="M759.7 167.2V141.7Q759.7 125.8 739.9 124.6Q712.9 123.7 628.4 124.6Q603.8 124.6 602 148.5V360.3H746.7Q752 360.3 755.5 358.2Q759.7 355 759.7 348.2V316.5Q758.5 331.9 736.9 341.7Q712.3 351.1 674.5 351.1H635.5V266.5Q635.5 250.9 647 249.7H711.2Q718 251.5 718.3 244.4Q716.8 242.3 708.2 242H636V150.9Q636 135.2 649.9 134.1Q684.5 134.1 678.3 133.8Q701.1 134.4 721.2 138.2Q730.7 140.6 738.1 144.1Q755.5 152.7 759.7 167.2Z"/><path d="M774.7 360.3V124.3H796.3Q806.3 124.3 812.8 134.4Q816.1 139.1 925.2 339.3L920.2 140.9Q918.7 125.5 926.7 124.3H939.4L931.7 360H909.5Q902.1 360 895.6 350.2Q892.7 345.2 795.7 169.5L781.8 346.7Q780.9 357.6 774.7 360.3Z"/><path d="M1095.5 163.6Q1096.1 135.8 1091.1 129.6Q1085.2 124.6 1074.5 123.1Q1074 122.8 1055.9 121.6Q1054.7 121.6 1042.3 121.6Q1024 121.6 1011.8 123.4Q981.7 127.3 965.7 140.6Q942.4 159.5 942.4 184.6Q942.4 203 947.4 212.1Q953.3 223.7 966.9 234.3Q979 244.4 1013.6 261.8Q1034.3 272.5 1044.1 283.7Q1052.1 293.2 1052.1 306.5Q1052.1 331 1015.7 349.4Q1005.3 354.4 992.3 354.4Q960.7 354.4 939.4 315.9V343.7Q939.4 355.9 958 359.4Q974.9 362.7 990.3 362.7Q1018.9 362.7 1043.2 351.4Q1071 338.4 1083.1 317.1Q1087.3 309.4 1087.3 298.2Q1087.3 289 1084.3 281Q1079.9 269.2 1061.8 254.4Q1049.4 244.4 1018.1 226.9Q990 211.2 980.2 197.3Q975.5 190.5 975.5 178.4Q975.5 161.9 988.8 148.3Q1006.2 130.5 1036.7 130.5Q1045.9 130.5 1054.7 132.6Q1069.8 135.5 1082.2 146.2Q1092.9 155.1 1095.5 163.6Z"/></g><g id="ttlFull"><use href="#ttlEmblem"/><use href="#ttlRow1"/><use href="#ttlRow2"/></g><g id="ttlIcon"><circle cx="32" cy="32" r="23" fill="none" stroke="#67f5db" stroke-width="4.4"/><circle cx="32" cy="32" r="17.5" fill="none" stroke="#f3f0ea" stroke-opacity="0.3" stroke-width="1.6"/><path d="M32 23.6L39.3 27.8V36.2L32 40.4L24.7 36.2V27.8Z" fill="#d8fff7"/><path d="M32 23.6L32 31.4M39.3 27.8L32.6 31.8M39.3 36.2L32.6 32.4M32 40.4L32 32.6M24.7 36.2L31.4 32.2M24.7 27.8L31.4 31.6" fill="none" stroke="#070b1c" stroke-opacity="0.5" stroke-width="1.4"/><circle cx="47.5" cy="17" r="4.3" fill="#ff4d47" stroke="#070b1c" stroke-width="2"/></g></defs></svg>
+
+<!-- ============================== BOOT GATE ============================== -->
+<div class="gate" id="gate" role="dialog" aria-modal="true" aria-label="Enter Thru The Lens">
+  <div class="gate-noise" aria-hidden="true"></div>
+  <div class="gate-top">
+    <span>Thru The Lens</span>
+    <span class="gate-top-r">Coming to Roblox</span>
+  </div>
+  <div class="gate-center">
+    <div class="gate-kicker"><span class="dot dot-rec"></span> Sound on</div>
+    <div class="gate-title">
+      <svg class="gate-logo" viewBox="-10.8 -10.8 1117.2 381.6" role="img" aria-label="Thru The Lens"><use href="#ttlEmblem"/><use href="#ttlRow1"/><use href="#ttlRow2"/></svg>
+    </div>
+    <p class="gate-sub serif"><em>A co-op urbex game on Roblox.</em></p>
+    <div class="gate-actions">
+      <button class="btn btn-solid gate-play" id="btnPlay" type="button" aria-label="Enter with sound">
+        <span class="btn-label"><span>Enter with sound</span></span>
+      </button>
+      <button class="gate-muted" id="btnMuted" type="button">Enter without sound</button>
+    </div>
+    <p class="gate-note">Ambient sound is generated live in your browser.</p>
+  </div>
+  <div class="gate-bottom">
+    <span>1–4 players</span>
+    <span>2026</span>
+  </div>
+</div>
+
+<!-- ============================== SHUTTER ================================== -->
+<svg class="shutter" id="shutter" aria-hidden="true" focusable="false"><path class="shutter-fill" fill-rule="evenodd"/><path class="shutter-seams"/><path class="shutter-edge"/></svg>
+<div class="static-fx" aria-hidden="true"></div>
+<div class="static-fx static-fx-b" aria-hidden="true"></div>
+
+<!-- ============================== FIXED CHROME ============================== -->
+<div class="frame-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div class="morph-frame" id="morphFrame" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="morph-label" id="morphLabel">Tape 01, rec</span></div>
+
+<header class="nav" id="nav">
+  <a class="nav-logo" href="#top" aria-label="Thru The Lens. Click the aperture mark to snap the shutter and reload" title="Snap the shutter and reload">
+    <svg class="nav-mark" viewBox="0 0 64 64" aria-hidden="true"><use href="#ttlIcon"/></svg> <span>Thru The Lens</span>
+  </a>
+  <nav class="nav-links" aria-label="Sections">
+    <a href="#pitch" data-nav>The game</a>
+    <a href="#places" data-nav>The places</a>
+    <a href="#camera" data-nav>The camera</a>
+    <a href="#kit" data-nav>The kit</a>
+    <a href="#feed" data-nav>The feed</a>
+  </nav>
+  <div class="nav-right">
+    <button class="sound-btn" id="soundBtn" type="button" aria-pressed="false" aria-label="Toggle ambient sound">
+      <span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <span class="sound-label">Sound off</span>
+    </button>
+    <a class="nav-cta" href="https://www.roblox.com/" target="_blank" rel="noopener" data-wishlist>Wishlist</a>
+    <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+  </div>
+</header>
+
+<div class="menu" id="menu" hidden>
+  <nav class="menu-links" aria-label="Mobile">
+    <a href="#pitch" data-nav><i>01</i>The game</a>
+    <a href="#places" data-nav><i>02</i>The places</a>
+    <a href="#camera" data-nav><i>03</i>The camera</a>
+    <a href="#kit" data-nav><i>04</i>The kit</a>
+    <a href="#feed" data-nav><i>05</i>The feed</a>
+    <a href="#crew" data-nav><i>06</i>The crew</a>
+    <a class="menu-cta" href="https://www.roblox.com/" target="_blank" rel="noopener" data-wishlist>Wishlist on Roblox</a>
+  </nav>
+  <p class="menu-foot">Thru The Lens. Coming to Roblox.</p>
+</div>
+
+<!-- viewfinder HUD -->
+<div class="hud mono" id="hud" aria-hidden="true">
+  <div class="hud-tl"><span class="hud-rec"><span class="dot dot-rec"></span> REC</span><span id="tc">00:00:00:00</span></div>
+  <div class="hud-bl"><span id="dateStamp">DEC 28 2026</span><span id="clock">00:00 AM</span></div>
+  <div class="hud-bar-row">
+    <span class="hud-tape">TAPE 01</span>
+    <div class="hud-progress"><i id="scrollBar"></i></div>
+    <span id="storageText">0:42 LEFT</span>
+  </div>
+  <div class="hud-br"><span class="hud-batt-label">BATT</span><span class="hud-batt"><i id="battery"></i></span><span id="battText">100%</span></div>
+</div>
+
+<!-- flash -->
+<div class="flash" id="flash" aria-hidden="true"></div>
+
+<main>
+
+<!-- ============================== 00 · HERO ============================== -->
+<section class="hero" id="top" aria-label="Thru The Lens">
+  <div class="hero-sticky">
+    <div class="hero-scene" data-scene="hero" aria-hidden="true"></div>
+    <div class="hero-grade" aria-hidden="true"></div>
+    <canvas class="hero-fx" id="heroFx" aria-hidden="true"></canvas>
+    <div class="hero-copy">
+      <p class="hero-kicker"><span class="dot dot-rec"></span> Coming to Roblox</p>
+      <h1 class="hero-title" id="heroTitle">
+        <span class="sr-only">Thru The Lens</span>
+        <span class="hero-logo" aria-hidden="true">
+          <svg class="hl-emblem" viewBox="-10.8 -10.8 1117.2 381.6"><use href="#ttlEmblem"/></svg>
+          <svg class="hl-row hl-row1" viewBox="-10.8 -10.8 1117.2 381.6"><use href="#ttlRow1"/></svg>
+          <svg class="hl-row hl-row2" viewBox="-10.8 -10.8 1117.2 381.6"><use href="#ttlRow2"/></svg>
+        </span>
+      </h1>
+      <div class="hero-foot">
+        <p class="hero-tag serif"><em>A co-op urbex game on Roblox.</em></p>
+        <div class="hero-ctas">
+          <a class="btn btn-solid magnetic" href="https://www.roblox.com/" target="_blank" rel="noopener" data-wishlist>
+            <span class="btn-label"><span>Add to wishlist</span></span>
+          </a>
+          <a class="btn btn-ghost" href="#pitch" data-scroll>
+            <span class="btn-label"><span>See the game</span></span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-cue" aria-hidden="true"><span>Scroll</span><i></i></div>
+  </div>
+</section>
+
+<!-- ============================== 01 · THE PITCH ============================== -->
+<section class="pitch" id="pitch" aria-labelledby="pitch-title">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-num"><b>01</b>The game</span>
+      <span class="sec-side">1 to 4 players</span>
+    </div>
+
+    <div class="pitch-lines">
+      <h2 class="display" id="pitch-title">
+        <span class="mline"><span>YOU'RE NOT SUPPOSED</span></span>
+        <span class="mline"><span>TO BE <em class="serif">in there</em>.</span></span>
+      </h2>
+      <div class="pitch-copy reveal">
+        <p><strong>Thru The Lens</strong> is a co-op urbex game on Roblox. Six abandoned sites, one camera, footage that pays for the next way in.</p>
+        <p class="serif"><em>Nothing chases you. The building does enough.</em></p>
+      </div>
+    </div>
+
+    <div class="pillars reveal">
+      <article class="pillar">
+        <span class="pillar-n" aria-hidden="true">01</span>
+        <span class="pillar-k">The places</span>
+        <h3>Built by hand. Left to rot.</h3>
+        <p>Six sites with a history. No procedural maps.</p>
+      </article>
+      <article class="pillar">
+        <span class="pillar-n" aria-hidden="true">02</span>
+        <span class="pillar-k">The camera</span>
+        <h3>Every clip gets a grade.</h3>
+        <p>Framing, stability, light, novelty, moment, length.</p>
+      </article>
+      <article class="pillar">
+        <span class="pillar-n" aria-hidden="true">03</span>
+        <span class="pillar-k">The job</span>
+        <h3>In. Shoot. Out.</h3>
+        <p>Caretakers still walk these halls. Don’t overstay.</p>
+      </article>
+    </div>
+  </div>
+
+  <!-- scroll-driven giant strip -->
+  <div class="scrollx" aria-hidden="true">
+    <div class="scrollx-track" id="scrollxTrack">
+      <span>Plan it <i class="sx-sep"></i> Gear up <i class="sx-sep"></i> Break in <i class="sx-sep"></i> Roll tape <i class="sx-sep"></i> Don’t get caught <i class="sx-sep"></i> Get out <i class="sx-sep"></i> Post it <i class="sx-sep"></i> Get paid <i class="sx-sep"></i> Go deeper <i class="sx-sep"></i> Plan it <i class="sx-sep"></i> Gear up <i class="sx-sep"></i> Break in <i class="sx-sep"></i> Roll tape <i class="sx-sep"></i> Don’t get caught <i class="sx-sep"></i> Get out <i class="sx-sep"></i> Post it <i class="sx-sep"></i> Get paid <i class="sx-sep"></i> Go deeper <i class="sx-sep"></i></span>
+    </div>
+  </div>
+
+  <div class="wrap loop-wrap">
+    <div class="loop-head reveal">
+      <span class="loop-kicker">How one run goes</span>
+      <h3 class="display-2">FROM THE HUB TO THE FEED.</h3>
+      <p class="loop-sub">A full trip runs 15 to 25 minutes. Drag the strip, scroll it, or use the arrows below.</p>
+    </div>
+  </div>
+
+  <div class="loop-rail-wrap" id="loopWrap">
+    <div class="loop-rail" id="loopRail">
+      <div class="loop-track" id="loopTrack"><!-- rendered by main.js --></div>
+    </div>
+    <div class="wrap loop-bar reveal">
+      <div class="loop-arrows">
+        <button class="loop-arrow" id="loopPrev" type="button" aria-label="Previous step">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg>
+        </button>
+        <button class="loop-arrow" id="loopNext" type="button" aria-label="Next step">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg>
+        </button>
+      </div>
+      <div class="loop-progress" aria-hidden="true"><i id="loopBar"></i></div>
+      <span class="loop-count" id="loopCount">1 of 9</span>
+    </div>
+  </div>
+
+  <div class="wrap loop-tail reveal">
+    <p class="serif loop-quote"><em>“The longer you stay, the more chances to lose it all.”</em></p>
+  </div>
+</section>
+
+<!-- ============================== 02 · THE PLACES ============================== -->
+<section class="places" id="places" aria-labelledby="places-title">
+  <div class="places-head">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="sec-num"><b>02</b>The places</span>
+        <span class="sec-side">6 locations, 1 open</span>
+      </div>
+      <h2 class="display places-title" id="places-title">
+        <span class="mline"><span>SIX LOCATIONS.</span></span>
+        <span class="mline"><span>ONE IS <em class="serif">open</em> TO YOU.</span></span>
+      </h2>
+    </div>
+  </div>
+
+  <div class="places-rail" aria-label="Site index">
+    <div class="places-rail-in">
+      <span class="places-rail-k">Site index</span>
+      <div class="places-rail-btns" id="placesRail" role="group" aria-label="Jump to site"></div>
+      <span class="places-index" id="placesIndex">01 of 06</span>
+      <div class="places-bar" aria-hidden="true"><i id="placesBar"></i></div>
+    </div>
+  </div>
+
+  <div class="places-stack" id="placesTrack"><!-- rendered by main.js --></div>
+</section>
+
+<!-- ============================== 03 · THE CAMERA ============================== -->
+<section class="camera" id="camera" aria-labelledby="camera-title">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-num"><b>03</b>The camera</span>
+      <span class="sec-side">6 axes, 1 grade</span>
+    </div>
+
+    <div class="camera-head reveal">
+      <h2 class="display" id="camera-title">
+        <span class="mline"><span>ROLL IT.</span></span>
+        <span class="mline"><span>IT GRADES <em class="serif">itself</em>.</span></span>
+      </h2>
+      <p class="lead">Stop rolling, get a score. Six axes, one letter grade. High grades go to the feed; the rest sell as raw footage.</p>
+    </div>
+
+    <!-- interactive viewfinder -->
+    <div class="vf-wrap reveal">
+      <div class="vf" id="vf" tabindex="0" role="application" aria-label="Interactive viewfinder: move to aim, hold click or space to roll">
+        <div class="vf-scene" id="vfScene" data-scene="waterpark"></div>
+        <div class="vf-shade" id="vfShade"></div>
+        <div class="vf-scan" aria-hidden="true"></div>
+
+        <div class="vf-top mono">
+          <span class="vf-rec"><span class="dot dot-rec"></span> REC</span>
+          <span id="vfTime">00:00:00</span>
+          <span class="vf-lens" id="vfLens">Lens: wide</span>
+          <span class="vf-torch" id="vfTorch">Torch: off</span>
+        </div>
+        <div class="vf-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <div class="vf-cross" id="vfCross" aria-hidden="true"></div>
+        <div class="vf-subject" id="vfSubject"><span id="vfSubjectLabel">The shot</span></div>
+        <div class="vf-events" id="vfEvents" aria-hidden="true"></div>
+        <div class="vf-bars mono" id="vfBars" aria-hidden="true"></div>
+
+        <div class="vf-prompt" id="vfPrompt"><span>Move to aim</span><span>Hold click or space to roll</span></div>
+
+        <div class="vf-report" id="vfReport" hidden>
+          <div class="vf-report-in">
+            <div class="vf-stamp" id="vfStamp">A</div>
+            <div class="vf-report-copy">
+              <p class="vf-report-k" id="vfReportK">Clip report, 4.2s, Wide</p>
+              <h4 class="display-2" id="vfReportLine">STRONG SHORT.</h4>
+              <div class="vf-report-bars" id="vfReportBars"></div>
+              <div class="vf-report-foot">
+                <span id="vfReportTotal">Score 82</span>
+                <button class="btn btn-solid btn-sm" id="vfAgain" type="button"><span class="btn-label"><span>Roll again</span></span></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="vf-controls">
+        <button class="vf-torch-btn" id="vfTorchBtn" type="button">Torch <kbd>L</kbd></button>
+        <span class="vf-controls-note">Live demo. Scored with the real rules.</span>
+      </div>
+    </div>
+
+    <div class="camera-under">
+      <ul class="axes reveal" id="axesList">
+        <li style="--w:100%;--i:0"><span class="ax-head mono"><span class="ax-n">01</span><span class="ax-w">20%</span></span><span class="ax-name">Framing</span><span class="ax-bar" aria-hidden="true"><b></b></span></li>
+        <li style="--w:75%;--i:1"><span class="ax-head mono"><span class="ax-n">02</span><span class="ax-w">15%</span></span><span class="ax-name">Stability</span><span class="ax-bar" aria-hidden="true"><b></b></span></li>
+        <li style="--w:75%;--i:2"><span class="ax-head mono"><span class="ax-n">03</span><span class="ax-w">15%</span></span><span class="ax-name">Light</span><span class="ax-bar" aria-hidden="true"><b></b></span></li>
+        <li style="--w:100%;--i:3"><span class="ax-head mono"><span class="ax-n">04</span><span class="ax-w">20%</span></span><span class="ax-name">Novelty</span><span class="ax-bar" aria-hidden="true"><b></b></span></li>
+        <li style="--w:100%;--i:4"><span class="ax-head mono"><span class="ax-n">05</span><span class="ax-w">20%</span></span><span class="ax-name">Moment</span><span class="ax-bar" aria-hidden="true"><b></b></span></li>
+        <li style="--w:50%;--i:5"><span class="ax-head mono"><span class="ax-n">06</span><span class="ax-w">10%</span></span><span class="ax-name">Length</span><span class="ax-bar" aria-hidden="true"><b></b></span></li>
+      </ul>
+
+      <div class="grades-row reveal">
+        <span><b class="g g-s">S</b> 90+ <em>on-trend banger</em></span>
+        <span><b class="g g-a">A</b> 75–89 <em>strong short</em></span>
+        <span><b class="g g-b">B</b> 55–74 <em>raw-footage money</em></span>
+        <span><b class="g g-c">C</b> under 55 <em>junk</em></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== 04 · THE KIT ============================== -->
+<section class="kit" id="kit" aria-labelledby="kit-title">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-num"><b>04</b>The kit</span>
+      <span class="sec-side">6 slots</span>
+    </div>
+
+    <div class="kit-head reveal">
+      <h2 class="display" id="kit-title">
+        <span class="mline"><span>GEAR UP.</span></span>
+        <span class="mline"><span>EVERY SLOT HAS A <em class="serif">cost</em>.</span></span>
+      </h2>
+      <p class="lead">Six slots, one trade-off each. A flood panel lights the whole room, and tells every caretaker in it where you are.</p>
+    </div>
+
+    <div class="bench">
+      <div class="bench-left">
+        <div class="slots mono" id="gearSlots" role="tablist" aria-label="Gear slots"></div>
+        <div class="gear-grid" id="gearItems"></div>
+      </div>
+      <aside class="loadout" aria-live="polite">
+        <div class="loadout-head"><span>Loadout</span><span id="loadoutCount">6 of 6 slots</span></div>
+        <ul class="loadout-list" id="loadoutList"></ul>
+        <div class="loadout-stats" id="loadoutStats"></div>
+        <p class="loadout-note" id="gearNote">Stock kit. Quiet, cheap, limited.</p>
+        <div class="loadout-foot"><span>Tip</span><span>Swap slots to see the stats change.</span></div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== 05 · THE FEED ============================== -->
+<section class="feed" id="feed" aria-labelledby="feed-title">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-num"><b>05</b>The feed</span>
+      <span class="sec-side">Trends rotate weekly</span>
+    </div>
+
+    <div class="feed-grid">
+      <div class="feed-copy">
+        <h2 class="display" id="feed-title">
+          <span class="mline"><span>POST IT.</span></span>
+          <span class="mline"><span>WATCH IT TRAVEL.</span></span>
+        </h2>
+        <p class="lead reveal">Cut 2–4 clips into one short. Hit this week’s trends to send it further, or sell raw clips for cash.</p>
+
+        <div class="trend-panel reveal">
+          <div class="trend-head"><span>This week’s trends</span><span class="dot dot-live"></span><span>Rotates every in-game week</span></div>
+          <div class="tag-chips" id="tagChips" role="group" aria-label="Pick up to three hashtags"></div>
+          <div class="trend-meter">
+            <span>Predicted reach</span>
+            <div class="meter"><i id="multMeter"></i></div>
+            <strong id="multVal">×1.0</strong>
+          </div>
+          <div class="trend-cta">
+            <button class="btn btn-solid" id="postBtn" type="button" disabled>
+              <span class="btn-label"><span>Post the short</span></span>
+            </button>
+            <span class="trend-hint" id="postHint">Pick up to 3 tags</span>
+          </div>
+        </div>
+
+        <div class="feed-stats reveal">
+          <div><strong>1,000</strong><span>views unlocks ad share</span></div>
+          <div><strong>×2.5</strong><span>max trend multiplier</span></div>
+          <div><strong>4–6</strong><span>trips per gear tier</span></div>
+        </div>
+      </div>
+
+      <div class="phone-wrap reveal" id="phoneWrap">
+        <div class="phone">
+          <div class="phone-notch" aria-hidden="true"></div>
+          <div class="phone-head"><span>Feed</span><span>Following</span><span>For you</span></div>
+          <div class="phone-feed" id="phoneFeed"></div>
+          <div class="phone-nav" aria-hidden="true">
+            <span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-6.5 8 6.5"/><path d="M6.5 10v9h11v-9"/></svg></span>
+            <span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.2"/></svg></span>
+            <span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg></span>
+            <span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.6-4 3.4-6 7-6s6.4 2 7 6"/></svg></span>
+          </div>
+        </div>
+        <div class="phone-glow" aria-hidden="true"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== 06 · THE CREW ============================== -->
+<section class="crew" id="crew" aria-labelledby="crew-title">
+  <div class="crew-bg" data-scene="cta" aria-hidden="true"></div>
+  <div class="crew-grade" aria-hidden="true"></div>
+  <div class="wrap crew-inner">
+    <div class="sec-head reveal">
+      <span class="sec-num"><b>06</b>The crew</span>
+      <span class="sec-side">Solo or co-op, nothing locked behind co-op</span>
+    </div>
+
+    <h2 class="display crew-title" id="crew-title">
+      <span class="mline"><span>PLAY ALONE.</span></span>
+      <span class="mline"><span>OR BRING <em class="serif">three friends</em>.</span></span>
+    </h2>
+
+    <div class="roles" id="roles"><!-- rendered by main.js --></div>
+
+    <p class="crew-solo serif reveal"><em>Solo works too. A tripod and a selfie grip cover every clip type. Someone still has to hold the light.</em></p>
+
+    <div class="crew-cta reveal">
+      <a class="btn btn-solid btn-xl magnetic" href="https://www.roblox.com/" target="_blank" rel="noopener" data-wishlist>
+        <span class="btn-label"><span>Add to wishlist on Roblox</span></span>
+      </a>
+      <p class="crew-fine">Free to play. PC first. No pay-to-win. Six locations at launch.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== FOOTER ============================== -->
+<footer class="footer" id="footer">
+  <div class="footer-marquee marquee" aria-hidden="true">
+    <div class="marquee-track marquee-rev">
+      <span>Thru The Lens <b>·</b> Coming to Roblox <b>·</b> Thru The Lens <b>·</b> Coming to Roblox <b>·</b> </span>
+      <span>Thru The Lens <b>·</b> Coming to Roblox <b>·</b> Thru The Lens <b>·</b> Coming to Roblox <b>·</b> </span>
+    </div>
+  </div>
+
+  <div class="wrap footer-main">
+    <div class="footer-brand">
+      <span class="footer-word display">THRU<br>THE LENS</span>
+      <p class="footer-tag">A co-op urbex game on Roblox</p>
+    </div>
+    <div class="footer-cols">
+      <div class="footer-col">
+        <span class="footer-k">Sections</span>
+        <a href="#pitch" data-nav>The game</a>
+        <a href="#places" data-nav>The places</a>
+        <a href="#camera" data-nav>The camera</a>
+        <a href="#kit" data-nav>The kit</a>
+        <a href="#feed" data-nav>The feed</a>
+        <a href="#crew" data-nav>The crew</a>
+      </div>
+      <div class="footer-col">
+        <span class="footer-k">Elsewhere</span>
+        <a href="https://www.roblox.com/" target="_blank" rel="noopener" data-wishlist>Roblox</a>
+        <a href="#footer" data-anomaly-open>Unconfirmed anomaly log</a>
+        <a href="#top" data-nav>Back to start</a>
+      </div>
+      <div class="footer-col">
+        <span class="footer-k">Easter egg</span>
+        <p class="footer-egg">Type <kbd>L</kbd><kbd>E</kbd><kbd>N</kbd><kbd>S</kbd> somewhere on the page.</p>
+        <p class="footer-egg">Or press <kbd>R</kbd> to rewind the tape.</p>
+        <p class="footer-egg">Open any site still and flip all six with <kbd>←</kbd><kbd>→</kbd>.</p>
+      </div>
+    </div>
+  </div>
+  <div class="wrap footer-base">
+    <span>© 2026 Thru The Lens</span>
+    <span>A Zen production</span>
+    <span>Made for Roblox</span>
+  </div>
+</footer>
+
+</main>
+
+<!-- ============================== STILL VIEWER ============================== -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lbTitle" hidden>
+  <div class="lightbox-bg" aria-hidden="true"></div>
+  <div class="lb-chrome">
+    <div class="lb-head">
+      <div class="lb-head-l">
+        <span class="lb-k"><span class="dot dot-rec"></span> Site still, raw frame</span>
+        <h2 class="display-2" id="lbTitle">Abandoned Water Park</h2>
+      </div>
+      <div class="lb-head-r">
+        <span class="lb-meta" id="lbTier">Tier 1, tutorial</span>
+        <span class="lb-stamp" id="lbStamp">OPEN</span>
+        <button class="lb-close" id="lbClose" type="button" aria-label="Close still viewer">Close</button>
+      </div>
+    </div>
+
+    <div class="lb-stage">
+      <div class="lb-view">
+        <button class="lb-arrow lb-prev" id="lbPrev" type="button" aria-label="Previous site">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg>
+        </button>
+        <figure class="lb-frame" id="lbFrame">
+          <div class="lb-still" id="lbStill" aria-hidden="true"></div>
+          <div class="lb-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <figcaption class="lb-cap">
+            <span class="lb-count" id="lbCount">Site 01 of 06</span>
+            <span class="lb-line" id="lbLine"></span>
+          </figcaption>
+        </figure>
+        <div class="lb-shots" id="lbShots" aria-label="Shot list"></div>
+        <button class="lb-arrow lb-next" id="lbNext" type="button" aria-label="Next site">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="lb-foot">
+      <div class="lb-strip" id="lbStrip" role="group" aria-label="All six site stills"></div>
+      <div class="lb-actions">
+        <a class="btn btn-ghost btn-sm" id="lbSave" href="#" download>
+          <span class="btn-label"><span>Save still</span></span>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================== ANOMALY MODAL ============================== -->
+<div class="modal" id="anomalyModal" role="dialog" aria-modal="true" aria-labelledby="anomalyTitle" hidden>
+  <div class="modal-bg" data-scene="room13" aria-hidden="true"></div>
+  <div class="modal-panel">
+    <div class="modal-head">
+      <div>
+        <span class="modal-k"><span class="dot dot-rec"></span> Unconfirmed anomaly log</span>
+        <h2 class="display-2" id="anomalyTitle">Things nobody can explain</h2>
+      </div>
+      <button class="modal-close" id="anomalyClose" type="button" aria-label="Close anomaly log">Close</button>
+    </div>
+    <ul class="anomaly-list" id="anomalyList"></ul>
+    <div class="modal-foot">
+      <span id="anomalyCount">0 of 6 revealed</span>
+      <span>Click a line to reveal it</span>
+    </div>
+  </div>
+</div>
+
+<!-- rewind overlay -->
+<div class="rewind" id="rewind" aria-hidden="true">
+  <div class="rewind-bars"></div>
+  <span class="rewind-text" id="rewindText">REWIND</span>
+</div>
+
+<noscript>
+  <div style="padding:2rem;color:#f3f0ea;font-family:monospace">THRU THE LENS needs JavaScript to roll the tape. Turn it on and reload.</div>
+</noscript>
+
+<script src="js/scenes.js" defer></script>
+<script src="js/scenes-cine.js" defer></script>
+<script src="js/data.js" defer></script>
+<script src="js/audio.js" defer></script>
+<script src="js/grader.js" defer></script>
+<script src="js/gear.js" defer></script>
+<script src="js/feed.js" defer></script>
+<script src="js/vendor/lenis.min.js" defer></script>
+<script src="js/main.js" defer></script>
+</body>
+</html>
