@@ -11,6 +11,8 @@ Research behind the last art pass: [`RESEARCH-300-SITES.md`](RESEARCH-300-SITES.
 website/
   index.html          markup + inline SVG logo sprite (aperture emblem, wordmark, favicon)
   RESEARCH-300-SITES.md   research report: how the top creative sites present art, text and info
+  404.html            standalone not-found page (site palette + aperture mark)
+  robots.txt · sitemap.xml · manifest.webmanifest   crawl + PWA plumbing
   css/
     fonts.css         @font-face — Dafora · Aubrey · Instrument Sans/Serif · IBM Plex Mono
     base.css          tokens (colour, gradients, easing), reset, type, buttons, gate, nav, HUD
@@ -34,7 +36,7 @@ website/
     fonts/            self-hosted woff2 (Dafora, Instrument Sans/Serif, IBM Plex Mono)
     gear/             20 rendered gear models — `<id>.webp` cutout (440px) + `<id>-t.webp` tile
     tex/              online textures (see Credits)
-    img/              scene plates
+    img/              share card (og-card.jpg, 1200×630) + app icons (192 / 512 / apple-touch)
 ```
 
 ## Gear artwork
