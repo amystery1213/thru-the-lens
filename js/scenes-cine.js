@@ -11,6 +11,9 @@
   const TTL = (window.TTL = window.TTL || {});
   const S = TTL._sc, OLD = TTL.Scenes;
   const W = 1600, H = 1000, TAU = Math.PI * 2;
+  /* backing store is 1200 x 750: painters keep 1600 x 1000 coordinates and the base
+     transform scales them down once — same framing, ~44% fewer pixels through every pass */
+  const OUT_S = 0.75, CW = Math.round(W * OUT_S), CH = Math.round(H * OUT_S);
   const rng = S.rng, lerp = S.lerp, clamp = S.clamp, mixc = S.mixc, rgb = S.rgb, rgba = S.rgba;
   const lg = S.lg, rg = S.rg, glow = S.glow, disc = S.disc, ell = S.ell, poly2 = S.poly2, soft = S.soft,
     rrect = S.rrect, stroke2 = S.stroke2, stars = S.stars, ridge = S.ridge, bez = S.bez, bezPts = S.bezPts, rect = S.rect;
@@ -172,7 +175,7 @@
     m1.clearRect(0, 0, W, H);
     m1.save();
     m1.translate(0, y + h); m1.scale(1, -1);
-    m1.drawImage(ctx.canvas, 0, y - srcH, W, srcH, 0, 0, W, h);
+    m1.drawImage(ctx.canvas, 0, (y - srcH) * OUT_S, CW, srcH * OUT_S, 0, 0, W, h);
     m1.restore();
     m2.setTransform(1, 0, 0, 1, 0, 0); m2.globalCompositeOperation = 'source-over'; m2.globalAlpha = 1;
     m2.clearRect(0, 0, W, H);
@@ -264,7 +267,7 @@
     const nx = -dy / len, ny = dx / len;
     ctx.save();
     ctx.globalCompositeOperation = o.comp || 'screen';
-    if (o.blur) ctx.filter = 'blur(' + o.blur + 'px)';
+    if (o.blur) ctx.filter = 'blur(' + (o.blur * OUT_S) + 'px)';
     const g = ctx.createLinearGradient(o.x0, o.y0, o.x1, o.y1);
     g.addColorStop(0, rgb(o.c, o.a));
     g.addColorStop(o.mid || 0.55, rgb(o.c, o.a * (o.midA === undefined ? 0.42 : o.midA)));
@@ -4014,7 +4017,7 @@
   };
 
   function gradePass(ctx, p) {
-    const img = ctx.getImageData(0, 0, W, H), d = img.data;
+    const img = ctx.getImageData(0, 0, CW, CH), d = img.data;
     const src = new Uint8ClampedArray(d);
     const con = p.con || 1.08, piv = (p.pivot === undefined ? 0.38 : p.pivot) * 255;
     const lut = new Uint8ClampedArray(256);
@@ -4028,20 +4031,20 @@
     const vig = p.vig === undefined ? 0.5 : p.vig;
     const grain = p.grain === undefined ? 9 : p.grain;
     const ca = p.ca === undefined ? 1.2 : p.ca;
-    const cx = W / 2, cy = H / 2, nrm = 1 / Math.hypot(cx, cy);
+    const cx = CW / 2, cy = CH / 2, nrm = 1 / Math.hypot(cx, cy);
     const seed = p.seed || 7;
     let i = 0;
-    for (let y = 0; y < H; y++) {
+    for (let y = 0; y < CH; y++) {
       const dyr = y - cy;
-      for (let x = 0; x < W; x++) {
+      for (let x = 0; x < CW; x++) {
         const dxr = x - cx;
         const r2 = (dxr * dxr + dyr * dyr) * nrm * nrm;
         let sr, sg = src[i + 1], sb;
         if (ca > 0 && r2 > 0.03) {
-          const off = ca * r2 * 3.1 * (dxr >= 0 ? 1 : -1);
-          const rx = clamp(Math.round(x + off), 0, W - 1);
-          const bx = clamp(Math.round(x - off), 0, W - 1);
-          sr = src[(y * W + rx) * 4]; sb = src[(y * W + bx) * 4 + 2];
+          const off = ca * r2 * 3.1 * OUT_S * (dxr >= 0 ? 1 : -1);
+          const rx = clamp(Math.round(x + off), 0, CW - 1);
+          const bx = clamp(Math.round(x - off), 0, CW - 1);
+          sr = src[(y * CW + rx) * 4]; sb = src[(y * CW + bx) * 4 + 2];
         } else { sr = src[i]; sb = src[i + 2]; }
         let r = lut[sr], g = lut[sg], b = lut[sb];
         const l = r * 0.2126 + g * 0.7152 + b * 0.0722;
@@ -4091,9 +4094,9 @@
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.globalCompositeOperation = 'screen';
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
-    ctx.globalAlpha = p.bloom === undefined ? 0.2 : p.bloom; ctx.drawImage(b1, 0, 0, W, H);
-    ctx.globalAlpha = p.wide === undefined ? 0.18 : p.wide; ctx.drawImage(b2, 0, 0, W, H);
-    ctx.globalAlpha = p.hal === undefined ? 0.42 : p.hal; ctx.drawImage(bh, 0, 0, W, H);
+    ctx.globalAlpha = p.bloom === undefined ? 0.2 : p.bloom; ctx.drawImage(b1, 0, 0, CW, CH);
+    ctx.globalAlpha = p.wide === undefined ? 0.18 : p.wide; ctx.drawImage(b2, 0, 0, CW, CH);
+    ctx.globalAlpha = p.hal === undefined ? 0.42 : p.hal; ctx.drawImage(bh, 0, 0, CW, CH);
     ctx.restore();
     try { gradePass(ctx, p); } catch (e) {}
   }
@@ -4103,9 +4106,6 @@
   const cache = {};
   let _cv = null;
   let _out = null;
-  /* paint at 1600x1000, ship at 0.75 scale (1200x750): same framing, ~44% fewer
-     decoded pixels held per unique still, and webp keeps the payload small */
-  const OUT_S = 0.75;
   function encodeStill() {
     const ow = Math.round(W * OUT_S), oh = Math.round(H * OUT_S);
     if (!_out) { _out = document.createElement('canvas'); _out.width = ow; _out.height = oh; }
@@ -4114,7 +4114,7 @@
     o.globalAlpha = 1; o.globalCompositeOperation = 'source-over'; o.filter = 'none';
     o.imageSmoothingEnabled = true; o.imageSmoothingQuality = 'high';
     o.clearRect(0, 0, ow, oh);
-    o.drawImage(_cv, 0, 0, W, H, 0, 0, ow, oh);
+    o.drawImage(_cv, 0, 0, _cv.width, _cv.height, 0, 0, ow, oh);
     let u = '';
     try { u = _out.toDataURL('image/webp', 0.82); } catch (e) {}
     if (!u || u.indexOf('data:image/webp') !== 0) {
@@ -4125,9 +4125,9 @@
   function get(name) {
     if (!painters[name]) return OLD.get(name);
     if (cache[name]) return cache[name];
-    if (!_cv) { _cv = document.createElement('canvas'); _cv.width = W; _cv.height = H; }
-    const ctx = _cv.getContext('2d', { willReadFrequently: true });
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    if (!_cv) { _cv = document.createElement('canvas'); _cv.width = CW; _cv.height = CH; }
+    const ctx = _cv.getContext('2d');
+    ctx.setTransform(OUT_S, 0, 0, OUT_S, 0, 0);
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.filter = 'none';
     ctx.clearRect(0, 0, W, H);
     try {
@@ -4138,7 +4138,7 @@
     } catch (e) {
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.filter = 'none';
-      ctx.fillStyle = '#0b141b'; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = '#0b141b'; ctx.fillRect(0, 0, CW, CH);
       if (window.console && console.error) console.error('cine scene failed: ' + name, e);
     }
     const url = encodeStill();
