@@ -119,7 +119,9 @@
     },
     {
       id: 'tool', label: 'Tool', items: [
-        { id: 'none', name: 'Travel Light', tag: 'No tool', desc: 'Empty slot. Nothing to carry, nothing to drop.', mods: { stealth: 4 } },
+        { id: 'crowbar', name: 'Crowbar', tag: 'Stuck doors', desc: 'Levers jammed service doors and shutter boxes open. One good pull and the back rooms are yours.', mods: { moment: 8, stability: 6, stealth: 4 } },
+        { id: 'cutters', name: 'Bolt Cutters', tag: 'Locks and chains', desc: 'Snips padlocks and chain hasps on gate boxes. Saves the detour when the side door is chained.', mods: { stealth: 12, stability: 6, framing: 4 } },
+        { id: 'tape', name: 'Duct Tape', tag: 'Quick fixes', desc: 'Patches a rattling mount, a loose cable, or a split strap. Fine for one trip.', mods: { stability: 8, moment: 6, framing: 4 } },
         { id: 'rope', name: 'Rope', tag: 'Roofs and shafts', desc: 'Gets you onto roofs and down the quarry shaft.', mods: { framing: 8, stability: 4 } },
         { id: 'waders', name: 'Waders', tag: 'Flooded floors', desc: 'Cross the flooded platform without splashing.', mods: { stealth: 14, stability: 4 } },
         { id: 'respirator', name: 'Respirator', tag: 'Mold zones', desc: 'Lets you work in the mold rooms without your meter ticking.', mods: { stability: 10, stealth: 6 } },
@@ -135,7 +137,7 @@
     }
   ];
   TTL.gearBase = { framing: 30, stability: 30, light: 22, stealth: 52, storage: 26, moment: 20 };
-  TTL.gearDefault = { body: 'camcorder', lens: 'standard', support: 'tripod', light: 'torch', tool: 'none', van: 'stock' };
+  TTL.gearDefault = { body: 'camcorder', lens: 'standard', support: 'tripod', light: 'torch', tool: 'crowbar', van: 'stock' };
   TTL.gearStats = [
     { id: 'framing', label: 'Framing' },
     { id: 'stability', label: 'Stability' },

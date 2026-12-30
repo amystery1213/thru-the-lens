@@ -1,7 +1,8 @@
 /* ==========================================================================
    THRU THE LENS — simulated feed
-   weekly hot tags → reach multiplier (×1.0 – ×2.5) → post a short → phone feed
-   story row filters the feed · likes are live · fresh posts count up
+   weekly hot tags -> reach multiplier (x1.0 - x2.5) -> post a short -> phone feed
+   tabs (feed / following / for you) - story filters - likes - replies - share
+   profile card + a hidden tape-04 cartridge game inside the phone
    ========================================================================== */
 (function () {
   'use strict';
@@ -13,6 +14,10 @@
   let els = null;
   let selected = [];
   let storyFilter = '';
+  let tab = 'all';
+  let grid = false;
+  let order = [];
+  let toastTimer = 0;
 
   const STORIES = [
     { handle: '@lens.crew', scene: 'hospital' },
@@ -22,6 +27,44 @@
     { handle: '@pale.lamp', scene: 'quarry' },
     { handle: '@soft.rewind', scene: 'waterpark' }
   ];
+  const FOLLOWING = ['@lens.crew', '@dead_air.di', '@rusted.hours', '@soft.rewind'];
+
+  const AVATARS = {
+    '@lens.crew': {
+      k: 'crew',
+      svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="6.4"/><circle cx="12" cy="12" r="2.3" fill="currentColor" stroke="none"/><path d="M12 2.2v3.4M12 18.4v3.4M2.2 12h3.4M18.4 12h3.4"/></svg>'
+    },
+    '@dead_air.di': {
+      k: 'dead',
+      svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3.5" y="6" width="17" height="12" rx="2"/><circle cx="8.5" cy="12" r="2.1"/><circle cx="15.5" cy="12" r="2.1"/><path d="M12 10.2v3.6"/></svg>'
+    },
+    '@rusted.hours': {
+      k: 'rust',
+      svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="7.4"/><path d="M12 7.6V12l3 2"/><path d="M12 4.2V5.4M19.8 12h-1.2M12 19.8v-1.2M4.2 12h1.2"/></svg>'
+    },
+    '@static.kid': {
+      k: 'static',
+      svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13h3l2.2-6 3.2 11 2.6-8 1.8 5 1.6-2H21"/></svg>'
+    },
+    '@pale.lamp': {
+      k: 'lamp',
+      svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8.5 14.5a5.2 5.2 0 1 1 7 0c-.7.7-1 1.4-1 2.2h-5c0-.8-.3-1.5-1-2.2Z"/><path d="M9.8 19.4h4.4M10.5 21.4h3"/></svg>'
+    },
+    '@soft.rewind': {
+      k: 'rewind',
+      svg: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 7.2v9.6L4.4 12 11 7.2Z"/><path d="M19.6 7.2v9.6L13 12l6.6-4.8Z"/></svg>'
+    },
+    '@you': {
+      k: 'you',
+      svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="8.6" r="3.4"/><path d="M5.4 19.8c.7-3.7 3.2-5.6 6.6-5.6s5.9 1.9 6.6 5.6"/></svg>'
+    }
+  };
+
+  function avatarMeta(handle) { return AVATARS[handle] || AVATARS['@you']; }
+  function avatarHtml(handle, cls) {
+    const a = avatarMeta(handle);
+    return '<span class="' + cls + ' av-' + a.k + '" aria-hidden="true">' + a.svg + '</span>';
+  }
 
   const SCENE_BY_TAG = {
     '#AbandonedWaterPark': 'waterpark',
@@ -88,6 +131,20 @@
     'you can hear a second set of steps around 0:03',
     'why is the tv already on when you walk in'
   ];
+  const REPLIES = [
+    'the angle on that second shot is unreal',
+    'no way that light was on a timer',
+    'that echo at 0:04 is not from the hall',
+    'bro brought a tripod into a condemned building',
+    'ok the grade on this is clean',
+    'went there last week. it was not this quiet.',
+    'this is why i never go past the lobby',
+    'the caretaker van is in frame at the end lol',
+    'how many takes did this take',
+    'saving this for the next run',
+    'that frame would make a good thumbnail',
+    'the way the dust moves right before the cut'
+  ];
 
   function fmtViews(n) {
     if (n >= 1000000) return (n / 1000000).toFixed(n >= 10000000 ? 0 : 1) + 'M';
@@ -99,14 +156,35 @@
   }
   function mult() { return 1 + 0.5 * hotCount(); }
 
+  function hashStr(s) {
+    let h = 7;
+    for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+    return h;
+  }
+  function seededReplies(p, count) {
+    const h = hashStr((p.handle || '') + '|' + (p.title || ''));
+    let out = '';
+    const n = Math.min(2, count);
+    for (let i = 0; i < n; i++) {
+      const who = ['viewer_' + (220 + (h + i * 37) % 700), '@' + STORIES[(h + i) % STORIES.length].handle.slice(1).split('.')[0]][i % 2];
+      const line = REPLIES[(h + i * 5) % REPLIES.length];
+      out += '<p><b>' + who + '</b> ' + line + '</p>';
+    }
+    return out;
+  }
+
   function buildPost(p, fresh) {
     const el = document.createElement('article');
     el.className = 'post' + (fresh ? ' fresh' : '');
     el.setAttribute('data-handle', p.handle);
-    const tagHtml = p.tags.map(function (t) { return '<span class="post-tag">' + t + '</span>'; }).join('');
-    const av = p.handle.replace(/[^a-z0-9]/gi, '').slice(0, 1).toUpperCase() || 'Y';
+    const initialViews = p.views || 0;
     const likes = p.likes !== undefined ? p.likes : Math.round(p.views * 0.084);
-    const replies = p.replies !== undefined ? p.replies : Math.max(4, Math.round(p.views / 1400));
+    const replies = p.replies !== undefined ? p.replies : Math.max(4, Math.round((p.views || 1000) / 1400));
+    el.setAttribute('data-views', String(initialViews));
+    el.setAttribute('data-replies', String(replies));
+    const tagHtml = p.tags.map(function (t) { return '<span class="post-tag">' + t + '</span>'; }).join('');
+    const seedCount = fresh ? 1 : 2;
+    const seedHtml = seededReplies(p, seedCount);
     el.innerHTML =
       '<div class="post-media">' +
         '<span class="post-grade" data-grade="' + p.grade + '">' + p.grade + '</span>' +
@@ -114,18 +192,21 @@
         '<span class="phone-dur">' + p.dur + '</span>' +
       '</div>' +
       '<div class="post-head">' +
-        '<span class="post-av">' + av + '</span>' +
+        avatarHtml(p.handle, 'post-av') +
         '<span class="post-handle">' + p.handle + '</span>' +
         '<span class="post-meta">' + (p.meta || '1D') + '</span>' +
       '</div>' +
       '<p class="post-title">' + p.title + '</p>' +
       '<div class="post-tags">' + tagHtml + '</div>' +
       '<div class="post-stats">' +
-        '<span class="views"><b>' + fmtViews(p.views) + '</b> views</span>' +
+        '<span class="views"><b>' + fmtViews(initialViews) + '</b> views</span>' +
         '<button class="post-like" type="button" aria-pressed="false" aria-label="Like this post" data-likes="' + likes + '"><b>' + fmtViews(likes) + '</b> likes</button>' +
-        '<span class="post-replies"><b>' + fmtViews(replies) + '</b> replies</span>' +
+        '<button class="post-replies" type="button" aria-expanded="false"><b>' + fmtViews(replies) + '</b> replies</button>' +
+        '<button class="post-share" type="button" aria-label="Copy link to this post"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M8 7.5L12 3.5l4 4M5 13.5V19h14v-5.5"/></svg><b>Share</b></button>' +
       '</div>' +
-      '<div class="post-comment"><b>@' + p.commenter + '</b> ' + p.comment + '</div>';
+      '<button class="post-comment" type="button" aria-expanded="false"><span><b>@' + p.commenter + '</b> ' + p.comment + '</span><em>Replies</em></button>' +
+      '<div class="post-replies-panel" hidden>' + seedHtml + '</div>' +
+      '<form class="post-reply-form" hidden autocomplete="off"><input type="text" maxlength="90" placeholder="Add a reply" aria-label="Add a reply"><button type="submit">Post</button></form>';
     const media = el.querySelector('.post-media');
     if (media) {
       if (TTL.Scenes.assign) TTL.Scenes.assign(media, p.scene);
@@ -151,7 +232,7 @@
     row.innerHTML = STORIES.map(function (s, i) {
       const name = s.handle.replace(/^@/, '');
       return '<button class="story" type="button" style="--h:' + (i * 58) + 'deg" data-handle="' + s.handle + '" aria-pressed="false" aria-label="Show posts from ' + s.handle + '">' +
-        '<span class="story-ring"><span class="story-av">' + name.slice(0, 1).toUpperCase() + '</span></span>' +
+        '<span class="story-ring">' + avatarHtml(s.handle, 'story-av') + '</span>' +
         '<span class="story-name">' + name + '</span>' +
       '</button>';
     }).join('');
@@ -176,6 +257,7 @@
       }, false);
       el.style.animationDelay = (i * 90) + 'ms';
       els.feed.appendChild(el);
+      order.push(el);
     });
   }
 
@@ -203,16 +285,57 @@
     });
   }
 
-  function applyStoryFilter() {
+  function syncTabs() {
+    if (!els.tabs) return;
+    els.tabs.querySelectorAll('.phone-tab').forEach(function (b) {
+      const on = b.getAttribute('data-tab') === tab;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+      b.setAttribute('tabindex', on ? '0' : '-1');
+    });
+  }
+
+  function applyView() {
+    els.feed.classList.toggle('is-grid', grid);
+    if (els.tabs) {
+      els.tabs.querySelectorAll('.phone-tab').forEach(function (b) {
+        const on = b.getAttribute('data-tab') === tab;
+        b.classList.toggle('is-on', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+        b.setAttribute('tabindex', on ? '0' : '-1');
+      });
+    }
     els.feed.querySelectorAll('.story').forEach(function (s) {
       const on = s.getAttribute('data-handle') === storyFilter;
       s.classList.toggle('on', on);
       s.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
-    els.feed.querySelectorAll('.post').forEach(function (post) {
-      const match = !storyFilter || post.getAttribute('data-handle') === storyFilter;
-      post.classList.toggle('filtered', !match);
+    const stories = els.feed.querySelector('.phone-stories');
+    const list = order.filter(function (post) { return !!(post && post.classList); });
+    const visible = list.filter(function (post) {
+      const h = post.getAttribute('data-handle');
+      if (storyFilter) return h === storyFilter;
+      if (tab === 'following') return FOLLOWING.indexOf(h) > -1 || h === '@you';
+      return true;
     });
+    list.forEach(function (post) {
+      post.classList.toggle('filtered', visible.indexOf(post) === -1);
+    });
+    let ordered = visible.slice();
+    if (tab === 'foryou' && !storyFilter) {
+      ordered.sort(function (a, b) {
+        return (Number(b.getAttribute('data-views')) || 0) - (Number(a.getAttribute('data-views')) || 0);
+      });
+    }
+    /* only re-append when the DOM order actually differs */
+    const current = Array.prototype.slice.call(els.feed.querySelectorAll('.post'));
+    let same = current.length === ordered.length;
+    if (same) for (let i = 0; i < ordered.length; i++) if (current[i] !== ordered[i]) { same = false; break; }
+    if (!same) {
+      ordered.forEach(function (post) { els.feed.appendChild(post); });
+    }
+    if (stories && els.feed.firstChild !== stories) els.feed.insertBefore(stories, els.feed.firstChild);
+    els.feed.scrollTop = 0;
   }
 
   function toggleLike(btn) {
@@ -225,6 +348,99 @@
     void btn.offsetWidth;
     btn.classList.add('pop');
     if (TTL.Audio) TTL.Audio.sfx.click();
+  }
+
+  function toggleReplies(trigger) {
+    const post = trigger.closest('.post');
+    if (!post) return;
+    const panel = post.querySelector('.post-replies-panel');
+    const form = post.querySelector('.post-reply-form');
+    const open = trigger.getAttribute('aria-expanded') !== 'true';
+    trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (panel) panel.hidden = !open;
+    if (form) form.hidden = !open;
+    const btn = post.querySelector('.post-replies');
+    const com = post.querySelector('.post-comment');
+    if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (com) com.setAttribute('aria-expanded', open ? 'true' : 'false');
+    post.classList.toggle('replies-open', open);
+    if (open && form) {
+      setTimeout(function () { try { form.querySelector('input').focus({ preventScroll: true }); } catch (e) {} }, 60);
+    }
+    if (TTL.Audio) TTL.Audio.sfx.click();
+  }
+
+  function submitReply(form) {
+    const input = form.querySelector('input');
+    if (!input) return;
+    const text = input.value.replace(/\s+/g, ' ').trim();
+    if (!text) return;
+    const post = form.closest('.post');
+    const panel = post ? post.querySelector('.post-replies-panel') : null;
+    if (panel) {
+      const p = document.createElement('p');
+      p.className = 'mine';
+      p.innerHTML = '<b>@you</b> ';
+      p.appendChild(document.createTextNode(text));
+      panel.appendChild(p);
+      panel.hidden = false;
+    }
+    input.value = '';
+    if (post) {
+      const n = (parseInt(post.getAttribute('data-replies'), 10) || 0) + 1;
+      post.setAttribute('data-replies', String(n));
+      const b = post.querySelector('.post-replies b');
+      if (b) b.textContent = fmtViews(n);
+    }
+    if (TTL.Audio) TTL.Audio.sfx.click();
+    toast('Reply posted');
+  }
+
+  function toast(msg) {
+    if (!els.toast) return;
+    els.toast.textContent = msg;
+    els.toast.classList.remove('show');
+    void els.toast.offsetWidth;
+    els.toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { if (els.toast) els.toast.classList.remove('show'); }, 1800);
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast('Link copied'); }, function () { fallbackCopy(text); });
+    } else fallbackCopy(text);
+  }
+  function fallbackCopy(text) {
+    let ok = false;
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+      document.body.appendChild(ta);
+      ta.select();
+      ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+    } catch (e) { ok = false; }
+    toast(ok ? 'Link copied' : 'Copy failed');
+  }
+
+  function sharePost(post) {
+    const h = post ? post.getAttribute('data-handle') : '';
+    const base = location.href.split('#')[0];
+    const link = base + '#feed' + (h ? '-' + h.replace(/[^a-z0-9]/gi, '') : '');
+    copyText(link);
+    if (TTL.Audio) TTL.Audio.sfx.click();
+  }
+
+  function setTab(next, silent) {
+    if (tab === next && !storyFilter && !grid) return;
+    tab = next;
+    storyFilter = '';
+    grid = false;
+    applyView();
+    if (!silent && TTL.Audio) TTL.Audio.sfx.click();
   }
 
   function postShort() {
@@ -258,12 +474,18 @@
       meta: 'NOW'
     };
     const el = buildPost(p, true);
+    el.setAttribute('data-views', String(views));
+    tab = 'all';
     storyFilter = '';
-    applyStoryFilter();
+    grid = false;
     const stories = els.feed.querySelector('.phone-stories');
     els.feed.insertBefore(el, stories ? stories.nextSibling : els.feed.firstChild);
-    while (els.feed.children.length > MAX_POSTS + 1) els.feed.removeChild(els.feed.lastChild);
-    els.feed.scrollTop = 0;
+    order.unshift(el);
+    while (order.length > MAX_POSTS) {
+      const old = order.pop();
+      if (old && old.parentNode) old.parentNode.removeChild(old);
+    }
+    applyView();
     const viewsEl = el.querySelector('.post-stats .views b');
     if (viewsEl) countUp(viewsEl, views, 1100);
     const likeBtn = el.querySelector('.post-like');
@@ -275,6 +497,7 @@
       if (likeB) countUp(likeB, targetLikes, 800);
       if (repB) countUp(repB, targetReplies, 650);
       if (likeBtn) likeBtn.setAttribute('data-likes', String(targetLikes));
+      if (el.parentNode) el.setAttribute('data-replies', String(targetReplies));
     }, 460);
     if (TTL.Audio) {
       TTL.Audio.sfx.stamp();
@@ -283,8 +506,276 @@
     selected = [];
     updateUI();
     els.hint.textContent = 'Posted. Go again whenever.';
+    if (els.account) updateAccount();
+    toast('Short posted');
   }
 
+  /* ------------------------------ profile card ----------------------------- */
+  function updateAccount() {
+    const mine = order.filter(function (p) { return p && p.getAttribute('data-handle') === '@you'; }).length;
+    const aPosts = $('paPosts');
+    if (aPosts) aPosts.textContent = String(mine);
+    const aViews = $('paViews');
+    if (aViews) {
+      let v = 0;
+      order.forEach(function (p) { if (p && p.getAttribute('data-handle') === '@you') v += Number(p.getAttribute('data-views')) || 0; });
+      aViews.textContent = v ? fmtViews(v) : '0';
+    }
+  }
+  function setAccount(open) {
+    if (!els.account) return;
+    els.account.hidden = !open;
+    if (els.phone) els.phone.classList.toggle('account-open', open);
+    const nav = els.nav && els.nav.querySelector('[data-nav="profile"]');
+    if (nav) nav.classList.toggle('is-on', open);
+    if (open) updateAccount();
+    if (TTL.Audio) TTL.Audio.sfx.click();
+  }
+
+  /* --------------------------- tape 04 (tetris) ---------------------------- */
+  const TET = {
+    COLS: 10, ROWS: 16, CELL: 16,
+    SHAPES: [
+      [[1, 1, 1, 1]],
+      [[1, 1], [1, 1]],
+      [[0, 1, 0], [1, 1, 1]],
+      [[1, 0, 0], [1, 1, 1]],
+      [[0, 0, 1], [1, 1, 1]],
+      [[1, 1, 0], [0, 1, 1]],
+      [[0, 1, 1], [1, 1, 0]]
+    ],
+    COLORS: ['#67f5db', '#8fe6bf', '#d6f7ec', '#b9a6ff', '#ffab52', '#ff6b6b', '#8fb6ff']
+  };
+  let tet = null;
+
+  function tetRotate(m) {
+    const rows = m.length, cols = m[0].length;
+    const out = [];
+    for (let y = 0; y < cols; y++) {
+      out.push([]);
+      for (let x = 0; x < rows; x++) out[y].push(m[rows - 1 - x][y]);
+    }
+    return out;
+  }
+  function tetNewPiece(s) {
+    const i = (Math.random() * TET.SHAPES.length) | 0;
+    const m = TET.SHAPES[i].map(function (r) { return r.slice(); });
+    return { m: m, color: TET.COLORS[i], x: Math.floor((TET.COLS - m[0].length) / 2), y: 0 };
+  }
+  function tetCollide(s, piece, ox, oy, m) {
+    const shape = m || piece.m;
+    for (let y = 0; y < shape.length; y++) {
+      for (let x = 0; x < shape[y].length; x++) {
+        if (!shape[y][x]) continue;
+        const bx = piece.x + x + ox;
+        const by = piece.y + y + oy;
+        if (bx < 0 || bx >= TET.COLS || by >= TET.ROWS) return true;
+        if (by >= 0 && s.board[by][bx]) return true;
+      }
+    }
+    return false;
+  }
+  function tetSpawn(s) {
+    s.piece = tetNewPiece(s);
+    if (tetCollide(s, s.piece, 0, 0)) {
+      s.over = true;
+      if (s.score > s.best) s.best = s.score;
+    }
+  }
+  function tetLock(s) {
+    const p = s.piece;
+    for (let y = 0; y < p.m.length; y++) for (let x = 0; x < p.m[y].length; x++) {
+      if (!p.m[y][x]) continue;
+      const by = p.y + y, bx = p.x + x;
+      if (by >= 0 && by < TET.ROWS && bx >= 0 && bx < TET.COLS) s.board[by][bx] = p.color;
+    }
+    let cleared = 0;
+    for (let y = TET.ROWS - 1; y >= 0; y--) {
+      if (s.board[y].every(function (c) { return c; })) {
+        s.board.splice(y, 1);
+        s.board.unshift(new Array(TET.COLS).fill(0));
+        cleared++;
+        y++;
+      }
+    }
+    if (cleared) {
+      s.lines += cleared;
+      s.score += [0, 100, 300, 500, 800][cleared] || cleared * 300;
+      s.level = 1 + Math.floor(s.lines / 8);
+      s.interval = Math.max(90, 620 - (s.level - 1) * 55);
+      if (s.score > s.best) s.best = s.score;
+    }
+    s.piece = null;
+    tetSpawn(s);
+  }
+  function tetStep(s) {
+    if (s.over || !s.piece) return;
+    if (!tetCollide(s, s.piece, 0, 1)) s.piece.y++;
+    else tetLock(s);
+  }
+  function tetAct(act) {
+    const s = tet;
+    if (!s || !s.open) return;
+    if (s.over) { if (act === 'drop' || act === 'rotate') tetReset(s); return; }
+    const p = s.piece;
+    if (!p) return;
+    if (act === 'left' && !tetCollide(s, p, -1, 0)) p.x--;
+    else if (act === 'right' && !tetCollide(s, p, 1, 0)) p.x++;
+    else if (act === 'down') {
+      if (!tetCollide(s, p, 0, 1)) { p.y++; s.score += 1; if (s.score > s.best) s.best = s.score; }
+      else tetLock(s);
+      s.lastDrop = performance.now();
+    } else if (act === 'rotate') {
+      const r = tetRotate(p.m);
+      if (!tetCollide(s, p, 0, 0, r)) p.m = r;
+      else if (!tetCollide(s, p, -1, 0, r)) { p.m = r; p.x--; }
+      else if (!tetCollide(s, p, 1, 0, r)) { p.m = r; p.x++; }
+    } else if (act === 'drop') {
+      let n = 0;
+      while (!tetCollide(s, p, 0, 1) && n < TET.ROWS) { p.y++; n++; }
+      s.score += n * 2;
+      tetLock(s);
+      s.lastDrop = performance.now();
+    }
+    if (TTL.Audio && TTL.Audio.sfx.click) TTL.Audio.sfx.click();
+  }
+  function tetReset(s) {
+    s.board = [];
+    for (let y = 0; y < TET.ROWS; y++) s.board.push(new Array(TET.COLS).fill(0));
+    s.score = 0;
+    s.lines = 0;
+    s.level = 1;
+    s.interval = 620;
+    s.over = false;
+    s.lastDrop = performance.now();
+    s.piece = null;
+    tetSpawn(s);
+  }
+  function tetDraw(s) {
+    if (!s || !s.ctx) return;
+    const ctx = s.ctx;
+    const W = TET.COLS * TET.CELL, H = TET.ROWS * TET.CELL;
+    ctx.fillStyle = '#04070b';
+    ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = 'rgba(208, 224, 216, 0.07)';
+    ctx.lineWidth = 1;
+    for (let x = 1; x < TET.COLS; x++) {
+      ctx.beginPath(); ctx.moveTo(x * TET.CELL + 0.5, 0); ctx.lineTo(x * TET.CELL + 0.5, H); ctx.stroke();
+    }
+    for (let y = 1; y < TET.ROWS; y++) {
+      ctx.beginPath(); ctx.moveTo(0, y * TET.CELL + 0.5); ctx.lineTo(W, y * TET.CELL + 0.5); ctx.stroke();
+    }
+    function cell(cx, cy, color) {
+      ctx.fillStyle = color;
+      ctx.fillRect(cx * TET.CELL + 1, cy * TET.CELL + 1, TET.CELL - 2, TET.CELL - 2);
+      ctx.fillStyle = 'rgba(4, 7, 11, 0.25)';
+      ctx.fillRect(cx * TET.CELL + 1, cy * TET.CELL + TET.CELL - 5, TET.CELL - 2, 4);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
+      ctx.fillRect(cx * TET.CELL + 2, cy * TET.CELL + 2, TET.CELL - 4, 2);
+    }
+    for (let y = 0; y < TET.ROWS; y++) for (let x = 0; x < TET.COLS; x++) {
+      if (s.board[y][x]) cell(x, y, s.board[y][x]);
+    }
+    if (s.piece) {
+      const p = s.piece;
+      /* landing ghost */
+      let gy = 0;
+      while (!tetCollide(s, p, 0, gy + 1)) gy++;
+      ctx.globalAlpha = 0.18;
+      for (let y = 0; y < p.m.length; y++) for (let x = 0; x < p.m[y].length; x++) {
+        if (p.m[y][x] && p.y + y + gy >= 0) cell(p.x + x, p.y + y + gy, p.color);
+      }
+      ctx.globalAlpha = 1;
+      for (let y = 0; y < p.m.length; y++) for (let x = 0; x < p.m[y].length; x++) {
+        if (p.m[y][x] && p.y + y >= 0) cell(p.x + x, p.y + y, p.color);
+      }
+    }
+    if (s.over) {
+      ctx.fillStyle = 'rgba(4, 7, 11, 0.8)';
+      ctx.fillRect(0, H * 0.34, W, H * 0.32);
+      ctx.fillStyle = '#ff5b4f';
+      ctx.font = '700 15px "IBM Plex Mono", ui-monospace, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('TAPE JAMMED', W / 2, H * 0.45);
+      ctx.fillStyle = '#e9e4d6';
+      ctx.font = '500 10px "IBM Plex Mono", ui-monospace, monospace';
+      ctx.fillText('score ' + s.score + '  ·  best ' + s.best, W / 2, H * 0.53);
+      ctx.fillStyle = 'rgba(233, 228, 214, 0.65)';
+      ctx.fillText('press drop to rewind', W / 2, H * 0.6);
+    }
+    const sc = $('tetrisScore');
+    if (sc && sc.textContent !== String(s.score)) sc.textContent = String(s.score);
+    const ln = $('tetrisLines');
+    if (ln && ln.textContent !== String(s.lines)) ln.textContent = String(s.lines);
+    const lv = $('tetrisLevel');
+    if (lv && lv.textContent !== String(s.level)) lv.textContent = String(s.level);
+  }
+  function tetLoop(now) {
+    const s = tet;
+    if (!s || !s.open) return;
+    if (!s.over && now - s.lastDrop > s.interval) {
+      s.lastDrop = now;
+      tetStep(s);
+    }
+    tetDraw(s);
+    s.raf = requestAnimationFrame(tetLoop);
+  }
+  function tetState() {
+    if (tet) return tet;
+    const cv = $('tetrisCv');
+    if (!cv) return null;
+    const s = {
+      cv: cv, ctx: cv.getContext('2d'), open: false, raf: 0, best: 0,
+      board: [], piece: null, score: 0, lines: 0, level: 1, interval: 620, over: false, lastDrop: 0
+    };
+    tet = s;
+    tetReset(s);
+    return s;
+  }
+  function openTetris() {
+    const s = tetState();
+    if (!s) return;
+    s.open = true;
+    if (els.tetris) els.tetris.hidden = false;
+    if (els.phone) els.phone.classList.add('tetris-open');
+    if (els.account) els.account.hidden = true;
+    s.lastDrop = performance.now();
+    tetReset(s);
+    if (!s.raf) s.raf = requestAnimationFrame(tetLoop);
+    if (TTL.Audio && TTL.Audio.sfx.glitch) TTL.Audio.sfx.glitch();
+    toast('Tape 04 loaded');
+  }
+  function closeTetris() {
+    if (!tet) return;
+    tet.open = false;
+    if (tet.raf) { cancelAnimationFrame(tet.raf); tet.raf = 0; }
+    if (els && els.tetris) els.tetris.hidden = true;
+    if (els && els.phone) els.phone.classList.remove('tetris-open');
+    if (TTL.Audio && TTL.Audio.sfx.click) TTL.Audio.sfx.click();
+  }
+  function tetrisKey(e) {
+    if (!tet || !tet.open) return;
+    const k = e.key;
+    let act = '';
+    if (k === 'ArrowLeft' || k === 'a' || k === 'A') act = 'left';
+    else if (k === 'ArrowRight' || k === 'd' || k === 'D') act = 'right';
+    else if (k === 'ArrowUp' || k === 'w' || k === 'W') act = 'rotate';
+    else if (k === 'ArrowDown' || k === 's' || k === 'S') act = 'down';
+    else if (k === ' ' || k === 'Enter') act = 'drop';
+    else if (k === 'Escape' || k === 'p' || k === 'P') {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      closeTetris();
+      return;
+    }
+    if (!act) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    if (e.repeat && k !== 'ArrowDown' && k !== 's' && k !== 'S') return;
+    tetAct(act);
+  }
+
+  /* --------------------------------- init ---------------------------------- */
   function init() {
     els = {
       chips: $('tagChips'),
@@ -292,7 +783,15 @@
       multMeter: $('multMeter'),
       postBtn: $('postBtn'),
       hint: $('postHint'),
-      feed: $('phoneFeed')
+      feed: $('phoneFeed'),
+      tabs: $('phoneTabs'),
+      nav: $('phoneNav'),
+      account: $('phoneAccount'),
+      tetris: $('phoneTetris'),
+      phone: document.querySelector('.phone'),
+      toast: $('phoneToast'),
+      notch: document.querySelector('.phone-notch'),
+      wrap: $('phoneWrap')
     };
     if (!els.chips || !els.feed) return;
 
@@ -300,6 +799,7 @@
     renderStories();
     renderSeed();
     updateUI();
+    applyView();
 
     els.chips.addEventListener('click', function (e) {
       const b = e.target.closest('.chip');
@@ -318,16 +818,130 @@
     els.feed.addEventListener('click', function (e) {
       const like = e.target.closest('.post-like');
       if (like) { toggleLike(like); return; }
+      const share = e.target.closest('.post-share');
+      if (share) { sharePost(share.closest('.post')); return; }
+      const replyTrigger = e.target.closest('.post-comment, .post-replies');
+      if (replyTrigger) { toggleReplies(replyTrigger); return; }
       const story = e.target.closest('.story');
-      if (!story) return;
-      const h = story.getAttribute('data-handle');
-      storyFilter = storyFilter === h ? '' : h;
-      applyStoryFilter();
-      if (storyFilter) els.feed.scrollTop = 0;
-      if (TTL.Audio) TTL.Audio.sfx.click();
+      if (story) {
+        const h = story.getAttribute('data-handle');
+        storyFilter = storyFilter === h ? '' : h;
+        tab = 'all';
+        grid = false;
+        applyView();
+        if (TTL.Audio) TTL.Audio.sfx.click();
+        return;
+      }
+      if (grid) {
+        const post = e.target.closest('.post');
+        if (post) { grid = false; applyView(); post.scrollIntoView({ block: 'nearest' }); if (TTL.Audio) TTL.Audio.sfx.click(); }
+      }
     });
 
-    els.postBtn.addEventListener('click', postShort);
+    els.feed.addEventListener('submit', function (e) {
+      const form = e.target.closest('.post-reply-form');
+      if (!form) return;
+      e.preventDefault();
+      submitReply(form);
+    });
+
+    if (els.tabs) {
+      els.tabs.addEventListener('click', function (e) {
+        const b = e.target.closest('.phone-tab');
+        if (!b) return;
+        const next = b.getAttribute('data-tab');
+        if (next) setTab(next);
+      });
+      els.tabs.addEventListener('keydown', function (e) {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        const list = Array.prototype.slice.call(els.tabs.querySelectorAll('.phone-tab'));
+        const cur = list.indexOf(document.activeElement);
+        if (cur < 0) return;
+        e.preventDefault();
+        const nxt = list[(cur + (e.key === 'ArrowRight' ? 1 : list.length - 1)) % list.length];
+        if (nxt) { nxt.focus(); setTab(nxt.getAttribute('data-tab')); }
+      });
+    }
+
+    if (els.nav) {
+      els.nav.addEventListener('click', function (e) {
+        const b = e.target.closest('[data-nav]');
+        if (!b) return;
+        const which = b.getAttribute('data-nav');
+        if (which === 'home') {
+          if (els.account) els.account.hidden = true;
+          if (els.phone) els.phone.classList.remove('account-open');
+          tab = 'all'; storyFilter = ''; grid = false;
+          els.nav.querySelectorAll('[data-nav]').forEach(function (x) { x.classList.remove('is-on'); });
+          b.classList.add('is-on');
+          applyView();
+          if (TTL.Audio) TTL.Audio.sfx.click();
+        } else if (which === 'explore') {
+          if (els.account) els.account.hidden = true;
+          if (els.phone) els.phone.classList.remove('account-open');
+          grid = !grid;
+          storyFilter = '';
+          els.nav.querySelectorAll('[data-nav]').forEach(function (x) { x.classList.remove('is-on'); });
+          if (grid) b.classList.add('is-on');
+          applyView();
+          toast(grid ? 'Grid view' : 'Feed view');
+          if (TTL.Audio) TTL.Audio.sfx.click();
+        } else if (which === 'create') {
+          if (els.account) els.account.hidden = true;
+          if (els.phone) els.phone.classList.remove('account-open');
+          const panel = els.postBtn ? els.postBtn.closest('.trend-panel') : null;
+          if (panel) {
+            panel.classList.remove('attn');
+            void panel.offsetWidth;
+            panel.classList.add('attn');
+            setTimeout(function () { panel.classList.remove('attn'); }, 1900);
+            try { panel.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (err) { panel.scrollIntoView(); }
+            const first = els.chips.querySelector('.chip');
+            if (first) setTimeout(function () { try { first.focus({ preventScroll: true }); } catch (err) {} }, 520);
+          }
+          if (TTL.Audio) TTL.Audio.sfx.click();
+        } else if (which === 'profile') {
+          setAccount(els.account ? els.account.hidden : false);
+        }
+      });
+    }
+
+    if (els.account) {
+      els.account.addEventListener('click', function (e) {
+        const close = e.target.closest('[data-account-close]');
+        if (close) { setAccount(false); return; }
+        const cart = e.target.closest('[data-cart]');
+        if (cart) { openTetris(); return; }
+      });
+    }
+    if (els.tetris) {
+      els.tetris.addEventListener('click', function (e) {
+        const close = e.target.closest('[data-tetris-close]');
+        if (close) { closeTetris(); return; }
+        const pad = e.target.closest('[data-tet]');
+        if (pad) {
+          e.preventDefault();
+          tetAct(pad.getAttribute('data-tet'));
+        }
+      });
+    }
+    if (els.notch) {
+      let taps = 0, tapT = 0;
+      els.notch.addEventListener('click', function () {
+        const now = Date.now();
+        if (now - tapT > 1600) taps = 0;
+        tapT = now;
+        taps++;
+        if (taps >= 5) { taps = 0; openTetris(); }
+      });
+    }
+    window.addEventListener('keydown', tetrisKey, true);
+    if (els.postBtn) els.postBtn.addEventListener('click', postShort);
+    window.addEventListener('scroll', function () {
+      if (els.account && !els.account.hidden) {
+        /* keep the card anchored; nothing to do */
+      }
+    }, { passive: true });
   }
 
   function boot() {

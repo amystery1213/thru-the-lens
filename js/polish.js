@@ -1,6 +1,6 @@
 /* ==========================================================================
    THRU THE LENS — polish.js
-   tone chapters + section arcs · drifting plates · scroll-linked headings
+   tone chapters + section arcs · scroll-linked headings
    Always on. Reads rects once per frame, writes vars after all reads.
    ========================================================================== */
 (function () {
@@ -62,37 +62,6 @@
     body.setAttribute('data-chapter', id || 'top');
   }
   setChapter('top');
-
-  /* ---------------------------- drifting plates --------------------------- */
-  var drift = doc.createElement('div');
-  drift.id = 'drift';
-  drift.setAttribute('aria-hidden', 'true');
-  var MOTES = [
-    'rgba(143, 230, 191,', 'rgba(233, 228, 214,', 'rgba(119, 112, 158,',
-    'rgba(255, 59, 47,', 'rgba(255, 171, 82,'
-  ];
-  var seed = 20261229;
-  function rnd() {
-    seed = (seed * 1664525 + 1013904223) >>> 0;
-    return seed / 4294967296;
-  }
-  for (var i = 0; i < 20; i++) {
-    var m = doc.createElement('i');
-    m.className = 'mote' + (i % 5 === 3 ? ' ring' : '') + (i % 7 === 2 ? ' dash' : '');
-    var s = 3 + rnd() * 9;
-    var col = MOTES[i % MOTES.length] + (0.35 + rnd() * 0.45).toFixed(2) + ')';
-    m.style.cssText =
-      '--x:' + (rnd() * 100).toFixed(2) + '%;' +
-      '--s:' + s.toFixed(1) + 'px;' +
-      '--dur:' + (17 + rnd() * 21).toFixed(1) + 's;' +
-      '--dl:' + (-rnd() * 34).toFixed(1) + 's;' +
-      '--o:' + (0.10 + rnd() * 0.26).toFixed(2) + ';' +
-      '--c:' + col + ';' +
-      '--sx:' + ((rnd() * 2 - 1) * 130).toFixed(0) + 'px;' +
-      '--rot:' + ((rnd() * 2 - 1) * 260).toFixed(0) + 'deg;';
-    drift.appendChild(m);
-  }
-  body.appendChild(drift);
 
   /* --------------------------- scroll-linked type ------------------------- */
   var fxSel = [

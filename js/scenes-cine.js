@@ -4103,7 +4103,33 @@
 
   /* ================================= API ================================== */
   const painters = { hero: hero, waterpark: waterpark, mall: mall, hospital: hospital, subway: subway, motel: motel, quarry: quarry, room13: room13, cta: cta };
+  const STORE_KEY = 'ttl.scenes.v3';
   const cache = {};
+  /* stills are deterministic: keep finished frames on the machine so return visits
+     paint instantly instead of re-running the whole panorama pass */
+  (function loadCache() {
+    try {
+      const raw = window.localStorage.getItem(STORE_KEY);
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      if (!saved || typeof saved !== 'object') return;
+      Object.keys(painters).forEach(function (k) {
+        const v = saved[k];
+        if (typeof v === 'string' && v.indexOf('data:image/') === 0 && v.length > 1024 && v.length < 900000) cache[k] = v;
+      });
+    } catch (e) {}
+  })();
+  let saveTimer = 0;
+  function saveCache() {
+    if (saveTimer) return;
+    saveTimer = setTimeout(function () {
+      saveTimer = 0;
+      const out = {};
+      Object.keys(painters).forEach(function (k) { if (cache[k]) out[k] = cache[k]; });
+      try { window.localStorage.setItem(STORE_KEY, JSON.stringify(out)); }
+      catch (e) { try { window.localStorage.removeItem(STORE_KEY); } catch (e2) {} }
+    }, 260);
+  }
   let _cv = null;
   let _out = null;
   function encodeStill() {
@@ -4143,6 +4169,7 @@
     }
     const url = encodeStill();
     cache[name] = url;
+    if (url && url.indexOf('data:image/') === 0) saveCache();
     return url;
   }
   function dataUrlCss(name) { return 'url("' + get(name) + '")'; }
@@ -4220,5 +4247,32 @@
       if (io) io.observe(el); else enqueue(el);
     });
   }
-  TTL.Scenes = { get: get, dataUrlCss: dataUrlCss, apply: apply, paintEl: paintEl, assign: assign, names: Object.keys(painters) };
+  /* warm every site still one per tick while the gate is up; the progress callback
+     receives (done, total) so the boot screen can show real work instead of guessing */
+  const PREGEN = ['hero', 'waterpark', 'mall', 'hospital', 'subway', 'motel', 'quarry', 'room13', 'cta'];
+  let pregenBusy = false;
+  function pregen(onStep) {
+    if (pregenBusy) return;
+    pregenBusy = true;
+    const queue = PREGEN.filter(function (n) { return painters[n] && !cache[n]; });
+    const total = PREGEN.length;
+    let done = total - queue.length;
+    function report() {
+      if (!onStep) return;
+      try { onStep(done, total); } catch (e) {}
+    }
+    function step() {
+      report();
+      if (!queue.length) { pregenBusy = false; return; }
+      setTimeout(function () {
+        const name = queue.shift();
+        if (name && !cache[name]) get(name);
+        done++;
+        step();
+      }, 24);
+    }
+    if (!queue.length) { report(); pregenBusy = false; return; }
+    step();
+  }
+  TTL.Scenes = { get: get, dataUrlCss: dataUrlCss, apply: apply, paintEl: paintEl, assign: assign, pregen: pregen, names: Object.keys(painters) };
 })();

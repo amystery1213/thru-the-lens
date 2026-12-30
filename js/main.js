@@ -38,8 +38,7 @@
         smoothWheel: true,
         syncTouch: false,
         anchors: false,
-        stopInertiaOnNavigate: true,
-        prevent: (node) => !!(node && node.closest && node.closest('.loop-rail'))
+        stopInertiaOnNavigate: true
       });
       if (!entered) lenis.stop();
     } catch (e) { lenis = null; }
@@ -86,22 +85,38 @@
     entered = true;
     if (withSound && TTL.Audio) {
       try { TTL.Audio.enable(); } catch (e) {}
-      sfx('recStart');
+      sfx('shutter');
+      setTimeout(() => { sfx('recStart'); }, 210);
+    } else {
+      sfx('shutter');
     }
-    body.classList.add('entered');
-    body.classList.remove('locked');
-    /* the logo's clip-path wipe is one-shot: once the wipe lands, drop the
-       clip so drop-shadows render unclipped instead of showing box edges */
-    setTimeout(() => { body.classList.add('clip-done'); }, isReduced ? 30 : 1700);
+    const flash = $('#flash');
+    if (flash) {
+      flash.classList.remove('fire', 'boot');
+      void flash.offsetWidth;
+      flash.classList.add('fire');
+    }
     if (gate) {
-      gate.classList.add('done');
+      gate.classList.add('is-entering');
       gate.setAttribute('aria-hidden', 'true');
-      setTimeout(() => { if (gate) gate.hidden = true; }, 950);
     }
     syncSound();
     if (btnPlay) btnPlay.blur();
-    if (lenis) lenis.start();
-    requestAnimationFrame(() => { layout(); });
+    const reveal = () => {
+      body.classList.add('entered');
+      body.classList.remove('locked');
+      /* the logo's clip-path wipe is one-shot: once the wipe lands, drop the
+         clip so drop-shadows render unclipped instead of showing box edges */
+      setTimeout(() => { body.classList.add('clip-done'); }, isReduced ? 30 : 1700);
+      if (gate) {
+        gate.classList.add('done');
+        setTimeout(() => { if (gate) gate.hidden = true; }, 950);
+      }
+      if (lenis) lenis.start();
+      requestAnimationFrame(() => { layout(); });
+    };
+    if (isReduced) reveal();
+    else setTimeout(reveal, 540);
   }
 
   if (btnPlay) btnPlay.addEventListener('click', () => enter(true));
@@ -767,9 +782,8 @@
   let loopSnapTimer = 0;
   let loopTweenRaf = 0;
   let loopDragMoved = false;
-  let loopWheelTarget = -1;
-  let loopWheelRaf = 0;
-  let loopWheelIdle = 0;
+  let loopTweenEnd = 0;
+  let loopWheelTail = 0;
   const loopPose = { lc: [], ab: [] };
 
   function stopLoopTween() {
@@ -777,31 +791,7 @@
       cancelAnimationFrame(loopTweenRaf);
       loopTweenRaf = 0;
     }
-  }
-
-  function stopLoopWheel() {
-    if (loopWheelRaf) {
-      cancelAnimationFrame(loopWheelRaf);
-      loopWheelRaf = 0;
-    }
-    loopWheelTarget = -1;
-    clearTimeout(loopWheelIdle);
-  }
-
-  /* wheel input accumulates into one target and the rail eases toward it, so a
-     half-tick on the notched wheel slides the strip instead of jumping it */
-  function loopWheelStep() {
-    loopWheelRaf = 0;
-    if (!loopRail || loopWheelTarget < 0) return;
-    const cur = loopRail.scrollLeft;
-    const d = loopWheelTarget - cur;
-    if (Math.abs(d) < 0.5) {
-      loopRail.scrollLeft = loopWheelTarget;
-      loopWheelTarget = -1;
-      return;
-    }
-    loopRail.scrollLeft = cur + d * 0.22;
-    loopWheelRaf = requestAnimationFrame(loopWheelStep);
+    loopTweenEnd = 0;
   }
 
   function measureLoop() {
@@ -828,13 +818,12 @@
     return clamp(Math.round(loopCenters[i] - loopRail.clientWidth / 2), 0, Math.round(loopMax));
   }
 
-  function goLoop(i, smooth) {
+  function goLoop(i, smooth, slow) {
     if (!loopRail || !loopCards.length) return;
     const n = clamp(i, 0, loopCards.length - 1);
     const left = loopLeftFor(n);
     clearTimeout(loopSnapTimer);
     stopLoopTween();
-    stopLoopWheel();
     if (smooth === false || isReduced) {
       loopRail.scrollLeft = left;
       loopRail.classList.remove('is-gliding');
@@ -844,8 +833,12 @@
     const dist = left - from;
     if (Math.abs(dist) < 1) { loopRail.scrollLeft = left; return; }
     /* symmetric cubic ease-in-out: soft launch, long smooth middle, soft landing */
-    const dur = clamp(520 + Math.abs(dist) * 0.62, 600, 1150);
+    const dur = slow
+      ? clamp(820 + Math.abs(dist) * 0.75, 900, 1500)
+      : clamp(520 + Math.abs(dist) * 0.62, 600, 1150);
     const t0 = performance.now();
+    loopTweenEnd = t0 + dur;
+    if (slow) loopWheelTail = t0 + dur + 160;
     loopRail.classList.add('is-gliding');
     const step = (now) => {
       const k = clamp((now - t0) / dur, 0, 1);
@@ -854,6 +847,7 @@
       if (k < 1) loopTweenRaf = requestAnimationFrame(step);
       else {
         loopTweenRaf = 0;
+        loopTweenEnd = 0;
         loopRail.scrollLeft = left;
         loopRail.classList.remove('is-gliding');
       }
@@ -870,29 +864,29 @@
   }
 
   if (loopRail) {
+    /* one wheel notch moves exactly one step and lets the page keep scrolling
+       at either end; input aimed at a neighbouring card is left to the page */
     loopRail.addEventListener('wheel', (e) => {
       if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-      const unit = e.deltaMode === 1 ? 28 : (e.deltaMode === 2 ? loopRail.clientWidth : 1);
-      const dy = e.deltaY * unit;
+      const dy = e.deltaY;
       if (!dy) return;
-      const max = Math.max(0, loopRail.scrollWidth - loopRail.clientWidth);
-      const base = loopWheelTarget >= 0 ? loopWheelTarget : loopRail.scrollLeft;
-      const atStart = base <= 0.5 && dy < 0;
-      const atEnd = base >= max - 0.5 && dy > 0;
-      if (atStart || atEnd) return;
+      const now = performance.now();
+      if (now < loopTweenEnd || now < loopWheelTail) {
+        e.preventDefault();
+        e.stopPropagation();
+        return;
+      }
+      if (loopDragId !== null) return;
+      const card = e.target && e.target.closest ? e.target.closest('.loop-card') : null;
+      if (!card) return;
+      const cardIdx = loopCards.indexOf(card);
+      if (cardIdx !== loopCur) return;
+      const dir = dy > 0 ? 1 : -1;
+      const next = loopCur + dir;
+      if (next < 0 || next > loopCards.length - 1) return;
       e.preventDefault();
       e.stopPropagation();
-      stopLoopTween();
-      loopRail.classList.add('is-gliding');
-      loopWheelTarget = clamp(base + dy * 1.12, 0, max);
-      if (!loopWheelRaf) loopWheelRaf = requestAnimationFrame(loopWheelStep);
-      clearTimeout(loopWheelIdle);
-      loopWheelIdle = setTimeout(() => {
-        if (loopDragId !== null) return;
-        loopWheelTarget = -1;
-        loopRail.classList.remove('is-gliding');
-        goLoop(loopIdxAt(loopRail.scrollLeft), true);
-      }, 150);
+      goLoop(next, true, true);
     }, { passive: false });
 
     loopRail.addEventListener('pointerdown', (e) => {
@@ -906,7 +900,7 @@
       loopDragMoved = false;
       clearTimeout(loopSnapTimer);
       stopLoopTween();
-      stopLoopWheel();
+      loopWheelTail = 0;
       loopRail.classList.add('is-dragging');
       try { loopRail.setPointerCapture(e.pointerId); } catch (err) {}
     });
@@ -965,76 +959,6 @@
   }
   if (loopPrev) loopPrev.addEventListener('click', () => { sfx('click'); loopStep(-1); });
   if (loopNext) loopNext.addEventListener('click', () => { sfx('click'); loopStep(1); });
-
-  /* ----------------------------- HERO FX ---------------------------------- */
-  const fx = (function () {
-    const cv = $('#heroFx');
-    if (!cv) return null;
-    const ctx = cv.getContext('2d');
-    let W = 0, H = 0, motes = [], nextGlitch = 0, glitchEnd = 0, lastDraw = 0;
-
-    function resize() {
-      const host = cv.parentElement;
-      if (!host) return;
-      const dpr = 1;
-      W = host.clientWidth;
-      H = host.clientHeight;
-      cv.width = Math.max(1, Math.round(W * dpr));
-      cv.height = Math.max(1, Math.round(H * dpr));
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const count = Math.round(clamp(W / 24, 28, 70));
-      motes = [];
-      for (let i = 0; i < count; i++) {
-        motes.push({
-          x: Math.random() * W,
-          y: Math.random() * H,
-          r: 0.6 + Math.random() * 1.9,
-          vx: -0.08 + Math.random() * 0.2,
-          vy: -0.03 - Math.random() * 0.16,
-          a: 0.06 + Math.random() * 0.22,
-          ph: Math.random() * Math.PI * 2,
-          tw: 0.0006 + Math.random() * 0.0016,
-          warm: Math.random() < 0.55
-        });
-      }
-    }
-
-    function draw(now, visible) {
-      if (!W || !H || !visible) return;
-      if (now - lastDraw < 33) return;
-      lastDraw = now;
-      ctx.clearRect(0, 0, W, H);
-      for (let i = 0; i < motes.length; i++) {
-        const m = motes[i];
-        m.x += m.vx;
-        m.y += m.vy;
-        if (m.x < -4) m.x = W + 4; else if (m.x > W + 4) m.x = -4;
-        if (m.y < -4) m.y = H + 4; else if (m.y > H + 4) m.y = -4;
-        const tw = 0.55 + 0.45 * Math.sin(now * m.tw + m.ph);
-        const al = (m.a * tw).toFixed(3);
-        ctx.fillStyle = m.warm ? 'rgba(178,236,224,' + al + ')' : 'rgba(207,233,228,' + al + ')';
-        ctx.beginPath();
-        ctx.arc(m.x, m.y, m.r, 0, 6.2832);
-        ctx.fill();
-      }
-      if (now > nextGlitch) {
-        nextGlitch = now + 2600 + Math.random() * 4200;
-        glitchEnd = now + 150 + Math.random() * 130;
-      }
-      if (now < glitchEnd) {
-        for (let k = 0; k < 5; k++) {
-          const gy = Math.random() * H;
-          const gh = 1 + Math.random() * 3;
-          ctx.fillStyle = k % 2 ? 'rgba(159,227,208,0.10)' : 'rgba(207,233,228,0.08)';
-          ctx.fillRect(0, gy, W, gh);
-        }
-        ctx.fillStyle = 'rgba(255,75,62,0.10)';
-        ctx.fillRect(0, Math.random() * H, W, 1);
-      }
-    }
-
-    return { resize: resize, draw: draw };
-  })();
 
   /* ----------------------------- MORPH FRAME ------------------------------ */
   const morph = $('#morphFrame');
@@ -1132,7 +1056,6 @@
     morphCur.w = null;
     morphCur.h = null;
     morphEl = null;
-    if (fx) fx.resize();
   }
 
   /* ------------------------------- CURSOR --------------------------------- */
@@ -1179,9 +1102,12 @@
       if (e.pointerType && e.pointerType !== 'mouse') return;
       const t = e.target;
       const isText = !!(t && t.closest && t.closest(TXT));
-      const isHot = !isText && !!(t && t.closest && t.closest(HOT));
+      const inVf = !!(t && t.closest && t.closest('.vf'));
+      const onVfControl = !!(t && t.closest && t.closest('.vf button, .vf a, .vf input'));
+      const isHot = !isText && !onVfControl && !!(t && t.closest && t.closest(HOT));
       const wasHot = cur.classList.contains('hot');
       cur.classList.toggle('text', isText);
+      cur.classList.toggle('vf', inVf && !onVfControl);
       cur.classList.toggle('hot', isHot);
       if (isHot && !wasHot) {
         cur.classList.remove('lock');
@@ -1295,7 +1221,6 @@
       heavyLoop = loopNow;
       measure(y, vp.w, vp.h);
     }
-    if (fx && S.heroVisible) fx.draw(now, true);
     tickClock();
     /* #tc lives in the hero HUD; skip the 20 Hz DOM write while the hero is off-screen */
     if (S.heroVisible) tickTC(now);
@@ -1502,8 +1427,24 @@
   }
 
   /* -------------------------------- BOOT ---------------------------------- */
+  function gateStep(done, total) {
+    const bar = $('#gateLoadBar');
+    const txt = $('#gateLoadTxt');
+    const wrap = $('#gateLoad');
+    const p = total ? clamp(done / total, 0, 1) : 1;
+    if (bar) bar.style.transform = 'scaleX(' + p.toFixed(3) + ')';
+    if (done >= total) {
+      if (wrap) wrap.classList.add('is-ready');
+      if (txt) txt.textContent = 'Stills ready';
+    } else if (txt) {
+      txt.textContent = 'Loading still ' + Math.max(1, done + 1) + ' of ' + total;
+    }
+  }
+
   splitKinetic();
   if (TTL.Scenes && TTL.Scenes.apply) TTL.Scenes.apply(doc);
+  if (TTL.Scenes && TTL.Scenes.pregen) TTL.Scenes.pregen(gateStep);
+  else gateStep(9, 9);
   renderLoop();
   renderPlaces();
   renderRoles();
