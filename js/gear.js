@@ -12,10 +12,14 @@
 
   const ASSET = 'assets/gear/';
   const EMPTY_IMG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='34' fill='none' stroke='%23d0e0d8' stroke-opacity='.34' stroke-width='1.5' stroke-dasharray='5 6'/%3E%3Cpath d='M37 50h26' stroke='%23e9e4d6' stroke-opacity='.6' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E";
+  const BODIES = ['camcorder', 'dslr', 'cine'];
+  const LENSES = ['wide', 'standard', 'tele'];
+  const FLARE_RGB = { torch: '255, 196, 120', flood: '205, 232, 255', spot: '255, 232, 190' };
 
   const state = {
     slot: 'body',
-    equipped: Object.assign({}, TTL.gearDefault || {})
+    equipped: Object.assign({}, TTL.gearDefault || {}),
+    lit: false
   };
   let els = null;
   const statEls = {};
@@ -42,6 +46,14 @@
     for (let i = 0; i < s.items.length; i++) if (s.items[i].id === itemId) return s.items[i];
     return s.items[0] || null;
   }
+
+  function lightItem() { return findItem('light', state.equipped.light); }
+  function lensItemId() { const it = findItem('lens', state.equipped.lens); return it ? it.id : 'standard'; }
+  function bodyComboSrc() {
+    const b = findItem('body', state.equipped.body);
+    return ASSET + (b ? b.id : 'camcorder') + '_' + lensItemId() + '.webp';
+  }
+  function lightSrc(id, on) { return ASSET + id + (on ? '_on' : '') + '.webp'; }
 
   function modChips(mods) {
     const keys = Object.keys(mods || {});
@@ -191,21 +203,85 @@
     const img = dock.querySelector('[data-dock-img]');
     const label = dock.querySelector('[data-dock-label]');
     const empty = it.id === 'none';
+    const on = slotId === 'light' && !!it.lit && state.lit;
     if (img) {
-      img.src = empty ? EMPTY_IMG : ASSET + it.id + '.webp';
+      img.src = empty ? EMPTY_IMG : (slotId === 'light' ? lightSrc(it.id, on) : ASSET + it.id + '.webp');
       img.alt = empty ? '' : it.name + ' rendered gear';
     }
     if (label) label.textContent = it.name;
     dock.classList.toggle('is-empty', empty);
+    if (slotId === 'light') {
+      dock.classList.toggle('is-lit', on);
+      dock.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
     if (animate) pulse(dock, 'is-swap', 700);
   }
 
   function swapBody(animate) {
     const it = findItem('body', state.equipped.body);
     if (!it || !els.body) return;
-    els.body.src = ASSET + it.id + '.webp';
-    els.body.alt = it.name + ' body cutout';
+    els.body.src = bodyComboSrc();
+    els.body.alt = it.name + ' with ' + lensItemId() + ' lens';
     if (animate) pulse(els.bodyWrap, 'is-swap', 780);
+  }
+
+  /* power state for the equipped light: swaps the off render for the lit render
+     with a stepped ramp (CSS) + synthesized click/whine, and drops a flare on the stage */
+  function setLit(on, silent) {
+    const it = lightItem();
+    if (!it || !it.lit) on = false;
+    state.lit = !!on;
+    const dock = dockFor('light');
+    const img = dock ? dock.querySelector('[data-dock-img]') : null;
+    const stage = els.stage;
+    if (dock && img) {
+      dock.classList.remove('is-lit', 'is-dying');
+      void dock.offsetWidth;
+      img.src = lightSrc(it.id, state.lit);
+      dock.setAttribute('aria-pressed', state.lit ? 'true' : 'false');
+      if (state.lit) dock.classList.add('is-lit');
+      else if (!silent) {
+        dock.classList.add('is-dying');
+        clearTimeout(dock._dieT);
+        dock._dieT = setTimeout(function () { dock.classList.remove('is-dying'); }, 460);
+      }
+    }
+    if (stage) {
+      stage.style.setProperty('--flare', FLARE_RGB[it && it.id] || '255, 220, 160');
+      if (dock && img) {
+        const sr = stage.getBoundingClientRect();
+        const ir = img.getBoundingClientRect();
+        if (sr.width > 0 && ir.width > 0) {
+          stage.style.setProperty('--fx', Math.round(ir.left + ir.width * 0.5 - sr.left) + 'px');
+          stage.style.setProperty('--fy', Math.round(ir.top + ir.height * 0.5 - sr.top) + 'px');
+          stage.style.setProperty('--fpx', Math.round(Math.max(ir.width * 1.75, 150)) + 'px');
+        }
+      }
+      stage.classList.remove('is-lit');
+      if (state.lit) { void stage.offsetWidth; stage.classList.add('is-lit'); }
+    }
+    if (!silent) {
+      if (state.lit) { if (TTL.Audio && TTL.Audio.sfx && TTL.Audio.sfx.lightOn) TTL.Audio.sfx.lightOn(); }
+      else { if (TTL.Audio && TTL.Audio.sfx && TTL.Audio.sfx.lightOff) TTL.Audio.sfx.lightOff(); }
+    }
+    if (els.hint) {
+      els.hint.textContent = state.lit ? 'Light on. Click the light again to kill it.' : 'Pick a dock to swap gear. Click the light to power it.';
+    }
+  }
+
+  function toggleLight() {
+    const it = lightItem();
+    if (!it || !it.lit) return;
+    setLit(!state.lit);
+  }
+
+  function preload() {
+    const urls = [];
+    BODIES.forEach(function (b) { LENSES.forEach(function (l) { urls.push(ASSET + b + '_' + l + '.webp'); }); });
+    ['torch', 'flood', 'spot'].forEach(function (id) { urls.push(lightSrc(id, true)); });
+    urls.forEach(function (u, i) {
+      setTimeout(function () { const im = new Image(); im.src = u; }, 600 + i * 110);
+    });
   }
 
   /* ------------------------------- actions -------------------------------- */
@@ -228,12 +304,19 @@
     const prevItem = findItem(slotId, state.equipped[slotId]);
     const nextItem = findItem(slotId, itemId);
     state.equipped[slotId] = itemId;
+    if (slotId === 'light') {
+      state.lit = false;
+      const ld = dockFor('light');
+      if (ld) ld.classList.remove('is-lit', 'is-dying');
+      if (els.stage) els.stage.classList.remove('is-lit');
+    }
     if (TTL.Audio && TTL.Audio.sfx && TTL.Audio.sfx.equip) TTL.Audio.sfx.equip();
     else sfxClick();
     renderItems(itemId);
     renderLoadout(slotId);
-    if (slotId === 'body') swapBody(true);
+    if (slotId === 'body' || slotId === 'lens') swapBody(true);
     else swapDock(slotId, true);
+    if (slotId === 'light' && els.hint) els.hint.textContent = 'Pick a dock to swap gear. Click the light to power it.';
     const now = updateStats(prev);
     if (els.swapLog && prevItem && nextItem) {
       const parts = [];
@@ -260,7 +343,8 @@
       swapLog: $('swapLog'),
       stage: document.querySelector('.rig-stage'),
       body: $('rigBody'),
-      bodyWrap: $('rigBodyWrap')
+      bodyWrap: $('rigBodyWrap'),
+      hint: document.querySelector('.rig-hint')
     };
     if (!els.slots || !els.items || !TTL.gearSlots) return;
 
@@ -277,7 +361,9 @@
     renderLoadout();
     swapBody(false);
     TTL.gearSlots.forEach(function (s) { if (s.id !== 'body') swapDock(s.id, false); });
+    setLit(false, true);
     updateStats(null);
+    preload();
 
     els.slots.addEventListener('click', function (e) {
       const b = e.target.closest ? e.target.closest('.rig-tab') : null;
@@ -326,7 +412,12 @@
       els.stage.addEventListener('click', function (e) {
         const d = e.target.closest ? e.target.closest('.rig-dock') : null;
         if (!d) return;
-        selectSlot(d.getAttribute('data-dock'), true);
+        const slot = d.getAttribute('data-dock');
+        if (slot === 'light') {
+          const it = lightItem();
+          if (it && it.lit) toggleLight();
+        }
+        selectSlot(slot, true);
       });
     }
   }

@@ -113,11 +113,21 @@
 
   /* ------------------------------- frame loop ------------------------------ */
   var vh = window.innerHeight || 800;
-  window.addEventListener('resize', function () { vh = window.innerHeight || 800; }, { passive: true });
+  var lastY = -1;
+  var dirty = true;
+  window.addEventListener('resize', function () { vh = window.innerHeight || 800; dirty = true; }, { passive: true });
+  if (typeof ResizeObserver !== 'undefined') {
+    try { new ResizeObserver(function () { dirty = true; }).observe(body); } catch (e) {}
+  }
 
   function frame() {
     requestAnimationFrame(frame);
     if (doc.hidden) return;
+    /* scroll-linked only: re-measure when the page moved or its height changed */
+    var y = window.scrollY || 0;
+    if (!dirty && y === lastY) return;
+    lastY = y;
+    dirty = false;
     var s, i;
 
     /* reads */

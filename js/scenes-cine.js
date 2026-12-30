@@ -4102,6 +4102,26 @@
   const painters = { hero: hero, waterpark: waterpark, mall: mall, hospital: hospital, subway: subway, motel: motel, quarry: quarry, room13: room13, cta: cta };
   const cache = {};
   let _cv = null;
+  let _out = null;
+  /* paint at 1600x1000, ship at 0.75 scale (1200x750): same framing, ~44% fewer
+     decoded pixels held per unique still, and webp keeps the payload small */
+  const OUT_S = 0.75;
+  function encodeStill() {
+    const ow = Math.round(W * OUT_S), oh = Math.round(H * OUT_S);
+    if (!_out) { _out = document.createElement('canvas'); _out.width = ow; _out.height = oh; }
+    const o = _out.getContext('2d');
+    o.setTransform(1, 0, 0, 1, 0, 0);
+    o.globalAlpha = 1; o.globalCompositeOperation = 'source-over'; o.filter = 'none';
+    o.imageSmoothingEnabled = true; o.imageSmoothingQuality = 'high';
+    o.clearRect(0, 0, ow, oh);
+    o.drawImage(_cv, 0, 0, W, H, 0, 0, ow, oh);
+    let u = '';
+    try { u = _out.toDataURL('image/webp', 0.82); } catch (e) {}
+    if (!u || u.indexOf('data:image/webp') !== 0) {
+      try { u = _out.toDataURL('image/jpeg', 0.86); } catch (e2) { u = ''; }
+    }
+    return u;
+  }
   function get(name) {
     if (!painters[name]) return OLD.get(name);
     if (cache[name]) return cache[name];
@@ -4121,8 +4141,7 @@
       ctx.fillStyle = '#0b141b'; ctx.fillRect(0, 0, W, H);
       if (window.console && console.error) console.error('cine scene failed: ' + name, e);
     }
-    let url;
-    try { url = _cv.toDataURL('image/jpeg', 0.9); } catch (e2) { url = ''; }
+    const url = encodeStill();
     cache[name] = url;
     return url;
   }
@@ -4133,9 +4152,12 @@
     const url = get(n);
     if (url) el.style.backgroundImage = 'url("' + url + '")';
   }
-  /* serial paint queue: one scene per idle tick so a burst of cards never stalls the main thread */
+  /* serial paint queue: one scene per idle tick so a burst of cards never stalls the main thread;
+     also yields while the page is actively scrolling so paints never land mid-gesture */
   const q = [];
   let pumping = false;
+  let lastScrollAt = 0;
+  window.addEventListener('scroll', function () { lastScrollAt = performance.now(); }, { passive: true });
   function enqueue(el) {
     if (!el || el.__q) return;
     el.__q = true; q.push(el); pump();
@@ -4144,6 +4166,7 @@
     if (pumping || !q.length) return;
     pumping = true;
     const run = function () {
+      if (performance.now() - lastScrollAt < 200) { pumping = false; setTimeout(pump, 170); return; }
       const el = q.shift();
       if (el) { el.__q = false; paintEl(el); }
       pumping = false;
@@ -4165,6 +4188,7 @@
     if (aBusy || !aq.length) return;
     aBusy = true;
     const run = function () {
+      if (performance.now() - lastScrollAt < 200) { aBusy = false; setTimeout(pumpAssign, 170); return; }
       const it = aq.shift();
       if (it) { const url = get(it[1]); if (url) it[0].style.backgroundImage = 'url("' + url + '")'; }
       aBusy = false;

@@ -321,6 +321,29 @@
       burst(t + 0.125, 0.044, 2700, 2.8, 0.17);
       beep(1380, t + 0.128, 0.03, 'square', 0.038, 700);
       burst(t + 0.148, 0.065, 310, 0.6, 0.1, true);
+    },
+    /* light switch on: heavy click, relay clunk, filament whine climbing, settle tick */
+    lightOn: function () {
+      if (!ctx || !on) return;
+      const t = ctx.currentTime;
+      tick(t, 0.85, 0.72);
+      burst(t + 0.012, 0.05, 520, 0.9, 0.2, true);
+      beep(72, t + 0.012, 0.09, 'sine', 0.2, 46);
+      beep(240, t + 0.06, 0.3, 'triangle', 0.035, 1280);
+      beep(480, t + 0.06, 0.26, 'sine', 0.02, 2560);
+      burst(t + 0.09, 0.22, 5200, 1.2, 0.028);
+      tick(t + 0.34, 0.45, 1.06);
+      beep(96, t + 0.3, 0.42, 'sine', 0.045, 104);
+    },
+    /* light switch off: click, whine falling, relay drop */
+    lightOff: function () {
+      if (!ctx || !on) return;
+      const t = ctx.currentTime;
+      tick(t, 0.78, 0.76);
+      beep(1180, t + 0.01, 0.24, 'triangle', 0.034, 210);
+      beep(590, t + 0.01, 0.2, 'sine', 0.018, 110);
+      burst(t + 0.24, 0.05, 380, 0.8, 0.16, true);
+      beep(64, t + 0.24, 0.1, 'sine', 0.16, 40);
     }
   };
 

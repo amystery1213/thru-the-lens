@@ -106,14 +106,15 @@
         { id: 'gimbal', name: 'Gimbal', tag: 'Moving shots', desc: 'Forgives shake while you walk.', mods: { stability: 28 } },
         { id: 'tripod', name: 'Tripod', tag: 'Static wides', desc: 'Plant it and breathe. Solo’s best friend.', mods: { stability: 34, stealth: 4 } },
         { id: 'selfie', name: 'Selfie Grip', tag: 'Solo talent', desc: 'Puts you in frame. Counts as talent present.', mods: { stability: 10, framing: 10, moment: 8 } },
-        { id: 'chest', name: 'Chest Mount', tag: 'Hands free', desc: 'Both hands are yours. Wobbly.', mods: { stability: 14, framing: 4, stealth: 4 } }
+        { id: 'chest', name: 'Chest Mount', tag: 'Hands free', desc: 'Both hands are yours. Wobbly.', mods: { stability: 14, framing: 4, stealth: 4 } },
+        { id: 'headcam', name: 'Headcam', tag: 'Crew POV', desc: 'Hooks to the head strap. The camera op shoots the frame; everyone else with one rolls their own POV.', mods: { framing: 6, moment: 12, stealth: 2 } }
       ]
     },
     {
       id: 'light', label: 'Light', items: [
-        { id: 'torch', name: 'Torch', tag: 'Starter', desc: 'One cone, one battery. Quiet.', mods: { light: 16, stealth: -4 } },
-        { id: 'flood', name: 'Flood Panel', tag: 'Sees far', desc: 'Lights the whole room. Gives you away from across the lot.', mods: { light: 34, stealth: -22 } },
-        { id: 'spot', name: 'Spot', tag: 'Reach', desc: 'A long throw for halls and tunnels.', mods: { light: 26, stealth: -12 } }
+        { id: 'torch', name: 'Torch', tag: 'Starter', desc: 'One cone, one battery. Quiet.', mods: { light: 16, stealth: -4 }, lit: true },
+        { id: 'flood', name: 'Flood Panel', tag: 'Sees far', desc: 'Lights the whole room. Gives you away from across the lot.', mods: { light: 34, stealth: -22 }, lit: true },
+        { id: 'spot', name: 'Spot', tag: 'Reach', desc: 'A long throw for halls and tunnels.', mods: { light: 26, stealth: -12 }, lit: true }
       ]
     },
     {

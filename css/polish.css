@@ -286,6 +286,74 @@ section > .rig-bench, section > .crew-inner, footer > .wrap { position: relative
 /* rewind overlay: faster flicker */
 body.is-rewinding .rewind-bars { animation-duration: 0.22s; }
 
+/* --------------------------- 10 · light power ---------------------------- */
+/* the lamp does not teleport on: dock render ramps in discrete flickers,
+   the stage flare warms from 25% to full at the lamp's own position, and the
+   body picks up a rim light in the light's colour (--flare set by gear.js) */
+.rig-stage::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  left: var(--fx, 20%);
+  top: var(--fy, 12%);
+  width: var(--fpx, 180px);
+  height: var(--fpx, 180px);
+  margin: calc(var(--fpx, 180px) * -0.5) 0 0 calc(var(--fpx, 180px) * -0.5);
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.3);
+  background: radial-gradient(closest-side,
+    rgba(var(--flare, 255, 220, 170), 0.62) 0%,
+    rgba(var(--flare, 255, 220, 170), 0.26) 38%,
+    rgba(var(--flare, 255, 220, 170), 0) 72%);
+}
+.rig-stage.is-lit::after { animation: flareUp 0.88s steps(1, end) both; }
+@keyframes flareUp {
+  0%   { opacity: 0;    transform: scale(0.26); }
+  12%  { opacity: 0.2;  transform: scale(0.4); }
+  24%  { opacity: 0.06; transform: scale(0.48); }
+  38%  { opacity: 0.3;  transform: scale(0.62); }
+  50%  { opacity: 0.16; transform: scale(0.72); }
+  64%  { opacity: 0.5;  transform: scale(0.86); }
+  78%  { opacity: 0.36; transform: scale(0.94); }
+  90%  { opacity: 0.72; transform: scale(1); }
+  100% { opacity: 0.56; transform: scale(1); }
+}
+.rig-dock.is-lit img { animation: lightRamp 0.88s steps(1, end) both; }
+@keyframes lightRamp {
+  0%   { opacity: 0.5;  filter: brightness(0.52) saturate(0.68) drop-shadow(0 0 0 rgba(var(--flare, 255, 220, 170), 0)); }
+  14%  { opacity: 0.72; filter: brightness(0.7) saturate(0.8) drop-shadow(0 0 6px rgba(var(--flare, 255, 220, 170), 0.12)); }
+  26%  { opacity: 0.4;  filter: brightness(0.58) saturate(0.76) drop-shadow(0 0 4px rgba(var(--flare, 255, 220, 170), 0.07)); }
+  42%  { opacity: 0.84; filter: brightness(0.96) saturate(0.94) drop-shadow(0 0 10px rgba(var(--flare, 255, 220, 170), 0.26)); }
+  56%  { opacity: 0.62; filter: brightness(0.8) saturate(0.9) drop-shadow(0 0 8px rgba(var(--flare, 255, 220, 170), 0.18)); }
+  72%  { opacity: 0.96; filter: brightness(1.14) saturate(1.05) drop-shadow(0 0 18px rgba(var(--flare, 255, 220, 170), 0.44)); }
+  100% { opacity: 1;    filter: brightness(1.06) saturate(1.02) drop-shadow(0 0 14px rgba(var(--flare, 255, 220, 170), 0.36)); }
+}
+.rig-dock.is-dying img { animation: lightDie 0.46s steps(1, end) both; }
+@keyframes lightDie {
+  0%   { opacity: 0.92; filter: brightness(1) saturate(1) drop-shadow(0 0 12px rgba(var(--flare, 255, 220, 170), 0.3)); }
+  22%  { opacity: 0.55; filter: brightness(0.62) saturate(0.82) drop-shadow(0 0 7px rgba(var(--flare, 255, 220, 170), 0.14)); }
+  40%  { opacity: 0.88; filter: brightness(0.94) saturate(0.95) drop-shadow(0 0 11px rgba(var(--flare, 255, 220, 170), 0.24)); }
+  58%  { opacity: 0.38; filter: brightness(0.56) saturate(0.78) drop-shadow(0 0 4px rgba(var(--flare, 255, 220, 170), 0.08)); }
+  72%  { opacity: 0.7;  filter: brightness(0.8) saturate(0.86) drop-shadow(0 0 8px rgba(var(--flare, 255, 220, 170), 0.16)); }
+  100% { opacity: 0.94; filter: brightness(0.92) saturate(0.94) drop-shadow(0 0 0 rgba(var(--flare, 255, 220, 170), 0)); }
+}
+.rig-dock.is-lit::before {
+  background: radial-gradient(50% 50% at 50% 50%, rgba(var(--flare, 255, 220, 170), 0.3), transparent 70%);
+  animation: dockWarm 0.88s steps(1, end) both;
+}
+@keyframes dockWarm {
+  0%   { opacity: 0.55; }
+  30%  { opacity: 0.3; }
+  62%  { opacity: 0.85; }
+  100% { opacity: 1; }
+}
+.rig-stage.is-lit .rig-body {
+  filter: drop-shadow(0 26px 34px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 22px rgba(var(--flare, 255, 220, 170), 0.32));
+}
+.rig-body { transition: filter 0.5s ease; }
+
 /* reduced-motion: motion stays on by design (site-wide switch removed) */
 @media (min-width: 999999px) {
   .grain, .mote { animation: none; }

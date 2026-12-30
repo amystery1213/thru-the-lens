@@ -1113,6 +1113,7 @@
   function layout() {
     vp.w = window.innerWidth;
     vp.h = window.innerHeight;
+    vpDirty = true;
     if (!placesEl || !placesTrack) return;
 
     measureLoop();
@@ -1272,16 +1273,37 @@
 
   /* -------------------------------- FRAME --------------------------------- */
   let lastY = window.scrollY || 0;
-  const S = { hp: -1, loopIdx: -1, loopProg: -1, placeIdx: -1, batt: -1, stor: -1, prog: -1, navActive: '', hiddenNav: false, solid: null, hudDim: null };
+  const S = { hp: -1, loopIdx: -1, loopProg: -1, placeIdx: -1, batt: -1, stor: -1, prog: -1, navActive: '', hiddenNav: false, solid: null, hudDim: null, heroVisible: true };
   const NAV_IDS = ['pitch', 'places', 'camera', 'kit', 'feed', 'crew'];
+  let vpDirty = true;      /* layout, resize, font swap or page-height change: re-read once */
+  let heavyY = -1;
+  let heavyLoop = -1;
+  let settle = 0;          /* catch-up passes so the morph frame lands after motion stops */
 
   function frame(now) {
     requestAnimationFrame(frame);
     if (lenis) lenis.raf(now);
     if (!entered) return;
 
-    const vw = vp.w, vh = vp.h;
     const y = window.scrollY || 0;
+    const loopNow = loopRail ? loopRail.scrollLeft : 0;
+    const moved = vpDirty || y !== heavyY || loopNow !== heavyLoop;
+    if (moved || settle > 0) {
+      if (moved) settle = 18; else settle -= 1;
+      vpDirty = false;
+      heavyY = y;
+      heavyLoop = loopNow;
+      measure(y, vp.w, vp.h);
+    }
+    if (fx && S.heroVisible) fx.draw(now, true);
+    tickClock();
+    /* #tc lives in the hero HUD; skip the 20 Hz DOM write while the hero is off-screen */
+    if (S.heroVisible) tickTC(now);
+  }
+
+  /* every geometry read + style write lives here; it only runs when the
+     viewport, scroll position, rail offset or page height actually changed */
+  function measure(y, vw, vh) {
     const docH = Math.max(1, root.scrollHeight - vh);
     const prog = clamp(y / docH, 0, 1);
 
@@ -1320,7 +1342,7 @@
     }
 
     /* the step strip is the source of truth: read where the rail actually sits */
-    const loopLeft = loopRail ? loopRail.scrollLeft : 0;
+    const loopLeft = heavyLoop;
     const loopIdx = (loopRail && loopCards.length) ? loopIdxAt(loopLeft) : 0;
     const loopP = loopMax > 0 ? clamp(loopLeft / loopMax, 0, 1) : 0;
 
@@ -1474,10 +1496,9 @@
       }
     }
 
-    if (fx) fx.draw(now, heroVisible);
+    S.heroVisible = heroVisible;
     morphStep(morphTarget);
-    tickClock();
-    tickTC(now);
+    if (!(morph && morph.classList.contains('on'))) settle = 0;
   }
 
   /* -------------------------------- BOOT ---------------------------------- */
@@ -1496,6 +1517,7 @@
 
   let rszTimer = 0;
   window.addEventListener('resize', () => {
+    vpDirty = true;
     clearTimeout(rszTimer);
     rszTimer = setTimeout(() => {
       layout();
@@ -1503,6 +1525,9 @@
     }, 120);
   });
   window.addEventListener('load', () => layout());
+  if (typeof ResizeObserver !== 'undefined') {
+    try { new ResizeObserver(() => { vpDirty = true; }).observe(body); } catch (e) {}
+  }
   if (doc.fonts && doc.fonts.ready && doc.fonts.ready.then) {
     doc.fonts.ready.then(() => layout()).catch(() => {});
   }

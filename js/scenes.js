@@ -2886,6 +2886,26 @@
   const painters = { hero: hero, waterpark: waterpark, mall: mall, hospital: hospital, subway: subway, motel: motel, quarry: quarry, room13: room13, cta: cta };
   const cache = {};
   let _cv = null;
+  let _out = null;
+  /* paint at 1600x1000, ship at 0.75 scale (1200x750): same framing, ~44% fewer
+     decoded pixels held per unique still, and webp keeps the payload small */
+  const OUT_S = 0.75;
+  function encodeStill() {
+    const ow = Math.round(W * OUT_S), oh = Math.round(H * OUT_S);
+    if (!_out) { _out = document.createElement('canvas'); _out.width = ow; _out.height = oh; }
+    const o = _out.getContext('2d');
+    o.setTransform(1, 0, 0, 1, 0, 0);
+    o.globalAlpha = 1; o.globalCompositeOperation = 'source-over'; o.filter = 'none';
+    o.imageSmoothingEnabled = true; o.imageSmoothingQuality = 'high';
+    o.clearRect(0, 0, ow, oh);
+    o.drawImage(_cv, 0, 0, W, H, 0, 0, ow, oh);
+    let u = '';
+    try { u = _out.toDataURL('image/webp', 0.8); } catch (e) {}
+    if (!u || u.indexOf('data:image/webp') !== 0) {
+      try { u = _out.toDataURL('image/jpeg', 0.84); } catch (e2) { u = ''; }
+    }
+    return u;
+  }
   function get(name) {
     if (cache[name]) return cache[name];
     const fn = painters[name] || painters.hero;
@@ -2904,8 +2924,7 @@
       ctx.fillStyle = '#0b141b'; ctx.fillRect(0, 0, W, H);
       if (window.console && console.error) console.error('scene failed: ' + name, e);
     }
-    let url;
-    try { url = _cv.toDataURL('image/jpeg', 0.86); } catch (e2) { url = ''; }
+    const url = encodeStill();
     cache[name] = url;
     return url;
   }
