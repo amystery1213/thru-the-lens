@@ -35,34 +35,34 @@
   };
   const TITLES_BY_SCENE = {
     waterpark: [
-      'the pool was empty. something still splashed.',
-      'slide tower at dusk. nobody around.',
-      'found the pump room under the park'
+      'empty pool, 6am. listen to the drain.',
+      'slide tower at dusk. place was dead quiet.',
+      'found the pump room under the park. it was still running.'
     ],
     hospital: [
-      'something at the end of the corridor. we ran.',
-      'the ward lights still flicker on a timer',
-      'records room. one folder was warm'
+      'east wing at 3am. didn’t stay long.',
+      'the ward lights are still on a timer',
+      'records room. one of the files was warm.'
     ],
     quarry: [
-      'the shaft goes deeper than the map says',
-      'mine cart moved on its own down here',
+      'the shaft goes deeper than the survey says',
+      'empty mine cart rolled ten metres on its own',
       'fog in the pit at 4am'
     ],
     motel: [
-      'room 13 had the tv on. nobody booked 13.',
-      'the pool light is still running at night',
-      'neon sign half dead, whole lot empty'
+      'room 13. tv’s on. nobody booked 13.',
+      'pool light is still on at night',
+      'half the neon’s dead. whole lot’s empty.'
     ],
     mall: [
-      'the carousel still has one bulb on',
-      'escalators into the dark upper floor',
+      'carousel still turns. one bulb left.',
+      'escalators going up to a floor nobody’s used in years',
       'skylight dust shaft at noon'
     ],
     subway: [
-      'we walked the flooded platform at 3am',
-      'the water moved at 0:09',
-      'a work lamp is on down the tunnel'
+      '3am on the flooded platform. water moved at 0:09.',
+      'work lamp on in the tunnel. 40 metres down.',
+      'ticket hall from above. nobody at the gates.'
     ],
     room13: [
       'unedited cut. watch the tv at 0:06',
@@ -70,21 +70,23 @@
       'raw footage: room 13'
     ],
     cta: [
-      'gear check before we went in',
-      'last clip from the van'
+      'gear check before we go in',
+      'one from the van'
     ]
   };
   const COMMENTS = [
-    'the light at the end of the corridor was on. then it wasnt',
-    'bro the water moved at 0:09',
-    'the horses look different in pic 2',
-    'no signal out there + tv is on = i am out',
-    'how did you get in there',
-    'that is a caretaker torch at 0:05',
-    'watch the hallway again. second 4.',
-    'gear check?? drop the loadout',
-    'the wind in the mic is not wind',
-    'ok the ladder rungs count does not match'
+    'rewatch 0:09. the water goes the wrong way',
+    'a call light comes on at 0:06. from inside one of the rooms',
+    'count the horses in the first shot and then the last',
+    'no cable out there + tv playing static = i’m out',
+    'how did you even get in there',
+    'that’s a caretaker torch at 0:05',
+    'watch the hallway again. second four.',
+    'drop the loadout already',
+    'the wind on the mic isn’t wind',
+    'count the rungs going down, then again coming up',
+    'you can hear a second set of steps around 0:03',
+    'why is the tv already on when you walk in'
   ];
 
   function fmtViews(n) {
@@ -189,9 +191,9 @@
     els.multVal.textContent = '×' + m.toFixed(1);
     els.multMeter.style.width = (8 + ((m - 1) / 1.5) * 84).toFixed(1) + '%';
     els.postBtn.disabled = n === 0;
-    if (n === 0) els.hint.textContent = 'Pick up to 3 tags';
-    else if (n < MAX_TAGS) els.hint.textContent = n + ' of 3 picked. Hot tags add ×0.5 each';
-    else els.hint.textContent = 'Full set, ready to post';
+    if (n === 0) els.hint.textContent = 'Pick up to three tags';
+    else if (n < MAX_TAGS) els.hint.textContent = n + ' of 3 tags. Each hot tag adds ×0.5.';
+    else els.hint.textContent = 'Three tags. Good to post.';
     const chips = els.chips.querySelectorAll('.chip');
     chips.forEach(function (c) {
       const on = selected.indexOf(c.getAttribute('data-tag')) > -1;
@@ -280,7 +282,7 @@
     }
     selected = [];
     updateUI();
-    els.hint.textContent = 'Posted. Pick tags for another short';
+    els.hint.textContent = 'Posted. Go again whenever.';
   }
 
   function init() {

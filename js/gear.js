@@ -131,11 +131,11 @@
   }
 
   function noteFor(st) {
-    if (st.stealth <= 24) return 'Loud kit. Every caretaker in the building knows where you are.';
-    if (st.stealth < 45) return 'A bit loud. Stay behind the light, not in it.';
-    if (st.framing >= 82 && st.stability >= 60) return 'Built for the shot. Now survive long enough to post it.';
-    if (st.light >= 72) return 'The room is lit. So are you.';
-    if (st.storage >= 75) return 'Room for every angle. Storage is the gap between one clip and a full short.';
+    if (st.stealth <= 24) return 'Loud kit. You might as well tell the caretaker which door you’re using.';
+    if (st.stealth < 45) return 'A bit bright. Stay behind the light, not in it.';
+    if (st.framing >= 82 && st.stability >= 60) return 'The frame’s sorted. Now get out before someone notices.';
+    if (st.light >= 72) return 'You’ve lit the whole room. And yourself.';
+    if (st.storage >= 75) return 'Plenty of room for clips. Storage is the gap between one post and a full short.';
     return 'Stock kit. Quiet, cheap, limited.';
   }
 
@@ -265,7 +265,7 @@
       else { if (TTL.Audio && TTL.Audio.sfx && TTL.Audio.sfx.lightOff) TTL.Audio.sfx.lightOff(); }
     }
     if (els.hint) {
-      els.hint.textContent = state.lit ? 'Light on. Click the light again to kill it.' : 'Pick a dock to swap gear. Click the light to power it.';
+      els.hint.textContent = state.lit ? 'Light on. Click it again to shut it off.' : 'Pick a dock to swap gear. Click the light to switch it on.';
     }
   }
 
@@ -316,7 +316,7 @@
     renderLoadout(slotId);
     if (slotId === 'body' || slotId === 'lens') swapBody(true);
     else swapDock(slotId, true);
-    if (slotId === 'light' && els.hint) els.hint.textContent = 'Pick a dock to swap gear. Click the light to power it.';
+    if (slotId === 'light' && els.hint) els.hint.textContent = 'Pick a dock to swap gear. Click the light to switch it on.';
     const now = updateStats(prev);
     if (els.swapLog && prevItem && nextItem) {
       const parts = [];

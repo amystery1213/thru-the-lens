@@ -281,7 +281,7 @@
               '<button class="redacted" type="button" aria-expanded="false">' +
                 '<span class="redacted-head">' +
                   '<span class="redacted-k"><i aria-hidden="true"></i>Field note</span>' +
-                  '<span class="redacted-cue">Tap to read</span>' +
+                  '<span class="redacted-cue">Read note</span>' +
                 '</span>' +
                 redactBlock(loc.note) +
               '</button>' +
@@ -327,7 +327,7 @@
       btn.classList.add('revealed');
       btn.setAttribute('aria-expanded', 'true');
       const cue = $('.redacted-cue', btn);
-      if (cue) cue.textContent = 'Logged';
+      if (cue) cue.textContent = 'Filed';
       sfx('declassify');
     });
   }

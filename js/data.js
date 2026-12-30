@@ -9,128 +9,128 @@
     {
       id: 'waterpark', num: '01', name: 'Abandoned Water Park', scene: 'waterpark',
       tier: 'Tier 1, tutorial', status: 'Unlocked', stamp: 'clear',
-      line: 'Shut after one bad season. The groundskeeper still walks the deck at dusk.',
-      body: 'Cracked concrete, drained pools with faded lane paint, a deflated tube slide, and a pump room humming with nothing. Your first tape.',
+      line: 'Closed after one bad summer. The groundskeeper still does his rounds at dusk.',
+      body: 'Cracked concrete, drained pools, lane paint gone chalky, and a tube slide lying flat. The pump room still hums like someone is down there. Good place to learn your camera.',
       unlock: 'Free entry', tools: 'None needed',
-      hazard: 'Groundskeeper on patrol, slippery tile, one weak deck panel',
-      shots: ['Slide-tower wide over the dry pool', 'Tele down the pump-room stairwell', 'Lazy-river tunnel with roots through the ceiling', 'Snack-bar menu board, one light still flickering'],
-      note: 'A single splash and ripple in the bone-dry pool. The slide lights flick once.',
+      hazard: 'Groundskeeper doing rounds, slippery tile, one weak deck panel',
+      shots: ['Slide tower, wide, from the shallow end', 'Tele down the pump-room stairs', 'Roots coming through the lazy-river ceiling', 'Snack-bar menu board, one light still going'],
+      note: '23:48. Pool is dry. Drain is dry. 23:49. Something gurgles in the drain anyway. 23:52. Again. Deck is bone dry.',
       tag: '#AbandonedWaterPark', hot: true
     },
     {
       id: 'mall', num: '02', name: 'Dead Mall', scene: 'mall',
       tier: 'Tier 1–2', status: '500 followers', stamp: 'lock',
-      line: 'Two floors, one skylight, and a carousel nobody came back for.',
-      body: 'Dead escalators, sun-bleached storefronts, sealed corridors behind the food court. A security caretaker sweeps the atrium with a torch.',
+      line: 'Two floors, one skylight, and a carousel that still turns.',
+      body: 'Dead escalators, sun-bleached storefronts, and service halls behind the food court that aren’t on the mall directory. A caretaker sweeps the atrium on a loop.',
       unlock: '500 followers or 250 cash after your first short', tools: 'Light recommended',
-      hazard: 'Torch patrol in the atrium, ceiling panels drop when bumped, shutter needs two hands',
-      shots: ['Skylight shaft through drifting dust', 'Escalators leading into the dark upper floor', 'Carousel close-up: peeling horses, one bulb still on', 'Back-room corridors with staff rosters pinned up'],
-      note: 'The PA crackles with half a store announcement. The mannequins change pose when you look back.',
+      hazard: 'Torch patrol in the atrium, ceiling panels drop when bumped, shutters need two hands',
+      shots: ['Skylight shaft cutting through the dust', 'Escalator up to the dark floor', 'Carousel horse, close, peeling paint', 'Staff rosters still pinned in the back hall'],
+      note: '14:02. PA crackles. Same half sentence on a loop: “…allies, level one, closes in…” 14:05. Mannequins in the shop window face the escalator now. At 13:58 they faced the street.',
       tag: '#DeadMall', hot: false
     },
     {
       id: 'hospital', num: '03', name: 'Derelict Hospital', scene: 'hospital',
       tier: 'Tier 2', status: '2K followers', stamp: 'lock',
-      line: 'Closed overnight. Some folders never got filed.',
-      body: 'Dim corridors, bed frames, taped-off wards, a records room full of folders. Mold crawls out of the east wing and the old generator still has some fight in it.',
+      line: 'Shut overnight, in a hurry. The records room is still full.',
+      body: 'Wards left mid-strip: bed frames, taped-off doors, charts still in the wall folders. Mold is coming through the east wing. The old generator still turns over.',
       unlock: 'Sponsor note from the mall and 2K followers', tools: 'Respirator, light',
-      hazard: 'Groundskeeper checks the generator, mold zones, breakers make noise',
-      shots: ['Long corridor, half the lights dead', 'Flashlight sweep through the surgical room', 'Records room: shelves, one reading lamp', 'Stairwell light shaft through a broken roof panel'],
-      note: 'A call-button light blinks down an empty corridor. A wheelchair rolls a foot on its own.',
+      hazard: 'Caretaker checks the generator on a schedule, mold in the east wing, noisy breakers',
+      shots: ['Long hall with half the lights dead', 'Torch sweep across the operating room', 'Records room, one reading lamp left on', 'Light coming through the roof of the stairwell'],
+      note: '03:31. Every call light in the east wing comes on at once. 03:32. Breaker trips, corridor goes dark. 03:33. One light left on. Room 14. Nobody’s been in there since the closure.',
       tag: '#ScaryMoments', hot: true
     },
     {
       id: 'subway', num: '04', name: 'Flooded Subway', scene: 'subway',
       tier: 'Tier 2–3', status: 'Intel and waders', stamp: 'lock',
-      line: 'Black water on the platform. Dripping tile. A train that isn’t there.',
-      body: 'A closed underground station with tunnel stubs on either side. Dead signage, a maintenance corridor that smells of rust and oil, and a work-lamp glowing way further down than the map says.',
+      line: 'Black water on the platform. The tunnel runs longer than the plans say.',
+      body: 'A closed station with tunnel stubs at both ends. Dead signage, a service corridor that smells like rust and diesel, and a work lamp glowing further down than anyone should be.',
       unlock: 'Hospital intel and waders owned', tools: 'Waders, light',
-      hazard: 'Track-side caretaker on a timer, deep water slows and splashes, dripping hides footsteps',
-      shots: ['Platform reflection: water + dead emergency lights', 'Tunnel mouth with one far work-lamp (tele)', 'Turnstile row and ticket hall from above', 'A teammate wading through the platform with a light'],
-      note: 'A distant train rumble and headlights far down the tunnel, where no track remains.',
+      hazard: 'Track-side caretaker working a route, deep water slows you down and makes noise, dripping covers footsteps',
+      shots: ['Platform in the water, dead emergency lights reflected', 'Tunnel mouth, tele on the far work lamp', 'Turnstiles from above, ticket hall', 'Your mate wading across with the light'],
+      note: '01:20. Work lamp on at the 40-metre mark. No cable, no post. 01:26. It swings twice. No wind down here. 01:31. Water at the wall runs the wrong way, uphill, for about a second.',
       tag: '#Flooded', hot: false
     },
     {
       id: 'motel', num: '05', name: 'Motel Resort', scene: 'motel',
       tier: 'Tier 3', status: '10K followers', stamp: 'lock',
-      line: 'Long sightlines, half-lit neon, and one guest who never checked out.',
-      body: 'A roadside motel and small resort out past town. L-shaped guest wing, drained pool, a bar with a rusted jukebox, rooms left mid-stay. Plays best from dusk into night.',
-      unlock: 'Subway intel and 10K followers', tools: 'Torch or panel light, night site',
-      hazard: 'Night manager with a swinging torch, wide open lot, loose rail and a sparking sign box',
-      shots: ['Neon sign half-lit over the empty lot', 'Long balcony walkway: doors receding into dark', 'Room interior: unmade bed, dead blue TV glow', 'Pool at night with one underwater light still on'],
-      note: 'Room 13’s TV turns on by itself. A shower runs behind a locked door.',
+      line: 'Long sightlines, half-dead neon, and one room that’s still occupied.',
+      body: 'A roadside motel and resort way out past town. L-shaped guest wing, drained pool, a bar with a rusted jukebox, rooms left the way people dropped them. Better after dark.',
+      unlock: 'Subway intel and 10K followers', tools: 'Torch or flood, night site',
+      hazard: 'Night manager swinging a torch, wide open lot, loose railing, a sign box that sparks',
+      shots: ['Neon sign, half lit, over the empty lot', 'Balcony walkway at night, doors going back into the dark', 'Room interior: unmade bed, TV glow', 'Pool at night, one underwater light still on'],
+      note: '02:10. Room 13 TV cuts on by itself. Static, volume six. 02:11. Shower starts behind the locked door. 02:12. Two knocks. From the inside. The register’s last line for 13 is October 2019.',
       tag: '#LostPlaces', hot: true
     },
     {
       id: 'quarry', num: '06', name: 'Quarry Mine', scene: 'quarry',
       tier: 'Tier 3–4, deep site', status: '25K followers', stamp: 'lock',
-      line: 'The map says the shaft ends here. The map is wrong.',
-      body: 'An old quarry with a mine entrance cut into the rock wall, a rusted crusher house, and a shaft that drops further than anyone wrote down. Save it for when the gear is ready.',
+      line: 'The plans say the shaft ends at 40 metres.',
+      body: 'An old quarry with a mine adit cut into the rock face, a rusted crusher house, and a shaft that goes deeper than anyone wrote down. Don’t try it without rope and a proper light.',
       unlock: 'Motel intel and 25K followers', tools: 'Rope, strong light',
-      hazard: 'Site watchman around the crusher house, rope access, loose rock and deep drops, total dark',
-      shots: ['Quarry wall wide from the lip, fog in the pit', 'Conveyor belts catching a torch beam', 'Mine-cart rails leading into the tunnel mouth', 'Shaft descent on rope'],
-      note: 'A mine-cart rolls on its own along the rails. A voice mutters up from the shaft.',
+      hazard: 'Watchman around the crusher house, rope work, loose rock, deep drops, no light at all',
+      shots: ['Quarry wall from the lip, fog in the pit', 'Conveyor belts in the torch beam', 'Mine-cart rails running into the tunnel mouth', 'Going down the shaft on rope'],
+      note: '04:05. Mine cart rolls on its own. Ten metres on rails that haven’t moved since the quarry shut. 04:06. A cough from below the shaft mouth. Not close. Not far.',
       tag: '#HiddenRooms', hot: true
     }
   ];
 
   TTL.loop = [
-    { n: '01', name: 'Plan at the hub', text: 'Pick a site and a goal.' },
-    { n: '02', name: 'Gear up', text: 'Every slot is a trade-off.' },
-    { n: '03', name: 'Travel in', text: 'Slip in through the break-in.' },
-    { n: '04', name: 'Explore & film', text: 'Shoot quiet. Grade on release.' },
-    { n: '05', name: 'Handle heat', text: 'Stay unseen. Keep your footing.' },
-    { n: '06', name: 'Extract', text: 'Leave with footage. Don’t overstay.' },
-    { n: '07', name: 'Edit & post', text: 'Cut clips. Post. Or sell raw.' },
-    { n: '08', name: 'Get paid & grow', text: 'Views pay. Trends bring sponsors.' },
-    { n: '09', name: 'Go deeper', text: 'Better kit. Deeper sites.' }
+    { n: '01', name: 'Plan at the hub', text: 'Pick a site and what you’re going in for.' },
+    { n: '02', name: 'Gear up', text: 'One pick per slot. Nothing comes free.' },
+    { n: '03', name: 'Travel in', text: 'Find the way in without being seen.' },
+    { n: '04', name: 'Explore & film', text: 'Move slow, roll tape. Grades come when you stop.' },
+    { n: '05', name: 'Handle heat', text: 'Caretakers are on their rounds. Stay out of the light.' },
+    { n: '06', name: 'Extract', text: 'Get out with what you’ve shot. Don’t push it.' },
+    { n: '07', name: 'Edit & post', text: 'Cut the good parts into a short, or sell the raw clips.' },
+    { n: '08', name: 'Get paid & grow', text: 'Views pay out. Trends pull in sponsors.' },
+    { n: '09', name: 'Go deeper', text: 'Better gear opens worse places.' }
   ];
 
   TTL.gearSlots = [
     {
       id: 'body', label: 'Body', items: [
-        { id: 'camcorder', name: 'Camcorder Mk I', tag: 'Starter', desc: 'Capped framing and storage. It got you here.', mods: { framing: 10, storage: 12 } },
-        { id: 'dslr', name: 'DSLR', tag: 'Reliable', desc: 'Cleaner frames and two card slots.', mods: { framing: 22, storage: 22 } },
-        { id: 'cine', name: 'Cine Rig', tag: 'Top shelf', desc: 'Highest ceiling, best raw-footage value. Everyone hears the fan.', mods: { framing: 34, storage: 30, stealth: -6 } }
+        { id: 'camcorder', name: 'Camcorder Mk I', tag: 'Starter', desc: 'Capped framing and storage. It’s what you’ve got starting out.', mods: { framing: 10, storage: 12 } },
+        { id: 'dslr', name: 'DSLR', tag: 'Reliable', desc: 'Sharper frames and two card slots.', mods: { framing: 22, storage: 22 } },
+        { id: 'cine', name: 'Cine Rig', tag: 'Top shelf', desc: 'The best frames and storage you can buy. The fan is loud enough to follow you.', mods: { framing: 34, storage: 30, stealth: -6 } }
       ]
     },
     {
       id: 'lens', label: 'Lens', items: [
-        { id: 'wide', name: 'Wide', tag: 'Interiors', desc: 'More room in frame. Smaller subject.', mods: { framing: 14, stealth: 6 } },
-        { id: 'standard', name: 'Standard', tag: 'Balanced', desc: 'Does everything well enough.', mods: { framing: 12, stability: 8 } },
-        { id: 'tele', name: 'Tele', tag: 'Detail and distance', desc: 'Tighter framing bonus. Shake hurts more.', mods: { framing: 20, stability: -8 } }
+        { id: 'wide', name: 'Wide', tag: 'Interiors', desc: 'Fits more of the room in. The subject gets smaller.', mods: { framing: 14, stealth: 6 } },
+        { id: 'standard', name: 'Standard', tag: 'Balanced', desc: 'Does a bit of everything.', mods: { framing: 12, stability: 8 } },
+        { id: 'tele', name: 'Tele', tag: 'Detail and distance', desc: 'Reaches across the room. Every twitch shows.', mods: { framing: 20, stability: -8 } }
       ]
     },
     {
       id: 'support', label: 'Support', items: [
-        { id: 'gimbal', name: 'Gimbal', tag: 'Moving shots', desc: 'Forgives shake while you walk.', mods: { stability: 28 } },
-        { id: 'tripod', name: 'Tripod', tag: 'Static wides', desc: 'Plant it and breathe. Solo’s best friend.', mods: { stability: 34, stealth: 4 } },
-        { id: 'selfie', name: 'Selfie Grip', tag: 'Solo talent', desc: 'Puts you in frame. Counts as talent present.', mods: { stability: 10, framing: 10, moment: 8 } },
-        { id: 'chest', name: 'Chest Mount', tag: 'Hands free', desc: 'Both hands are yours. Wobbly.', mods: { stability: 14, framing: 4, stealth: 4 } },
-        { id: 'headcam', name: 'Headcam', tag: 'Crew POV', desc: 'Hooks to the head strap. The camera op shoots the frame; everyone else with one rolls their own POV.', mods: { framing: 6, moment: 12, stealth: 2 } }
+        { id: 'gimbal', name: 'Gimbal', tag: 'Moving shots', desc: 'Keeps the frame steady while you walk.', mods: { stability: 28 } },
+        { id: 'tripod', name: 'Tripod', tag: 'Static wides', desc: 'Plant it and the shake stops.', mods: { stability: 34, stealth: 4 } },
+        { id: 'selfie', name: 'Selfie Grip', tag: 'Solo talent', desc: 'Puts you in the shot, so you count as talent too.', mods: { stability: 10, framing: 10, moment: 8 } },
+        { id: 'chest', name: 'Chest Mount', tag: 'Hands free', desc: 'Both hands stay free. It wobbles when you breathe.', mods: { stability: 14, framing: 4, stealth: 4 } },
+        { id: 'headcam', name: 'Headcam', tag: 'Crew POV', desc: 'Clips to a head strap. Whoever’s wearing it films their own POV while the camera op works the main frame.', mods: { framing: 6, moment: 12, stealth: 2 } }
       ]
     },
     {
       id: 'light', label: 'Light', items: [
-        { id: 'torch', name: 'Torch', tag: 'Starter', desc: 'One cone, one battery. Quiet.', mods: { light: 16, stealth: -4 }, lit: true },
-        { id: 'flood', name: 'Flood Panel', tag: 'Sees far', desc: 'Lights the whole room. Gives you away from across the lot.', mods: { light: 34, stealth: -22 }, lit: true },
-        { id: 'spot', name: 'Spot', tag: 'Reach', desc: 'A long throw for halls and tunnels.', mods: { light: 26, stealth: -12 }, lit: true }
+        { id: 'torch', name: 'Torch', tag: 'Starter', desc: 'One narrow beam and one battery. Hardly any glow.', mods: { light: 16, stealth: -4 }, lit: true },
+        { id: 'flood', name: 'Flood Panel', tag: 'Sees far', desc: 'Lights up the whole room. And you, from the parking lot.', mods: { light: 34, stealth: -22 }, lit: true },
+        { id: 'spot', name: 'Spot', tag: 'Reach', desc: 'Throws a long way down halls and tunnels.', mods: { light: 26, stealth: -12 }, lit: true }
       ]
     },
     {
       id: 'tool', label: 'Tool', items: [
-        { id: 'none', name: 'Travel Light', tag: 'No tool', desc: 'Backpack slot saved for the next upgrade.', mods: { stealth: 4 } },
-        { id: 'rope', name: 'Rope', tag: 'Roofs and shafts', desc: 'Angles nobody else gets. Quarry access.', mods: { framing: 8, stability: 4 } },
-        { id: 'waders', name: 'Waders', tag: 'Flooded floors', desc: 'Cross the water quiet and slow.', mods: { stealth: 14, stability: 4 } },
-        { id: 'respirator', name: 'Respirator', tag: 'Mold zones', desc: 'Through the bad rooms without the meter ticking.', mods: { stability: 10, stealth: 6 } },
-        { id: 'gloves', name: 'Climbing Gloves', tag: 'Grip', desc: 'Ladders, ledges, and more than one close call.', mods: { stability: 10, framing: 4 } }
+        { id: 'none', name: 'Travel Light', tag: 'No tool', desc: 'Empty slot. Nothing to carry, nothing to drop.', mods: { stealth: 4 } },
+        { id: 'rope', name: 'Rope', tag: 'Roofs and shafts', desc: 'Gets you onto roofs and down the quarry shaft.', mods: { framing: 8, stability: 4 } },
+        { id: 'waders', name: 'Waders', tag: 'Flooded floors', desc: 'Cross the flooded platform without splashing.', mods: { stealth: 14, stability: 4 } },
+        { id: 'respirator', name: 'Respirator', tag: 'Mold zones', desc: 'Lets you work in the mold rooms without your meter ticking.', mods: { stability: 10, stealth: 6 } },
+        { id: 'gloves', name: 'Climbing Gloves', tag: 'Grip', desc: 'For ladders, ledges, and catching yourself.', mods: { stability: 10, framing: 4 } }
       ]
     },
     {
       id: 'van', label: 'Van', items: [
-        { id: 'stock', name: 'Stock Van', tag: 'It starts. Usually.', desc: 'Bench seats and a radio that only gets static.', mods: {} },
-        { id: 'lockbox', name: 'Footage Lockbox', tag: 'Failsafe', desc: 'Protects the reel on a failed run.', mods: { storage: 18 } },
-        { id: 'tuned', name: 'Tuned Van', tag: 'Faster in, faster out', desc: 'Cuts travel time. Gets the crew out cleaner.', mods: { stealth: 12, framing: 4 } }
+        { id: 'stock', name: 'Stock Van', tag: 'It starts. Usually.', desc: 'Bench seats and a radio that only picks up static.', mods: {} },
+        { id: 'lockbox', name: 'Footage Lockbox', tag: 'Failsafe', desc: 'Keeps the reel safe if the run goes bad.', mods: { storage: 18 } },
+        { id: 'tuned', name: 'Tuned Van', tag: 'Faster in, faster out', desc: 'Cuts the drive in and out, so you spend less time exposed.', mods: { stealth: 12, framing: 4 } }
       ]
     }
   ];
@@ -157,25 +157,25 @@
   ];
 
   TTL.posts = [
-    { handle: '@dead_air.di', scene: 'subway', title: 'we walked the flooded platform at 3am', tags: ['#Flooded', '#LostPlaces'], views: 128400, grade: 'A', dur: '0:12', comment: 'bro the water moved at 0:09', hot: false },
-    { handle: '@lens.crew', scene: 'hospital', title: 'something at the end of the corridor. we ran.', tags: ['#ScaryMoments', '#HiddenRooms'], views: 1240000, grade: 'S', dur: '0:08', comment: 'the light at the end of the corridor was on. then it wasnt', hot: true },
-    { handle: '@rusted.hours', scene: 'mall', title: 'the carousel still has one bulb on', tags: ['#DeadMall', '#Unfiltered'], views: 46800, grade: 'B', dur: '0:10', comment: 'the horses look different in pic 2', hot: false },
-    { handle: '@static.kid', scene: 'motel', title: 'room 13 had the tv on. nobody booked 13.', tags: ['#LostPlaces', '#ScaryMoments'], views: 318200, grade: 'A', dur: '0:07', comment: 'no signal out there + tv is on = i’m out', hot: true },
-    { handle: '@pale.lamp', scene: 'quarry', title: 'the shaft kept going past the ladder', tags: ['#HiddenRooms', '#Unfiltered'], views: 74200, grade: 'A', dur: '0:14', comment: 'count the rungs on the way down. there are more coming up', hot: false },
-    { handle: '@soft.rewind', scene: 'waterpark', title: 'empty pool, 6am, nobody on the deck', tags: ['#AbandonedWaterPark', '#LostPlaces'], views: 21500, grade: 'B', dur: '0:09', comment: 'the slide lights blinked right at the end', hot: false }
+    { handle: '@dead_air.di', scene: 'subway', title: '3am on the flooded platform. listen at 0:09.', tags: ['#Flooded', '#LostPlaces'], views: 128400, grade: 'A', dur: '0:12', comment: 'rewatch 0:09. the water goes the wrong way', hot: false },
+    { handle: '@lens.crew', scene: 'hospital', title: 'east wing, 3am. we didn’t stay for the rest.', tags: ['#ScaryMoments', '#HiddenRooms'], views: 1240000, grade: 'S', dur: '0:08', comment: 'a call light comes on at 0:06. from inside one of the rooms', hot: true },
+    { handle: '@rusted.hours', scene: 'mall', title: 'carousel still turns. one bulb left.', tags: ['#DeadMall', '#Unfiltered'], views: 46800, grade: 'B', dur: '0:10', comment: 'count the horses in the first shot and then the last', hot: false },
+    { handle: '@static.kid', scene: 'motel', title: 'room 13. tv’s on. nobody’s booked 13 since 2019.', tags: ['#LostPlaces', '#ScaryMoments'], views: 318200, grade: 'A', dur: '0:07', comment: 'no cable out there + tv playing static = i’m out', hot: true },
+    { handle: '@pale.lamp', scene: 'quarry', title: 'the shaft doesn’t stop where the survey says it does', tags: ['#HiddenRooms', '#Unfiltered'], views: 74200, grade: 'A', dur: '0:14', comment: 'count the rungs going down, then again coming up. numbers don’t match', hot: false },
+    { handle: '@soft.rewind', scene: 'waterpark', title: 'empty pool, 6am. nobody on the deck.', tags: ['#AbandonedWaterPark', '#LostPlaces'], views: 21500, grade: 'B', dur: '0:09', comment: 'watch the slide lights at 0:08. they blink once', hot: false }
   ];
 
   TTL.roles = [
-    { id: 'cam', name: 'Camera op', line: 'Holds the camera. Frames, rolls, and decides what’s worth keeping.' },
-    { id: 'spot', name: 'Spotter', line: 'Scouts ahead. Watches the patrols. Knows when to pull the crew out.' },
-    { id: 'lamp', name: 'Lamp', line: 'Carries the flood light and the spare batteries. Makes the shot visible.' },
-    { id: 'talent', name: 'Talent', line: 'Gets in frame. Walks into the dark room. Slips on the wet floor. Best Moment scores.' }
+    { id: 'cam', name: 'Camera op', line: 'Carries the camera, frames the shot, and decides when to roll.' },
+    { id: 'spot', name: 'Spotter', line: 'Goes ahead, times the patrols, and calls it when it’s time to leave.' },
+    { id: 'lamp', name: 'Lamp', line: 'Hauls the flood light and the spare batteries. Nothing gets shot dark.' },
+    { id: 'talent', name: 'Talent', line: 'Stands in frame, opens the door nobody wants to open, pulls the best Moment scores.' }
   ];
 
   TTL.grades = {
-    S: { line: 'Top of the feed. Post it now.', min: 90 },
-    A: { line: 'Strong short. The feed will run it.', min: 75 },
-    B: { line: 'Fine as filler. Sells as raw footage.', min: 55 },
+    S: { line: 'Straight to the top of the feed.', min: 90 },
+    A: { line: 'A strong short. The feed will take it.', min: 75 },
+    B: { line: 'Fine as raw footage.', min: 55 },
     C: { line: 'Dead take. Cut it.', min: 0 }
   };
 

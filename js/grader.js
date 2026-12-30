@@ -18,17 +18,17 @@
     { scene: 'room13', lens: 'Tele', label: 'The television', sx: 52, sy: 50, sw: 24 }
   ];
   const MOMENT_TEXT = [
-    'A door eases open',
-    'Something moves in the dark',
-    'A torch sweeps past',
-    'Water ripples in the corner',
-    'A light flickers overhead',
-    'Footsteps on the floor above'
+    'A door eases open behind you',
+    'Something shifts in the dark',
+    'A torch sweeps through the window',
+    'Water moves in the corner',
+    'The light above you flickers',
+    'Footsteps, upstairs'
   ];
   const ODD_TEXT = [
-    'Something moved on its own',
-    'Nobody is there',
-    'The room changed'
+    'Something moves on its own',
+    'There’s nobody there',
+    'The room is different now'
   ];
   const BAR_KEY = { framing: 'FRM', stability: 'STB', light: 'LGT', novelty: 'NOV', moment: 'MOM', length: 'LEN' };
 
@@ -192,7 +192,7 @@
     els.vf.classList.remove('report-open');
     lastMoveT = performance.now();
     if (TTL.Audio) TTL.Audio.sfx.recStart();
-    addEvent('REC, hold it steady', 'good');
+    addEvent('Rolling. Hold it steady.', 'good');
     if (!raf) { active = true; raf = requestAnimationFrame(loop); }
   }
 
@@ -255,7 +255,7 @@
     els.vfSubject.classList.remove('in');
     els.vfStamp.textContent = grade;
     els.vfStamp.setAttribute('data-grade', grade);
-    els.vfReportK.textContent = 'Clip report, ' + dur.toFixed(1) + 's, ' + shot.lens;
+    els.vfReportK.textContent = 'Clip report. ' + dur.toFixed(1) + 's, ' + shot.lens + ' lens';
     els.vfReportLine.textContent = TTL.grades[grade].line;
     els.vfReportTotal.textContent = 'Score ' + String(total).padStart(3, '0');
     els.vfReportBars.innerHTML = TTL.axes.map(function (ax, i) {
@@ -319,9 +319,9 @@
           roll.momentFired = true;
           if (inside) {
             roll.momentCaptured++;
-            addEvent('Moment captured', 'good');
+            addEvent('Got the moment', 'good');
           } else {
-            addEvent('Moment missed, out of frame', 'warn');
+            addEvent('Missed the moment. Out of frame.', 'warn');
           }
         } else {
           roll.anomalySeen = true;
@@ -330,13 +330,13 @@
             roll.anomalyCaptured = true;
             addEvent('Caught it in frame', 'good');
           } else {
-            addEvent('Missed it, out of frame', 'warn');
+            addEvent('Missed it. Out of frame.', 'warn');
           }
         }
       }
       if (!roll.longWarned && el > 10.1) {
         roll.longWarned = true;
-        addEvent('Clip running long, cut it', 'warn');
+        addEvent('Running long. Cut it.', 'warn');
       }
 
       els.vfTime.textContent = fmtTC(el);
