@@ -4228,7 +4228,7 @@
     entries.forEach(function (en) {
       if (en.isIntersecting) { io.unobserve(en.target); enqueue(en.target); }
     });
-  }, { rootMargin: '260px 380px' }) : null;
+  }, { rootMargin: '900px 0px' }) : null;
   function apply(root) {
     root = root || document;
     const list = [];
@@ -4251,7 +4251,7 @@
      receives (done, total) so the boot screen can show real work instead of guessing */
   const PREGEN = ['hero', 'waterpark', 'mall', 'hospital', 'subway', 'motel', 'quarry', 'room13', 'cta'];
   let pregenBusy = false;
-  function pregen(onStep) {
+  function pregen(onStep, onReady) {
     if (pregenBusy) return;
     pregenBusy = true;
     const queue = PREGEN.filter(function (n) { return painters[n] && !cache[n]; });
@@ -4261,9 +4261,13 @@
       if (!onStep) return;
       try { onStep(done, total); } catch (e) {}
     }
+    function ready() {
+      pregenBusy = false;
+      if (onReady) { try { onReady(); } catch (e) {} }
+    }
     function step() {
       report();
-      if (!queue.length) { pregenBusy = false; return; }
+      if (!queue.length) { ready(); return; }
       setTimeout(function () {
         const name = queue.shift();
         if (name && !cache[name]) get(name);
@@ -4271,7 +4275,7 @@
         step();
       }, 24);
     }
-    if (!queue.length) { report(); pregenBusy = false; return; }
+    if (!queue.length) { report(); ready(); return; }
     step();
   }
   TTL.Scenes = { get: get, dataUrlCss: dataUrlCss, apply: apply, paintEl: paintEl, assign: assign, pregen: pregen, names: Object.keys(painters) };

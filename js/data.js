@@ -14,7 +14,7 @@
       unlock: 'Free entry', tools: 'None needed',
       hazard: 'Groundskeeper doing rounds, slippery tile, one weak deck panel',
       shots: ['Slide tower, wide, from the shallow end', 'Tele down the pump-room stairs', 'Roots coming through the lazy-river ceiling', 'Snack-bar menu board, one light still going'],
-      note: '23:48. Pool is dry. Drain is dry. 23:49. Something gurgles in the drain anyway. 23:52. Again. Deck is bone dry.',
+      note: 'The pool is bone dry. So is the drain. Something gurgles in it anyway, every few minutes. The deck stays dry too.',
       tag: '#AbandonedWaterPark', hot: true
     },
     {
@@ -25,7 +25,7 @@
       unlock: '500 followers or 250 cash after your first short', tools: 'Light recommended',
       hazard: 'Torch patrol in the atrium, ceiling panels drop when bumped, shutters need two hands',
       shots: ['Skylight shaft cutting through the dust', 'Escalator up to the dark floor', 'Carousel horse, close, peeling paint', 'Staff rosters still pinned in the back hall'],
-      note: '14:02. PA crackles. Same half sentence on a loop: “…allies, level one, closes in…” 14:05. Mannequins in the shop window face the escalator now. At 13:58 they faced the street.',
+      note: 'The PA keeps looping the same half sentence: “…allies, level one, closes in…” And the mannequins in the shop window have turned to face the escalator. When we first walked past, they were facing the street.',
       tag: '#DeadMall', hot: false
     },
     {
@@ -36,7 +36,7 @@
       unlock: 'Sponsor note from the mall and 2K followers', tools: 'Respirator, light',
       hazard: 'Caretaker checks the generator on a schedule, mold in the east wing, noisy breakers',
       shots: ['Long hall with half the lights dead', 'Torch sweep across the operating room', 'Records room, one reading lamp left on', 'Light coming through the roof of the stairwell'],
-      note: '03:31. Every call light in the east wing comes on at once. 03:32. Breaker trips, corridor goes dark. 03:33. One light left on. Room 14. Nobody’s been in there since the closure.',
+      note: 'Every call light in the east wing came on at once, then the breaker tripped and the corridor went dark. One light stayed on: Room 14. Nobody has been in there since it closed.',
       tag: '#ScaryMoments', hot: true
     },
     {
@@ -47,7 +47,7 @@
       unlock: 'Hospital intel and waders owned', tools: 'Waders, light',
       hazard: 'Track-side caretaker working a route, deep water slows you down and makes noise, dripping covers footsteps',
       shots: ['Platform in the water, dead emergency lights reflected', 'Tunnel mouth, tele on the far work lamp', 'Turnstiles from above, ticket hall', 'Your mate wading across with the light'],
-      note: '01:20. Work lamp on at the 40-metre mark. No cable, no post. 01:26. It swings twice. No wind down here. 01:31. Water at the wall runs the wrong way, uphill, for about a second.',
+      note: 'The work lamp is lit 40 metres down the tunnel, with no cable and nothing holding it up. It swung twice. There is no wind down here. And the water along the wall ran the wrong way, uphill, for about a second.',
       tag: '#Flooded', hot: false
     },
     {
@@ -58,7 +58,7 @@
       unlock: 'Subway intel and 10K followers', tools: 'Torch or flood, night site',
       hazard: 'Night manager swinging a torch, wide open lot, loose railing, a sign box that sparks',
       shots: ['Neon sign, half lit, over the empty lot', 'Balcony walkway at night, doors going back into the dark', 'Room interior: unmade bed, TV glow', 'Pool at night, one underwater light still on'],
-      note: '02:10. Room 13 TV cuts on by itself. Static, volume six. 02:11. Shower starts behind the locked door. 02:12. Two knocks. From the inside. The register’s last line for 13 is October 2019.',
+      note: 'Room 13’s TV turned itself on, static, volume at six. Then the shower started behind the locked door. Then two knocks, from the inside. The register’s last entry for 13 is October 2019.',
       tag: '#LostPlaces', hot: true
     },
     {
@@ -69,7 +69,7 @@
       unlock: 'Motel intel and 25K followers', tools: 'Rope, strong light',
       hazard: 'Watchman around the crusher house, rope work, loose rock, deep drops, no light at all',
       shots: ['Quarry wall from the lip, fog in the pit', 'Conveyor belts in the torch beam', 'Mine-cart rails running into the tunnel mouth', 'Going down the shaft on rope'],
-      note: '04:05. Mine cart rolls on its own. Ten metres on rails that haven’t moved since the quarry shut. 04:06. A cough from below the shaft mouth. Not close. Not far.',
+      note: 'An empty mine cart rolled ten metres on rails that haven’t moved since the quarry shut. Then something coughed, down below the shaft mouth. Not close. Not far.',
       tag: '#HiddenRooms', hot: true
     }
   ];

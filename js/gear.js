@@ -1,7 +1,7 @@
 /* ==========================================================================
-   THRU THE LENS — gear rig bench (pass 15)
-   role tabs -> rendered tile cards -> rig docks + body cutout swap ->
-   loadout list + 6 animated stat bars + delta chips + dynamic note
+   THRU THE LENS — gear rig bench (pass 16)
+   role tabs -> rendered tile cards -> rig docks + double-buffered body/lens
+   crossfade -> loadout list + 6 animated stat bars + delta chips + note
    ========================================================================== */
 (function () {
   'use strict';
@@ -23,6 +23,9 @@
   };
   let els = null;
   const statEls = {};
+  const itemCache = {};
+  let preloaded = false;
+  const kept = [];
 
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
   function esc(s) {
@@ -55,6 +58,89 @@
   }
   function lightSrc(id, on) { return ASSET + id + (on ? '_on' : '') + '.webp'; }
 
+  /* --------------------------- double-buffered art ------------------------ */
+  /* every stage image (body + five docks) is two stacked <img> layers. a swap
+     loads the next render in the idle layer, then crossfades it over the old
+     one once it is decoded. a token per holder drops stale loads, so fast
+     clicking can never flash an older render. */
+  function makeArt(layers) {
+    return { layers: layers, active: -1, token: 0 };
+  }
+
+  function setArt(art, src, alt) {
+    if (!art || !art.layers || !art.layers.length || !src) return;
+    const layers = art.layers;
+    const cur = art.active >= 0 ? layers[art.active] : null;
+    if (cur && cur._src === src) {
+      if (alt != null) cur.alt = alt;
+      /* bump the token so an in-flight swap for a different render can never land on top */
+      art.token++;
+      return;
+    }
+    const idx = art.active === 0 ? 1 : 0;
+    const next = layers[idx];
+    if (next._src === src && next.complete && next.naturalWidth > 0) {
+      /* this layer already holds the target render: still swap over cleanly */
+    }
+    const token = ++art.token;
+    next._src = src;
+    if (alt != null) next.alt = alt;
+    function commit() {
+      if (art.token !== token) return;
+      /* reveal a frame later so the fade always has a start state to run from */
+      requestAnimationFrame(function () {
+        if (art.token !== token) return;
+        for (let i = 0; i < layers.length; i++) layers[i].classList.toggle('is-on', layers[i] === next);
+        art.active = idx;
+      });
+    }
+    next.onload = function () { next.onload = null; commit(); };
+    next.onerror = function () { next.onerror = null; commit(); };
+    next.classList.remove('is-on');
+    next.src = src;
+    if (next.complete && next.naturalWidth > 0) {
+      next.onload = null;
+      commit();
+    }
+  }
+
+  function setupBodyArt() {
+    if (!els || !els.body || !els.bodyWrap) return null;
+    if (!els.bodyWrap._art) {
+      const second = els.body.cloneNode(false);
+      second.removeAttribute('id');
+      second.removeAttribute('src');
+      second.alt = '';
+      second.setAttribute('aria-hidden', 'true');
+      els.body.classList.add('rig-art-layer');
+      second.classList.add('rig-art-layer');
+      els.bodyWrap.appendChild(second);
+      els.bodyWrap._art = makeArt([els.body, second]);
+    }
+    return els.bodyWrap._art;
+  }
+
+  function setupDockArt(dock) {
+    if (!dock) return null;
+    if (dock._art) return dock._art;
+    const first = dock.querySelector('[data-dock-img]');
+    if (!first) return null;
+    const wrap = document.createElement('span');
+    wrap.className = 'rig-dock-art';
+    wrap.setAttribute('aria-hidden', 'true');
+    first.parentNode.insertBefore(wrap, first);
+    wrap.appendChild(first);
+    const second = first.cloneNode(false);
+    second.removeAttribute('data-dock-img');
+    second.removeAttribute('src');
+    second.alt = '';
+    first.classList.add('rig-art-layer');
+    second.classList.add('rig-art-layer');
+    wrap.appendChild(second);
+    dock._art = makeArt([first, second]);
+    return dock._art;
+  }
+
   function modChips(mods) {
     const keys = Object.keys(mods || {});
     if (!keys.length) return '<span class="mod">No stat change</span>';
@@ -75,17 +161,14 @@
   }
 
   /* ------------------------------- cards --------------------------------- */
-  function renderItems(focusId, anim) {
-    const slot = findSlot(state.slot);
-    if (!slot) return;
-    els.items.classList.toggle('no-enter', !anim);
-    els.items.innerHTML = slot.items.map(function (it, i) {
+  function itemHtml(slot) {
+    return slot.items.map(function (it, i) {
       const on = state.equipped[slot.id] === it.id;
       const empty = it.id === 'none';
       const thumb = empty ? EMPTY_IMG : ASSET + it.id + '-t.webp';
       return '<button class="rig-item' + (on ? ' on' : '') + (empty ? ' is-empty' : '') + '" type="button" data-item="' + it.id + '" aria-pressed="' + on + '" style="--i:' + i + '">' +
         '<span class="rig-thumb">' +
-          '<img src="' + thumb + '" alt="' + (empty ? '' : esc(it.name) + ' rendered gear') + '" width="440" height="440" loading="lazy" decoding="async">' +
+          '<img src="' + thumb + '" alt="' + (empty ? '' : esc(it.name) + ' rendered gear') + '" width="440" height="440" decoding="async" draggable="false">' +
           '<span class="rig-thumb-n">' + pad2(i + 1) + ' / ' + pad2(slot.items.length) + '</span>' +
         '</span>' +
         '<span class="rig-eq">Equipped</span>' +
@@ -97,6 +180,14 @@
         '</span>' +
       '</button>';
     }).join('');
+  }
+
+  function renderItems(focusId, anim) {
+    const slot = findSlot(state.slot);
+    if (!slot) return;
+    els.items.classList.toggle('no-enter', !anim);
+    if (!itemCache[slot.id]) itemCache[slot.id] = itemHtml(slot);
+    els.items.innerHTML = itemCache[slot.id];
     if (focusId) focusIn(els.items, '[data-item="' + focusId + '"]');
   }
   function focusIn(root, sel) {
@@ -200,14 +291,11 @@
     if (!dock) return;
     const it = findItem(slotId, state.equipped[slotId]);
     if (!it) return;
-    const img = dock.querySelector('[data-dock-img]');
     const label = dock.querySelector('[data-dock-label]');
     const empty = it.id === 'none';
     const on = slotId === 'light' && !!it.lit && state.lit;
-    if (img) {
-      img.src = empty ? EMPTY_IMG : (slotId === 'light' ? lightSrc(it.id, on) : ASSET + it.id + '.webp');
-      img.alt = empty ? '' : it.name + ' rendered gear';
-    }
+    const src = empty ? EMPTY_IMG : (slotId === 'light' ? lightSrc(it.id, on) : ASSET + it.id + '.webp');
+    setArt(setupDockArt(dock), src, empty ? '' : it.name + ' rendered gear');
     if (label) label.textContent = it.name;
     dock.classList.toggle('is-empty', empty);
     if (slotId === 'light') {
@@ -220,37 +308,34 @@
   function swapBody(animate) {
     const it = findItem('body', state.equipped.body);
     if (!it || !els.body) return;
-    els.body.src = bodyComboSrc();
-    els.body.alt = it.name + ' with ' + lensItemId() + ' lens';
+    setArt(setupBodyArt(), bodyComboSrc(), it.name + ' with ' + lensItemId() + ' lens');
     if (animate) pulse(els.bodyWrap, 'is-swap', 780);
   }
 
-  /* power state for the equipped light: swaps the off render for the lit render
-     with a stepped ramp (CSS) + synthesized click/whine, and drops a flare on the stage */
+  /* power state for the equipped light: swaps the off render for the lit
+     render through the same crossfade, and drops a flare on the stage */
   function setLit(on, silent) {
     const it = lightItem();
     if (!it || !it.lit) on = false;
     state.lit = !!on;
     const dock = dockFor('light');
-    const img = dock ? dock.querySelector('[data-dock-img]') : null;
     const stage = els.stage;
-    if (dock && img) {
+    if (dock) {
       dock.classList.remove('is-lit', 'is-dying');
       void dock.offsetWidth;
-      img.src = lightSrc(it.id, state.lit);
-      dock.setAttribute('aria-pressed', state.lit ? 'true' : 'false');
-      if (state.lit) dock.classList.add('is-lit');
-      else if (!silent) {
+      swapDock('light', false);
+      if (!state.lit && !silent) {
         dock.classList.add('is-dying');
         clearTimeout(dock._dieT);
         dock._dieT = setTimeout(function () { dock.classList.remove('is-dying'); }, 460);
       }
     }
     if (stage) {
+      const art = dock ? (dock.querySelector('.rig-dock-art') || dock.querySelector('[data-dock-img]')) : null;
       stage.style.setProperty('--flare', FLARE_RGB[it && it.id] || '255, 220, 160');
-      if (dock && img) {
+      if (art) {
         const sr = stage.getBoundingClientRect();
-        const ir = img.getBoundingClientRect();
+        const ir = art.getBoundingClientRect();
         if (sr.width > 0 && ir.width > 0) {
           stage.style.setProperty('--fx', Math.round(ir.left + ir.width * 0.5 - sr.left) + 'px');
           stage.style.setProperty('--fy', Math.round(ir.top + ir.height * 0.5 - sr.top) + 'px');
@@ -259,6 +344,7 @@
       }
       stage.classList.remove('is-lit');
       if (state.lit) { void stage.offsetWidth; stage.classList.add('is-lit'); }
+      stage.dataset.lit = state.lit ? '1' : '0';
     }
     if (!silent) {
       if (state.lit) { if (TTL.Audio && TTL.Audio.sfx && TTL.Audio.sfx.lightOn) TTL.Audio.sfx.lightOn(); }
@@ -275,13 +361,46 @@
     setLit(!state.lit);
   }
 
+  /* every dock render, every card tile, every body+lens combo and every lit
+     render in one burst the first time the kit section comes close; the Image
+     refs are kept so the decoded bitmaps stay warm for the first swap */
   function preload() {
+    if (preloaded) return;
+    preloaded = true;
     const urls = [];
     BODIES.forEach(function (b) { LENSES.forEach(function (l) { urls.push(ASSET + b + '_' + l + '.webp'); }); });
-    ['torch', 'flood', 'spot'].forEach(function (id) { urls.push(lightSrc(id, true)); });
-    urls.forEach(function (u, i) {
-      setTimeout(function () { const im = new Image(); im.src = u; }, 600 + i * 110);
+    (TTL.gearSlots || []).forEach(function (s) {
+      (s.items || []).forEach(function (it) {
+        if (!it || !it.id || it.id === 'none') return;
+        urls.push(ASSET + it.id + '.webp');
+        urls.push(ASSET + it.id + '-t.webp');
+        if (it.lit) urls.push(lightSrc(it.id, true));
+      });
     });
+    const seen = {};
+    urls.forEach(function (u) {
+      if (seen[u]) return;
+      seen[u] = 1;
+      const im = new Image();
+      im.decoding = 'async';
+      im.src = u;
+      kept.push(im);
+    });
+  }
+
+  function armPreload() {
+    const sec = document.getElementById('kit');
+    if (sec && typeof IntersectionObserver !== 'undefined') {
+      const io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting) { io.disconnect(); preload(); }
+        });
+      }, { rootMargin: '1400px 0px' });
+      io.observe(sec);
+      setTimeout(function () { io.disconnect(); preload(); }, 9000);
+    } else {
+      preload();
+    }
   }
 
   /* ------------------------------- actions -------------------------------- */
@@ -312,10 +431,17 @@
     }
     if (TTL.Audio && TTL.Audio.sfx && TTL.Audio.sfx.equip) TTL.Audio.sfx.equip();
     else sfxClick();
+    itemCache[slotId] = '';
     renderItems(itemId);
     renderLoadout(slotId);
-    if (slotId === 'body' || slotId === 'lens') swapBody(true);
-    else swapDock(slotId, true);
+    if (slotId === 'body') {
+      swapBody(true);
+    } else if (slotId === 'lens') {
+      swapBody(true);
+      swapDock('lens', true);
+    } else {
+      swapDock(slotId, true);
+    }
     if (slotId === 'light' && els.hint) els.hint.textContent = 'Pick a dock to swap gear. Click the light to switch it on.';
     const now = updateStats(prev);
     if (els.swapLog && prevItem && nextItem) {
@@ -359,11 +485,12 @@
     renderSlots();
     renderItems();
     renderLoadout();
+    setupBodyArt();
     swapBody(false);
     TTL.gearSlots.forEach(function (s) { if (s.id !== 'body') swapDock(s.id, false); });
     setLit(false, true);
     updateStats(null);
-    preload();
+    armPreload();
 
     els.slots.addEventListener('click', function (e) {
       const b = e.target.closest ? e.target.closest('.rig-tab') : null;
@@ -424,4 +551,6 @@
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
+
+  TTL.GearTest = { bodyComboSrc: bodyComboSrc, lightSrc: lightSrc };
 })();

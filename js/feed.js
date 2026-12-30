@@ -1,8 +1,8 @@
 /* ==========================================================================
    THRU THE LENS — simulated feed
-   weekly hot tags -> reach multiplier (x1.0 - x2.5) -> post a short -> phone feed
-   tabs (feed / following / for you) - story filters - likes - replies - share
-   profile card + a hidden tape-04 cartridge game inside the phone
+   weekly hot tags -> reach multiplier (x1.0 - x2.5) -> post a short -> phone
+   phone = home screen + Clippy (feed app: feed / following / for you, story
+   filters, likes, replies, share, profile card) + Titris (block stacker)
    ========================================================================== */
 (function () {
   'use strict';
@@ -15,9 +15,9 @@
   let selected = [];
   let storyFilter = '';
   let tab = 'all';
-  let grid = false;
   let order = [];
   let toastTimer = 0;
+  let clockTimer = 0;
 
   const STORIES = [
     { handle: '@lens.crew', scene: 'hospital' },
@@ -28,6 +28,18 @@
     { handle: '@soft.rewind', scene: 'waterpark' }
   ];
   const FOLLOWING = ['@lens.crew', '@dead_air.di', '@rusted.hours', '@soft.rewind'];
+
+  /* pure filter rules — unit-tested in Node, no DOM needed */
+  function isFollowing(handle) {
+    return FOLLOWING.indexOf(handle) > -1 || handle === '@you';
+  }
+  function visibleHandles(posts, view, story) {
+    return posts.filter(function (p) {
+      if (story) return p.handle === story;
+      if (view === 'following') return isFollowing(p.handle);
+      return true;
+    }).map(function (p) { return p.handle; });
+  }
 
   const AVATARS = {
     '@lens.crew': {
@@ -177,6 +189,7 @@
     const el = document.createElement('article');
     el.className = 'post' + (fresh ? ' fresh' : '');
     el.setAttribute('data-handle', p.handle);
+    el.setAttribute('data-following', isFollowing(p.handle) ? '1' : '0');
     const initialViews = p.views || 0;
     const likes = p.likes !== undefined ? p.likes : Math.round(p.views * 0.084);
     const replies = p.replies !== undefined ? p.replies : Math.max(4, Math.round((p.views || 1000) / 1400));
@@ -259,6 +272,13 @@
       els.feed.appendChild(el);
       order.push(el);
     });
+    const empty = document.createElement('p');
+    empty.className = 'feed-empty';
+    empty.id = 'feedEmpty';
+    empty.hidden = true;
+    empty.textContent = 'Nothing here yet. Switch back to Feed, or post a short and it shows up under Following.';
+    els.feed.appendChild(empty);
+    els.empty = empty;
   }
 
   function renderChips() {
@@ -295,35 +315,33 @@
     });
   }
 
+  /* one source of truth for what the feed shows: tab, story pick, sort order */
   function applyView() {
-    els.feed.classList.toggle('is-grid', grid);
-    if (els.tabs) {
-      els.tabs.querySelectorAll('.phone-tab').forEach(function (b) {
-        const on = b.getAttribute('data-tab') === tab;
-        b.classList.toggle('is-on', on);
-        b.setAttribute('aria-selected', on ? 'true' : 'false');
-        b.setAttribute('tabindex', on ? '0' : '-1');
-      });
-    }
+    syncTabs();
     els.feed.querySelectorAll('.story').forEach(function (s) {
       const on = s.getAttribute('data-handle') === storyFilter;
       s.classList.toggle('on', on);
       s.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
-    const stories = els.feed.querySelector('.phone-stories');
+    els.feed.setAttribute('data-view', storyFilter ? 'story' : tab);
+
     const list = order.filter(function (post) { return !!(post && post.classList); });
-    const visible = list.filter(function (post) {
-      const h = post.getAttribute('data-handle');
-      if (storyFilter) return h === storyFilter;
-      if (tab === 'following') return FOLLOWING.indexOf(h) > -1 || h === '@you';
-      return true;
-    });
+    let shown = 0;
     list.forEach(function (post) {
-      post.classList.toggle('filtered', visible.indexOf(post) === -1);
+      const h = post.getAttribute('data-handle') || '';
+      const follow = isFollowing(h);
+      post.setAttribute('data-following', follow ? '1' : '0');
+      let show = true;
+      if (storyFilter) show = h === storyFilter;
+      else if (tab === 'following') show = follow;
+      post.classList.toggle('filtered', !show);
+      if (show) shown++;
     });
-    let ordered = visible.slice();
+    if (els.empty) els.empty.hidden = shown > 0;
+
+    let ordered = list.filter(function (post) { return !post.classList.contains('filtered'); });
     if (tab === 'foryou' && !storyFilter) {
-      ordered.sort(function (a, b) {
+      ordered = ordered.slice().sort(function (a, b) {
         return (Number(b.getAttribute('data-views')) || 0) - (Number(a.getAttribute('data-views')) || 0);
       });
     }
@@ -331,10 +349,10 @@
     const current = Array.prototype.slice.call(els.feed.querySelectorAll('.post'));
     let same = current.length === ordered.length;
     if (same) for (let i = 0; i < ordered.length; i++) if (current[i] !== ordered[i]) { same = false; break; }
-    if (!same) {
-      ordered.forEach(function (post) { els.feed.appendChild(post); });
-    }
+    if (!same) ordered.forEach(function (post) { els.feed.appendChild(post); });
+    const stories = els.feed.querySelector('.phone-stories');
     if (stories && els.feed.firstChild !== stories) els.feed.insertBefore(stories, els.feed.firstChild);
+    if (els.empty && els.empty.parentNode === els.feed) els.feed.appendChild(els.empty);
     els.feed.scrollTop = 0;
   }
 
@@ -435,10 +453,9 @@
   }
 
   function setTab(next, silent) {
-    if (tab === next && !storyFilter && !grid) return;
+    if (tab === next && !storyFilter) return;
     tab = next;
     storyFilter = '';
-    grid = false;
     applyView();
     if (!silent && TTL.Audio) TTL.Audio.sfx.click();
   }
@@ -477,7 +494,6 @@
     el.setAttribute('data-views', String(views));
     tab = 'all';
     storyFilter = '';
-    grid = false;
     const stories = els.feed.querySelector('.phone-stories');
     els.feed.insertBefore(el, stories ? stories.nextSibling : els.feed.firstChild);
     order.unshift(el);
@@ -506,7 +522,7 @@
     selected = [];
     updateUI();
     els.hint.textContent = 'Posted. Go again whenever.';
-    if (els.account) updateAccount();
+    updateAccount();
     toast('Short posted');
   }
 
@@ -522,17 +538,55 @@
       aViews.textContent = v ? fmtViews(v) : '0';
     }
   }
-  function setAccount(open) {
-    if (!els.account) return;
-    els.account.hidden = !open;
-    if (els.phone) els.phone.classList.toggle('account-open', open);
+  function setAccount(open, silent) {
+    if (!els.account || !els.phone) return;
+    els.phone.classList.toggle('account-open', !!open);
+    els.account.setAttribute('aria-hidden', open ? 'false' : 'true');
     const nav = els.nav && els.nav.querySelector('[data-nav="profile"]');
-    if (nav) nav.classList.toggle('is-on', open);
+    if (nav) nav.classList.toggle('is-on', !!open);
     if (open) updateAccount();
-    if (TTL.Audio) TTL.Audio.sfx.click();
+    if (!silent && TTL.Audio) TTL.Audio.sfx.click();
   }
 
-  /* --------------------------- tape 04 (tetris) ---------------------------- */
+  /* --------------------------- phone: home + apps --------------------------- */
+  function setPhoneApp(app) {
+    if (!els.phone) return;
+    const want = app === 'clippy' ? 'app-clippy' : app === 'titris' ? 'app-titris' : 'app-home';
+    els.phone.classList.remove('app-home', 'app-clippy', 'app-titris');
+    els.phone.classList.add(want);
+    if (els.home) els.home.setAttribute('aria-hidden', want === 'app-home' ? 'false' : 'true');
+    if (els.app) els.app.setAttribute('aria-hidden', want === 'app-clippy' ? 'false' : 'true');
+    if (els.tetris) els.tetris.setAttribute('aria-hidden', want === 'app-titris' ? 'false' : 'true');
+    if (want !== 'app-clippy') setAccount(false, true);
+    if (els.nav) {
+      const homeBtn = els.nav.querySelector('[data-nav="home"]');
+      if (homeBtn) homeBtn.classList.toggle('is-on', want === 'app-home');
+    }
+  }
+  function openClippy() {
+    stopTetris();
+    if (tab !== 'all' || storyFilter) { tab = 'all'; storyFilter = ''; applyView(); }
+    setPhoneApp('clippy');
+    setAccount(false, true);
+  }
+  function goHome() {
+    stopTetris();
+    setPhoneApp('home');
+    setAccount(false, true);
+  }
+  function tickPhoneClock() {
+    const c = $('phoneClock'), d = $('phoneDate');
+    if (!c) return;
+    const now = new Date();
+    const hh = now.getHours(), mm = now.getMinutes();
+    c.textContent = (hh < 10 ? '0' : '') + hh + ':' + (mm < 10 ? '0' : '') + mm;
+    if (d) {
+      const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+      d.textContent = 'Tape 03 · ' + days[now.getDay()];
+    }
+  }
+
+  /* --------------------------- titris (block stacker) ---------------------- */
   const TET = {
     COLS: 10, ROWS: 16, CELL: 16,
     SHAPES: [
@@ -691,24 +745,21 @@
       }
     }
     if (s.over) {
-      ctx.fillStyle = 'rgba(4, 7, 11, 0.8)';
+      ctx.fillStyle = 'rgba(4, 7, 11, 0.82)';
       ctx.fillRect(0, H * 0.34, W, H * 0.32);
       ctx.fillStyle = '#ff5b4f';
       ctx.font = '700 15px "IBM Plex Mono", ui-monospace, monospace';
       ctx.textAlign = 'center';
-      ctx.fillText('TAPE JAMMED', W / 2, H * 0.45);
+      ctx.fillText('TITRIS OVER', W / 2, H * 0.45);
       ctx.fillStyle = '#e9e4d6';
       ctx.font = '500 10px "IBM Plex Mono", ui-monospace, monospace';
       ctx.fillText('score ' + s.score + '  ·  best ' + s.best, W / 2, H * 0.53);
       ctx.fillStyle = 'rgba(233, 228, 214, 0.65)';
-      ctx.fillText('press drop to rewind', W / 2, H * 0.6);
+      ctx.fillText('press drop to restart', W / 2, H * 0.6);
     }
-    const sc = $('tetrisScore');
-    if (sc && sc.textContent !== String(s.score)) sc.textContent = String(s.score);
-    const ln = $('tetrisLines');
-    if (ln && ln.textContent !== String(s.lines)) ln.textContent = String(s.lines);
-    const lv = $('tetrisLevel');
-    if (lv && lv.textContent !== String(s.level)) lv.textContent = String(s.level);
+    if (s.hud.score && s.hud.score.textContent !== String(s.score)) s.hud.score.textContent = String(s.score);
+    if (s.hud.lines && s.hud.lines.textContent !== String(s.lines)) s.hud.lines.textContent = String(s.lines);
+    if (s.hud.level && s.hud.level.textContent !== String(s.level)) s.hud.level.textContent = String(s.level);
   }
   function tetLoop(now) {
     const s = tet;
@@ -726,31 +777,34 @@
     if (!cv) return null;
     const s = {
       cv: cv, ctx: cv.getContext('2d'), open: false, raf: 0, best: 0,
-      board: [], piece: null, score: 0, lines: 0, level: 1, interval: 620, over: false, lastDrop: 0
+      board: [], piece: null, score: 0, lines: 0, level: 1, interval: 620, over: false, lastDrop: 0,
+      hud: { score: $('tetrisScore'), lines: $('tetrisLines'), level: $('tetrisLevel') }
     };
     tet = s;
     tetReset(s);
     return s;
   }
+  function stopTetris() {
+    if (!tet) return;
+    tet.open = false;
+    if (tet.raf) { cancelAnimationFrame(tet.raf); tet.raf = 0; }
+  }
   function openTetris() {
     const s = tetState();
     if (!s) return;
+    setPhoneApp('titris');
+    setAccount(false, true);
     s.open = true;
-    if (els.tetris) els.tetris.hidden = false;
-    if (els.phone) els.phone.classList.add('tetris-open');
-    if (els.account) els.account.hidden = true;
     s.lastDrop = performance.now();
     tetReset(s);
     if (!s.raf) s.raf = requestAnimationFrame(tetLoop);
     if (TTL.Audio && TTL.Audio.sfx.glitch) TTL.Audio.sfx.glitch();
-    toast('Tape 04 loaded');
+    toast('Titris loaded');
   }
   function closeTetris() {
-    if (!tet) return;
-    tet.open = false;
-    if (tet.raf) { cancelAnimationFrame(tet.raf); tet.raf = 0; }
-    if (els && els.tetris) els.tetris.hidden = true;
-    if (els && els.phone) els.phone.classList.remove('tetris-open');
+    if (!tet || !tet.open) return;
+    stopTetris();
+    setPhoneApp('home');
     if (TTL.Audio && TTL.Audio.sfx.click) TTL.Audio.sfx.click();
   }
   function tetrisKey(e) {
@@ -788,7 +842,9 @@
       nav: $('phoneNav'),
       account: $('phoneAccount'),
       tetris: $('phoneTetris'),
-      phone: document.querySelector('.phone'),
+      phone: $('phone'),
+      home: $('phoneHome'),
+      app: $('phoneApp'),
       toast: $('phoneToast'),
       notch: document.querySelector('.phone-notch'),
       wrap: $('phoneWrap')
@@ -800,6 +856,9 @@
     renderSeed();
     updateUI();
     applyView();
+    tickPhoneClock();
+    clearInterval(clockTimer);
+    clockTimer = setInterval(tickPhoneClock, 30000);
 
     els.chips.addEventListener('click', function (e) {
       const b = e.target.closest('.chip');
@@ -827,14 +886,8 @@
         const h = story.getAttribute('data-handle');
         storyFilter = storyFilter === h ? '' : h;
         tab = 'all';
-        grid = false;
         applyView();
         if (TTL.Audio) TTL.Audio.sfx.click();
-        return;
-      }
-      if (grid) {
-        const post = e.target.closest('.post');
-        if (post) { grid = false; applyView(); post.scrollIntoView({ block: 'nearest' }); if (TTL.Audio) TTL.Audio.sfx.click(); }
       }
     });
 
@@ -863,32 +916,26 @@
       });
     }
 
+    if (els.home) {
+      els.home.addEventListener('click', function (e) {
+        const b = e.target.closest('[data-app]');
+        if (!b) return;
+        const app = b.getAttribute('data-app');
+        if (app === 'clippy') { openClippy(); if (TTL.Audio) TTL.Audio.sfx.click(); }
+        else if (app === 'titris') openTetris();
+      });
+    }
+
     if (els.nav) {
       els.nav.addEventListener('click', function (e) {
         const b = e.target.closest('[data-nav]');
         if (!b) return;
         const which = b.getAttribute('data-nav');
         if (which === 'home') {
-          if (els.account) els.account.hidden = true;
-          if (els.phone) els.phone.classList.remove('account-open');
-          tab = 'all'; storyFilter = ''; grid = false;
-          els.nav.querySelectorAll('[data-nav]').forEach(function (x) { x.classList.remove('is-on'); });
-          b.classList.add('is-on');
-          applyView();
-          if (TTL.Audio) TTL.Audio.sfx.click();
-        } else if (which === 'explore') {
-          if (els.account) els.account.hidden = true;
-          if (els.phone) els.phone.classList.remove('account-open');
-          grid = !grid;
-          storyFilter = '';
-          els.nav.querySelectorAll('[data-nav]').forEach(function (x) { x.classList.remove('is-on'); });
-          if (grid) b.classList.add('is-on');
-          applyView();
-          toast(grid ? 'Grid view' : 'Feed view');
+          goHome();
           if (TTL.Audio) TTL.Audio.sfx.click();
         } else if (which === 'create') {
-          if (els.account) els.account.hidden = true;
-          if (els.phone) els.phone.classList.remove('account-open');
+          openClippy();
           const panel = els.postBtn ? els.postBtn.closest('.trend-panel') : null;
           if (panel) {
             panel.classList.remove('attn');
@@ -901,7 +948,14 @@
           }
           if (TTL.Audio) TTL.Audio.sfx.click();
         } else if (which === 'profile') {
-          setAccount(els.account ? els.account.hidden : false);
+          const inClippy = els.phone && els.phone.classList.contains('app-clippy');
+          const open = inClippy && els.phone.classList.contains('account-open');
+          if (open) setAccount(false);
+          else {
+            if (!inClippy) openClippy();
+            setAccount(true);
+            if (TTL.Audio) TTL.Audio.sfx.click();
+          }
         }
       });
     }
@@ -911,7 +965,7 @@
         const close = e.target.closest('[data-account-close]');
         if (close) { setAccount(false); return; }
         const cart = e.target.closest('[data-cart]');
-        if (cart) { openTetris(); return; }
+        if (cart) { openTetris(); }
       });
     }
     if (els.tetris) {
@@ -937,11 +991,6 @@
     }
     window.addEventListener('keydown', tetrisKey, true);
     if (els.postBtn) els.postBtn.addEventListener('click', postShort);
-    window.addEventListener('scroll', function () {
-      if (els.account && !els.account.hidden) {
-        /* keep the card anchored; nothing to do */
-      }
-    }, { passive: true });
   }
 
   function boot() {
@@ -954,10 +1003,12 @@
           init();
         }
       });
-    }, { rootMargin: '800px 0px' });
+    }, { rootMargin: '1400px 0px' });
     io.observe($('phoneFeed'));
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
+
+  TTL.FeedTest = { isFollowing: isFollowing, visibleHandles: visibleHandles, FOLLOWING: FOLLOWING };
 })();

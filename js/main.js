@@ -71,6 +71,21 @@
   const btnMuted = $('#btnMuted');
   const soundBtn = $('#soundBtn');
   let entered = false;
+  let stillsReady = false;
+  const stillsWaiters = [];
+
+  function markStillsReady() {
+    if (stillsReady) return;
+    stillsReady = true;
+    while (stillsWaiters.length) {
+      const fn = stillsWaiters.shift();
+      try { fn(); } catch (e) {}
+    }
+  }
+  function whenStills(fn) {
+    if (stillsReady) fn();
+    else stillsWaiters.push(fn);
+  }
 
   function syncSound() {
     if (!soundBtn) return;
@@ -83,26 +98,32 @@
   function enter(withSound) {
     if (entered) return;
     entered = true;
+    /* gate beat: shutter clicks at 0, the emblem blades pivot shut over 0.42s,
+       the flash blooms at 0.33s, and the reveal waits for the stills warm-up
+       only if it is still running (2.6s cap so a slow paint never traps it) */
     if (withSound && TTL.Audio) {
       try { TTL.Audio.enable(); } catch (e) {}
-      sfx('shutter');
-      setTimeout(() => { sfx('recStart'); }, 210);
-    } else {
-      sfx('shutter');
     }
+    sfx('shutter');
     const flash = $('#flash');
-    if (flash) {
+    const fireFlash = () => {
+      if (!flash) return;
+      /* a ?snap=1 reload already flashed via the boot animation: never stack a second one */
+      if (flash.classList.contains('boot')) return;
       flash.classList.remove('fire', 'boot');
       void flash.offsetWidth;
       flash.classList.add('fire');
-    }
+    };
     if (gate) {
       gate.classList.add('is-entering');
       gate.setAttribute('aria-hidden', 'true');
     }
     syncSound();
     if (btnPlay) btnPlay.blur();
+    let revealed = false;
     const reveal = () => {
+      if (revealed) return;
+      revealed = true;
       body.classList.add('entered');
       body.classList.remove('locked');
       /* the logo's clip-path wipe is one-shot: once the wipe lands, drop the
@@ -115,8 +136,18 @@
       if (lenis) lenis.start();
       requestAnimationFrame(() => { layout(); });
     };
-    if (isReduced) reveal();
-    else setTimeout(reveal, 540);
+    if (isReduced) {
+      fireFlash();
+      reveal();
+      return;
+    }
+    if (withSound) setTimeout(() => { sfx('recStart'); }, 300);
+    setTimeout(fireFlash, 330);
+    setTimeout(() => {
+      if (stillsReady) { reveal(); return; }
+      whenStills(reveal);
+      setTimeout(reveal, 2600);
+    }, 540);
   }
 
   if (btnPlay) btnPlay.addEventListener('click', () => enter(true));
@@ -143,7 +174,7 @@
     body.classList.add('is-closing');
     if (navMark) navMark.classList.add('shut');
     if (flashEl) {
-      flashEl.classList.remove('fire');
+      flashEl.classList.remove('fire', 'boot');
       void flashEl.offsetWidth;
       flashEl.classList.add('fire');
     }
@@ -239,24 +270,6 @@
     if (TTL.Scenes && TTL.Scenes.apply) TTL.Scenes.apply(loopTrack);
   }
 
-  /* ------------------------- REDACTION (field notes) ---------------------- */
-  function redactBars(text) {
-    return String(text).split(/\s+/).filter(Boolean).map((w, i) => {
-      const letters = w.replace(/[^\p{L}\p{N}]/gu, '').length || w.length;
-      const c = clamp(letters, 1, 13);
-      const d = Math.min(i * 24, 600);
-      const o = (0.84 + ((i * 37) % 11) * 0.016).toFixed(2);
-      return '<i style="--c:' + c + ';--d:' + d + 'ms;--o:' + o + '"></i>';
-    }).join('');
-  }
-
-  function redactBlock(text) {
-    return '<span class="redact">' +
-      '<span class="redact-text">' + esc(text) + '</span>' +
-      '<span class="redact-mask" aria-hidden="true">' + redactBars(text) + '</span>' +
-    '</span>';
-  }
-
   /* --------------------------- RENDER · PLACES ---------------------------- */
   const placesTrack = $('#placesTrack');
   const placesRail = $('#placesRail');
@@ -293,13 +306,10 @@
           '</div>' +
           '<div class="place-foot">' +
             '<div class="place-anomaly">' +
-              '<button class="redacted" type="button" aria-expanded="false">' +
-                '<span class="redacted-head">' +
-                  '<span class="redacted-k"><i aria-hidden="true"></i>Field note</span>' +
-                  '<span class="redacted-cue">Read note</span>' +
-                '</span>' +
-                redactBlock(loc.note) +
-              '</button>' +
+              '<div class="field-note">' +
+                '<span class="fn-k"><i aria-hidden="true"></i>Field note</span>' +
+                '<p class="fn-text">' + esc(loc.note) + '</p>' +
+              '</div>' +
             '</div>' +
             '<dl class="place-meta">' +
               '<div class="pm"><dt>Unlock</dt><dd>' + esc(loc.unlock) + '</dd></div>' +
@@ -333,18 +343,6 @@
       });
     }
     if (TTL.Scenes && TTL.Scenes.apply) TTL.Scenes.apply(placesTrack);
-  }
-
-  if (placesTrack) {
-    placesTrack.addEventListener('click', (e) => {
-      const btn = e.target.closest ? e.target.closest('.redacted') : null;
-      if (!btn || btn.classList.contains('revealed')) return;
-      btn.classList.add('revealed');
-      btn.setAttribute('aria-expanded', 'true');
-      const cue = $('.redacted-cue', btn);
-      if (cue) cue.textContent = 'Filed';
-      sfx('declassify');
-    });
   }
 
   /* ---------------------------- RENDER · ROLES ---------------------------- */
@@ -1081,7 +1079,7 @@
     const setBY = (ay) => cur.style.setProperty('--by', ay + 'px');
 
     let x = -100, y = -100, bx = -100, by = -100, shown = false, raf = 0, lockT = 0;
-    const HOT = 'a, button, [role="button"], .loop-card, .gear-card, .chip, .redacted, .slot, .places-rail-btn, .place-dot, .rig-item, .rig-tab, .rig-dock, label, summary';
+    const HOT = 'a, button, [role="button"], .loop-card, .gear-card, .chip, .slot, .places-rail-btn, .place-dot, .rig-item, .rig-tab, .rig-dock, label, summary';
     const TXT = 'input, textarea, select, [contenteditable="true"]';
     const step = () => {
       bx += (x - bx) * 0.26;
@@ -1102,12 +1100,9 @@
       if (e.pointerType && e.pointerType !== 'mouse') return;
       const t = e.target;
       const isText = !!(t && t.closest && t.closest(TXT));
-      const inVf = !!(t && t.closest && t.closest('.vf'));
-      const onVfControl = !!(t && t.closest && t.closest('.vf button, .vf a, .vf input'));
-      const isHot = !isText && !onVfControl && !!(t && t.closest && t.closest(HOT));
+      const isHot = !isText && !!(t && t.closest && t.closest(HOT));
       const wasHot = cur.classList.contains('hot');
       cur.classList.toggle('text', isText);
-      cur.classList.toggle('vf', inVf && !onVfControl);
       cur.classList.toggle('hot', isHot);
       if (isHot && !wasHot) {
         cur.classList.remove('lock');
@@ -1443,8 +1438,8 @@
 
   splitKinetic();
   if (TTL.Scenes && TTL.Scenes.apply) TTL.Scenes.apply(doc);
-  if (TTL.Scenes && TTL.Scenes.pregen) TTL.Scenes.pregen(gateStep);
-  else gateStep(9, 9);
+  if (TTL.Scenes && TTL.Scenes.pregen) TTL.Scenes.pregen(gateStep, markStillsReady);
+  else { gateStep(9, 9); markStillsReady(); }
   renderLoop();
   renderPlaces();
   renderRoles();
