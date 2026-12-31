@@ -379,7 +379,7 @@
         <span class="mline"><span>GEAR UP.</span></span>
         <span class="mline"><span>EVERY SLOT HAS A <em class="serif">cost</em>.</span></span>
       </h2>
-      <p class="lead">Six slots and one pick per slot. A flood panel lights up the whole room, and every caretaker standing in it.</p>
+      <p class="lead">Six slots and one pick per slot. A flood panel lights up the whole room, and every caretaker standing in it. Hover the rig render to inspect it close up.</p>
     </div>
 
     <div class="rig-bench">
@@ -387,35 +387,37 @@
         <span class="rig-grid" aria-hidden="true"></span>
         <span class="rig-glow" aria-hidden="true"></span>
         <div class="rig-body-wrap" id="rigBodyWrap">
-          <img class="rig-body" id="rigBody" src="assets/gear/camcorder_standard.webp" alt="Camcorder Mk I body" width="440" height="440" decoding="async">
+          <img class="rig-body" id="rigBody" src="assets/gear/camcorder_standard.webp?v=3" alt="Camcorder Mk I body" width="440" height="440" decoding="async">
         </div>
 
         <button class="rig-dock" type="button" data-dock="light" data-pop="zoom" aria-label="Pick the light slot">
-          <img data-dock-img src="assets/gear/torch.webp" alt="" width="220" height="220" decoding="async">
+          <img data-dock-img src="assets/gear/torch.webp?v=3" alt="" width="220" height="220" decoding="async">
           <span class="rig-dock-k">Light</span>
           <span class="rig-dock-label" data-dock-label>Torch</span>
         </button>
         <button class="rig-dock" type="button" data-dock="lens" data-pop="zoom" aria-label="Pick the lens slot">
-          <img data-dock-img src="assets/gear/standard.webp" alt="" width="220" height="220" decoding="async">
+          <img data-dock-img src="assets/gear/standard.webp?v=3" alt="" width="220" height="220" decoding="async">
           <span class="rig-dock-k">Lens</span>
           <span class="rig-dock-label" data-dock-label>Standard</span>
         </button>
         <button class="rig-dock" type="button" data-dock="tool" data-pop="zoom" aria-label="Pick the tool slot">
-          <img data-dock-img src="assets/gear/crowbar.webp" alt="" width="220" height="220" decoding="async">
+          <img data-dock-img src="assets/gear/crowbar.webp?v=3" alt="" width="220" height="220" decoding="async">
           <span class="rig-dock-k">Tool</span>
           <span class="rig-dock-label" data-dock-label>Crowbar</span>
         </button>
         <button class="rig-dock" type="button" data-dock="support" data-pop="zoom" aria-label="Pick the support slot">
-          <img data-dock-img src="assets/gear/tripod.webp" alt="" width="220" height="220" decoding="async">
+          <img data-dock-img src="assets/gear/tripod.webp?v=3" alt="" width="220" height="220" decoding="async">
           <span class="rig-dock-k">Support</span>
           <span class="rig-dock-label" data-dock-label>Tripod</span>
         </button>
         <button class="rig-dock" type="button" data-dock="van" data-pop="zoom" aria-label="Pick the van slot">
-          <img data-dock-img src="assets/gear/stock.webp" alt="" width="220" height="220" decoding="async">
+          <img data-dock-img src="assets/gear/stock.webp?v=3" alt="" width="220" height="220" decoding="async">
           <span class="rig-dock-k">Van</span>
           <span class="rig-dock-label" data-dock-label>Stock Van</span>
         </button>
+        <span class="rig-inspect mono" aria-hidden="true"><svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.2"/><path d="M15.2 15.2L20.5 20.5"/></svg>Inspect 2.6&times;</span>
         <span class="rig-hint mono" aria-hidden="true">Pick a dock to swap gear</span>
+        <div class="rig-loupe" id="rigLoupe" aria-hidden="true"><i class="rig-loupe-in"></i></div>
       </div>
 
       <aside class="loadout" aria-live="polite" data-pop="right">
@@ -495,10 +497,13 @@
           </div>
 
           <div class="phone-app" id="phoneApp">
-            <div class="phone-head" id="phoneTabs" role="tablist" aria-label="Clippy tabs">
-              <button class="phone-tab is-on" type="button" role="tab" data-tab="all" aria-selected="true" tabindex="0">Feed</button>
-              <button class="phone-tab" type="button" role="tab" data-tab="following" aria-selected="false" tabindex="-1">Following</button>
-              <button class="phone-tab" type="button" role="tab" data-tab="foryou" aria-selected="false" tabindex="-1">For you</button>
+            <div class="phone-head-row">
+              <div class="phone-head" id="phoneTabs" role="tablist" aria-label="Clippy tabs">
+                <button class="phone-tab is-on" type="button" role="tab" data-tab="all" aria-selected="true" tabindex="0">Feed</button>
+                <button class="phone-tab" type="button" role="tab" data-tab="following" aria-selected="false" tabindex="-1">Following</button>
+                <button class="phone-tab" type="button" role="tab" data-tab="foryou" aria-selected="false" tabindex="-1">For you</button>
+              </div>
+              <button class="ph-app-close" type="button" data-clippy-close aria-label="Close Clippy">Close</button>
             </div>
             <div class="phone-feed" id="phoneFeed" data-view="all" data-story="" data-lenis-prevent></div>
 

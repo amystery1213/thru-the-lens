@@ -960,6 +960,14 @@
       });
     }
 
+    if (els.app) {
+      els.app.addEventListener('click', function (e) {
+        const close = e.target.closest('[data-clippy-close]');
+        if (!close) return;
+        goHome();
+        if (TTL.Audio) TTL.Audio.sfx.click();
+      });
+    }
     if (els.account) {
       els.account.addEventListener('click', function (e) {
         const close = e.target.closest('[data-account-close]');

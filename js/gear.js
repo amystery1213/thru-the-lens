@@ -11,6 +11,8 @@
   (TTL.gearStats || []).forEach(function (s) { STAT_LABEL[s.id] = s.label; });
 
   const ASSET = 'assets/gear/';
+  const VER = '?v=3';
+  function asset(file) { return ASSET + file + VER; }
   const EMPTY_IMG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='34' fill='none' stroke='%23d0e0d8' stroke-opacity='.34' stroke-width='1.5' stroke-dasharray='5 6'/%3E%3Cpath d='M37 50h26' stroke='%23e9e4d6' stroke-opacity='.6' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E";
   const BODIES = ['camcorder', 'dslr', 'cine'];
   const LENSES = ['wide', 'standard', 'tele'];
@@ -54,9 +56,9 @@
   function lensItemId() { const it = findItem('lens', state.equipped.lens); return it ? it.id : 'standard'; }
   function bodyComboSrc() {
     const b = findItem('body', state.equipped.body);
-    return ASSET + (b ? b.id : 'camcorder') + '_' + lensItemId() + '.webp';
+    return asset((b ? b.id : 'camcorder') + '_' + lensItemId() + '.webp');
   }
-  function lightSrc(id, on) { return ASSET + id + (on ? '_on' : '') + '.webp'; }
+  function lightSrc(id, on) { return asset(id + (on ? '_on' : '') + '.webp'); }
 
   /* --------------------------- double-buffered art ------------------------ */
   /* every stage image (body + five docks) is two stacked <img> layers. a swap
@@ -165,7 +167,7 @@
     return slot.items.map(function (it, i) {
       const on = state.equipped[slot.id] === it.id;
       const empty = it.id === 'none';
-      const thumb = empty ? EMPTY_IMG : ASSET + it.id + '-t.webp';
+      const thumb = empty ? EMPTY_IMG : asset(it.id + '-t.webp');
       return '<button class="rig-item' + (on ? ' on' : '') + (empty ? ' is-empty' : '') + '" type="button" data-item="' + it.id + '" aria-pressed="' + on + '" style="--i:' + i + '">' +
         '<span class="rig-thumb">' +
           '<img src="' + thumb + '" alt="' + (empty ? '' : esc(it.name) + ' rendered gear') + '" width="440" height="440" decoding="async" draggable="false">' +
@@ -294,7 +296,7 @@
     const label = dock.querySelector('[data-dock-label]');
     const empty = it.id === 'none';
     const on = slotId === 'light' && !!it.lit && state.lit;
-    const src = empty ? EMPTY_IMG : (slotId === 'light' ? lightSrc(it.id, on) : ASSET + it.id + '.webp');
+    const src = empty ? EMPTY_IMG : (slotId === 'light' ? lightSrc(it.id, on) : asset(it.id + '.webp'));
     setArt(setupDockArt(dock), src, empty ? '' : it.name + ' rendered gear');
     if (label) label.textContent = it.name;
     dock.classList.toggle('is-empty', empty);
@@ -361,31 +363,152 @@
     setLit(!state.lit);
   }
 
+  /* --------------------------- stage detail loupe -------------------------- */
+  /* hover the rig render (or press-drag on touch) to inspect the 1080 cutout
+     at 2.6x, centred on the pointer. reads the active art layer's src, so a
+     body/lens swap or lit render never leaves a stale image in the lens. */
+  function initLoupe() {
+    const stage = els.stage;
+    const wrap = els.bodyWrap;
+    const loupe = $('rigLoupe');
+    if (!stage || !wrap || !loupe) return;
+    const inner = loupe.querySelector('.rig-loupe-in') || loupe;
+    const Z = 2.6;
+    let raf = 0, cx = 0, cy = 0, on = false;
+
+    function liveSrc() {
+      const layers = wrap.querySelectorAll('.rig-art-layer');
+      let src = '';
+      for (let i = 0; i < layers.length; i++) if (layers[i].classList.contains('is-on')) src = layers[i].src;
+      if (!src && els.body) src = els.body.src;
+      return src || '';
+    }
+
+    /* 64px alpha probe of the active layer: the lens only opens over the
+       object itself, not the transparent padding around the cutout */
+    const probe = document.createElement('canvas');
+    probe.width = probe.height = 64;
+    const pctx = probe.getContext('2d', { willReadFrequently: true });
+    let grid = null, gridSrc = '', blocked = false;
+    function alphaAt(lx, ly) {
+      if (blocked) return 255;
+      const src = liveSrc();
+      if (src !== gridSrc) { grid = null; gridSrc = src; }
+      if (!grid) {
+        const layers = wrap.querySelectorAll('.rig-art-layer');
+        let img = els.body;
+        for (let i = 0; i < layers.length; i++) if (layers[i].classList.contains('is-on')) img = layers[i];
+        if (!img || !img.complete || !img.naturalWidth || !pctx) return 255;
+        try {
+          pctx.clearRect(0, 0, 64, 64);
+          pctx.drawImage(img, 0, 0, 64, 64);
+          grid = pctx.getImageData(0, 0, 64, 64).data;
+        } catch (err) { blocked = true; return 255; }
+        if (!grid) return 255;
+      }
+      const ax = Math.min(63, Math.max(0, Math.floor(lx * 64)));
+      const ay = Math.min(63, Math.max(0, Math.floor(ly * 64)));
+      return grid[(ay * 64 + ax) * 4 + 3];
+    }
+
+    function hide() {
+      if (!on) return;
+      on = false;
+      loupe.classList.remove('is-on');
+      stage.classList.remove('is-inspecting');
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    }
+
+    function place() {
+      raf = 0;
+      if (!on) return;
+      const r = wrap.getBoundingClientRect();
+      const sr = stage.getBoundingClientRect();
+      if (!r.width || !sr.width) { hide(); return; }
+      const lx = (cx - r.left) / r.width;
+      const ly = (cy - r.top) / r.height;
+      if (lx < 0 || lx > 1 || ly < 0 || ly > 1) { hide(); return; }
+      if (alphaAt(lx, ly) < 24) { hide(); return; }
+      const L = loupe.offsetWidth || 200;
+      const zx = r.width * Z, zy = r.height * Z;
+      inner.style.backgroundSize = zx.toFixed(1) + 'px ' + zy.toFixed(1) + 'px';
+      inner.style.backgroundPosition = (L / 2 - lx * zx).toFixed(1) + 'px ' + (L / 2 - ly * zy).toFixed(1) + 'px';
+      const src = liveSrc();
+      if (src && inner.dataset.src !== src) { inner.dataset.src = src; inner.style.backgroundImage = 'url("' + src + '")'; }
+      loupe.style.transform = 'translate3d(' + (cx - sr.left - L / 2).toFixed(1) + 'px,' + (cy - sr.top - L / 2).toFixed(1) + 'px,0)';
+    }
+
+    function show(x, y) {
+      cx = x; cy = y;
+      if (!on) {
+        on = true;
+        loupe.classList.add('is-on');
+        stage.classList.add('is-inspecting');
+      }
+      if (!raf) raf = requestAnimationFrame(place);
+    }
+
+    wrap.addEventListener('pointermove', function (e) {
+      if (e.pointerType === 'touch' && !e.buttons) return;
+      show(e.clientX, e.clientY);
+    });
+    wrap.addEventListener('pointerdown', function (e) { show(e.clientX, e.clientY); });
+    wrap.addEventListener('pointerleave', hide);
+    wrap.addEventListener('pointercancel', hide);
+    window.addEventListener('pointerup', function (e) {
+      if (e.pointerType === 'touch' || e.pointerType === 'pen') hide();
+    });
+  }
+
   /* every dock render, every card tile, every body+lens combo and every lit
-     render in one burst the first time the kit section comes close; the Image
-     refs are kept so the decoded bitmaps stay warm for the first swap */
+     render, in two waves: the open tab, the equipped pieces and the current
+     body's combos first; the rest once the page goes idle. the Image refs are
+     kept so the decoded bitmaps stay warm for the first swap */
   function preload() {
     if (preloaded) return;
     preloaded = true;
-    const urls = [];
-    BODIES.forEach(function (b) { LENSES.forEach(function (l) { urls.push(ASSET + b + '_' + l + '.webp'); }); });
+    const first = [], rest = [];
+    const seen = {};
+    function push(list, u) {
+      if (!u || seen[u]) return;
+      seen[u] = 1;
+      list.push(u);
+    }
+    const cur = findSlot(state.slot);
+    if (cur) {
+      (cur.items || []).forEach(function (it) {
+        if (!it || !it.id || it.id === 'none') return;
+        push(first, asset(it.id + '-t.webp'));
+      });
+    }
+    LENSES.forEach(function (l) { push(first, asset((state.equipped.body || 'camcorder') + '_' + l + '.webp')); });
+    (TTL.gearSlots || []).forEach(function (s) {
+      const it = findItem(s.id, state.equipped[s.id]);
+      if (!it || !it.id || it.id === 'none') return;
+      push(first, asset(it.id + '.webp'));
+      if (it.lit) push(first, lightSrc(it.id, true));
+    });
+    BODIES.forEach(function (b) { LENSES.forEach(function (l) { push(rest, asset(b + '_' + l + '.webp')); }); });
     (TTL.gearSlots || []).forEach(function (s) {
       (s.items || []).forEach(function (it) {
         if (!it || !it.id || it.id === 'none') return;
-        urls.push(ASSET + it.id + '.webp');
-        urls.push(ASSET + it.id + '-t.webp');
-        if (it.lit) urls.push(lightSrc(it.id, true));
+        push(rest, asset(it.id + '.webp'));
+        push(rest, asset(it.id + '-t.webp'));
+        if (it.lit) push(rest, lightSrc(it.id, true));
       });
     });
-    const seen = {};
-    urls.forEach(function (u) {
-      if (seen[u]) return;
-      seen[u] = 1;
-      const im = new Image();
-      im.decoding = 'async';
-      im.src = u;
-      kept.push(im);
-    });
+    function load(urls) {
+      urls.forEach(function (u) {
+        const im = new Image();
+        im.decoding = 'async';
+        im.src = u;
+        kept.push(im);
+      });
+    }
+    load(first);
+    const startRest = function () { load(rest); };
+    if (typeof requestIdleCallback === 'function') requestIdleCallback(startRest, { timeout: 2500 });
+    else setTimeout(startRest, 800);
   }
 
   function armPreload() {
@@ -547,6 +670,7 @@
         selectSlot(slot, true);
       });
     }
+    initLoupe();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

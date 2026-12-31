@@ -1101,9 +1101,11 @@
       const t = e.target;
       const isText = !!(t && t.closest && t.closest(TXT));
       const isHot = !isText && !!(t && t.closest && t.closest(HOT));
+      const inVf = !!(t && t.closest && t.closest('.vf'));
       const wasHot = cur.classList.contains('hot');
       cur.classList.toggle('text', isText);
       cur.classList.toggle('hot', isHot);
+      cur.classList.toggle('vf-hide', inVf);
       if (isHot && !wasHot) {
         cur.classList.remove('lock');
         void cur.offsetWidth;

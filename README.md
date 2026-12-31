@@ -44,19 +44,27 @@ website/
 All 20 gear pieces (3 bodies, 3 lenses, 4 supports, 3 lights, 4 tools + empty slot, 3 vans) are
 **rendered in-house**. Most are signed-distance-field models raymarched in a small numpy renderer with
 a studio rig (key, fill, two strips, top, back), clearcoat specular, ambient occlusion, soft contact
-shadow and reflection, exported at 440 px × 2× supersampling to RGBA WebP. Eight pieces are path-traced
-instead: procedurally built meshes in Blender 4.2 Cycles (five-light studio rig, AgX filmic tone
-mapping, OIDN denoise), rendered at 900 px / 128 spp cutouts with 520 px studio tiles — the three tools
-(crowbar, bolt cutters, duct tape), the waders, respirator and gloves, and both vans (stock, tuned).
+shadow and reflection, rendered at 1440 px and downsampled to 1080 px RGBA WebP cutouts. Eight pieces are
+path-traced instead: procedurally built meshes in Blender 4.2 Cycles (five-light studio rig plus a
+procedural studio environment light, 6-bounce global illumination, AgX filmic tone mapping, OIDN
+denoise, procedural PBR materials with micro-bump detail, coat, sheen, edge wear, chips and road
+grime), rendered at 1080 px cutouts — the three tools (crowbar, bolt cutters, duct tape), the waders,
+respirator and gloves, and both vans (stock, tuned). All 24 studio tiles are 1080 px.
 No stock photos, no third-party product images. The kit section loads the cutouts into the rig stage
 and the tile versions into the picker.
 
 - **Rig stage** — large body cutout at centre, five docks around it (light, lens, tool, support, van).
   Swap any slot and the changed dock pulses + pops its model in; swap the body and the big rig
   re-pops inside the dashed focus ring. Clicking a dock selects that slot's tab.
+- **Inspect loupe** — hover the rig render (or press-drag it on touch) to open a 204 px lens
+  showing the current body+lens cutout at 2.6×, centred on the pointer. The lens reads the active
+  art layer's src, so swaps and lit renders update it live; it hides again on leave/release and
+  honours reduced motion.
 - **Tile picker** — role tabs (`#gearSlots`) + card grid (`#gearItems`). Each card: rendered
   thumbnail, index, tag, name, description, mod chips, equipped badge. Cards stagger in on tab
   change; `←`/`→`/`↑`/`↓` walk the grid, `Home`/`End` jump to the ends.
+- **Preload** — once the kit nears the viewport, the open tab's tiles, the equipped cutouts and
+  the current body's lens combos load first; the rest follow on `requestIdleCallback`.
 - **Loadout** — live list, six stat bars (width-transitioned), per-row delta chips (`+12`, `-6`),
   dynamic note, and a last-swap readout (`Light: Torch → Flood · Stealth −18 · Light +34`).
 
