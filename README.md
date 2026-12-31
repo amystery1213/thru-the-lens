@@ -34,7 +34,7 @@ website/
     vendor/lenis.min.js   self-hosted smooth scroll
   assets/
     fonts/            self-hosted woff2 (Dafora, Instrument Sans/Serif, IBM Plex Mono)
-    gear/             20 rendered gear models — `<id>.webp` cutout (440px) + `<id>-t.webp` tile
+    gear/             20 rendered gear models — `<id>.webp` cutout + `<id>-t.webp` tile
     tex/              online textures (see Credits)
     img/              share card (og-card.jpg, 1200×630) + app icons (192 / 512 / apple-touch)
 ```
@@ -44,11 +44,12 @@ website/
 All 20 gear pieces (3 bodies, 3 lenses, 4 supports, 3 lights, 4 tools + empty slot, 3 vans) are
 **rendered in-house**. Most are signed-distance-field models raymarched in a small numpy renderer with
 a studio rig (key, fill, two strips, top, back), clearcoat specular, ambient occlusion, soft contact
-shadow and reflection, exported at 440 px × 2× supersampling to RGBA WebP. The three tools (crowbar,
-bolt cutters, duct tape) are path-traced instead: procedurally built meshes in Blender 4.2 Cycles
-(five-light studio rig, AgX filmic tone mapping, OIDN denoise), rendered at 900 px / 128 spp cutouts
-with 520 px studio tiles. No stock photos, no third-party product images. The kit section loads the
-cutouts into the rig stage and the tile versions into the picker.
+shadow and reflection, exported at 440 px × 2× supersampling to RGBA WebP. Eight pieces are path-traced
+instead: procedurally built meshes in Blender 4.2 Cycles (five-light studio rig, AgX filmic tone
+mapping, OIDN denoise), rendered at 900 px / 128 spp cutouts with 520 px studio tiles — the three tools
+(crowbar, bolt cutters, duct tape), the waders, respirator and gloves, and both vans (stock, tuned).
+No stock photos, no third-party product images. The kit section loads the cutouts into the rig stage
+and the tile versions into the picker.
 
 - **Rig stage** — large body cutout at centre, five docks around it (light, lens, tool, support, van).
   Swap any slot and the changed dock pulses + pops its model in; swap the body and the big rig
@@ -118,6 +119,6 @@ hero title. Aubrey is converted to outlines, so no font file is needed at runtim
   *Light Orange* (`#FFB75E → #ED8F03`), *Sunkist* (`#F2994A → #F2C94C`),
   *Moonlit Asteroid* (`#0F2027 → #203A43 → #2C5364`) — used for the gold buttons, ember
   highlights and the dusk section wash.
-- **Gear art** — original, rendered in-house (SDF studio renderer; crowbar, cutters and tape in
-  Blender Cycles); see "Gear artwork".
+- **Gear art** — original, rendered in-house (SDF studio renderer; crowbar, cutters, tape, waders,
+  respirator, gloves, stock and tuned vans in Blender Cycles); see "Gear artwork".
 - **Type** — Dafora, Aubrey, Instrument Sans, Instrument Serif, IBM Plex Mono (all self-hosted).
