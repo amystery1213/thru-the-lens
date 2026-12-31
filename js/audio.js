@@ -1,7 +1,7 @@
 /* ==========================================================================
    THRU THE LENS — synthesized room tone + mechanical SFX (Web Audio, zero assets)
    room tone: low rumble · mains hum · tape hiss · rare structural creaks
-   one-shots: mechanical ticks · mount clacks · shutter · stamp · glitch
+   one-shots: mechanical ticks · mount clacks · iris shutter · exposure flash · stamp · glitch
    ========================================================================== */
 (function () {
   'use strict';
@@ -189,8 +189,10 @@
     on = true;
     const t = c.currentTime;
     master.gain.cancelScheduledValues(t);
-    master.gain.setValueAtTime(Math.max(master.gain.value, 0.0001), t);
-    master.gain.linearRampToValueAtTime(0.6, t + 0.9);
+    /* master is at level the moment the gate click lands, so the opening
+       lever tick of the iris is not faded in from silence; the room tone
+       nodes still swell in slowly on their own in startAmbient */
+    master.gain.setValueAtTime(0.6, t);
     startAmbient();
     return true;
   }
@@ -309,18 +311,40 @@
       burst(t, 0.11, 2600, 0.6, 0.09);
       beep(420, t, 0.11, 'triangle', 0.04, 760);
     },
-    /* mechanical camera shutter: curtain tick, mirror slap, curtain close */
+    /* six-leaf iris close: lever click, five ratchet ticks climbing as the
+       leaves swing inward, the aperture clacking shut, a small spring
+       rebound, then the seat tick as the blades lock at 0.4s */
     shutter: function () {
       if (!ctx || !on) return;
       const t = ctx.currentTime;
-      burst(t, 0.04, 3600, 2.4, 0.26);
-      beep(2050, t, 0.026, 'square', 0.055, 980);
-      burst(t + 0.008, 0.085, 430, 0.7, 0.2, true);
-      beep(176, t + 0.012, 0.115, 'sine', 0.3, 60);
-      beep(860, t + 0.03, 0.07, 'triangle', 0.022, 800);
-      burst(t + 0.125, 0.044, 2700, 2.8, 0.17);
-      beep(1380, t + 0.128, 0.03, 'square', 0.038, 700);
-      burst(t + 0.148, 0.065, 310, 0.6, 0.1, true);
+      tick(t, 0.38, 1.06);
+      for (let i = 0; i < 6; i++) {
+        const dt = 0.03 + i * 0.042;
+        const p = 0.84 + i * 0.075;
+        burst(t + dt, 0.014, 3300 * p, 5.4, 0.12 + i * 0.014);
+        beep(1460 * p, t + dt, 0.02, 'triangle', 0.026, 790 * p);
+        burst(t + dt + 0.009, 0.011, 1900 * p, 3.6, 0.06, true);
+      }
+      burst(t + 0.305, 0.065, 360, 0.8, 0.26, true);
+      beep(152, t + 0.305, 0.15, 'sine', 0.3, 54);
+      burst(t + 0.31, 0.032, 2550, 3.6, 0.17);
+      beep(1060, t + 0.312, 0.03, 'square', 0.032, 580);
+      burst(t + 0.365, 0.026, 1750, 4.4, 0.09);
+      beep(208, t + 0.365, 0.055, 'sine', 0.075, 100);
+      burst(t + 0.42, 0.024, 1300, 3.4, 0.075);
+      beep(124, t + 0.42, 0.055, 'sine', 0.1, 62);
+    },
+    /* exposure flash: hard high crack, bright ping, low body thump and a
+       short afterglow hiss as the burst decays */
+    flash: function () {
+      if (!ctx || !on) return;
+      const t = ctx.currentTime;
+      burst(t, 0.035, 5200, 1.3, 0.32);
+      burst(t + 0.002, 0.018, 8800, 1.1, 0.16);
+      beep(3300, t, 0.05, 'triangle', 0.07, 1500);
+      burst(t + 0.004, 0.11, 250, 0.7, 0.24, true);
+      beep(96, t + 0.004, 0.24, 'sine', 0.3, 46);
+      burst(t + 0.05, 0.26, 6200, 0.7, 0.028);
     },
     /* light switch on: heavy click, relay clunk, filament whine climbing, settle tick */
     lightOn: function () {

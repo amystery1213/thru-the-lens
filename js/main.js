@@ -107,7 +107,7 @@
     void shutterFlash.offsetWidth;
     shutterFlash.classList.add('fire');
     clearTimeout(flashOffT);
-    flashOffT = setTimeout(() => { if (shutterFlash) shutterFlash.classList.remove('fire'); }, 640);
+    flashOffT = setTimeout(() => { if (shutterFlash) shutterFlash.classList.remove('fire'); }, 560);
   }
 
   function syncSound() {
@@ -121,11 +121,11 @@
   function enter(withSound, instant) {
     if (entered) return;
     entered = true;
-    /* gate beat on a fixed clock: the six blades slam shut over 0.24s, the
-       shutter flash fires from the lens on that frame, and the gate lifts
-       under the flash 60ms later. never held hostage by stills: the hero is
-       painted before the gate is usable, the other eight warm in idle slices
-       once the page is already in */
+    /* gate beat on a fixed clock: the six-leaf iris swings shut over 0.4s
+       (last leaf seats at ~0.43s), the exposure flash fires from the lens on
+       that frame, and the gate lifts under the white-out 20ms later. never
+       held hostage by stills: the hero is painted before the gate is usable,
+       the other eight warm in idle slices once the page is already in */
     if (withSound && TTL.Audio) {
       try { TTL.Audio.enable(); } catch (e) {}
     }
@@ -158,9 +158,8 @@
       reveal();
       return;
     }
-    if (withSound) setTimeout(() => { sfx('recStart'); }, 250);
-    setTimeout(() => { fireShutterFlash(logo, GATE_LENS, 1); }, 240);
-    setTimeout(reveal, 300);
+    setTimeout(() => { fireShutterFlash(logo, GATE_LENS, 1); sfx('flash'); }, 450);
+    setTimeout(reveal, 470);
   }
 
   if (btnPlay) btnPlay.addEventListener('click', () => enter(true));
@@ -195,7 +194,7 @@
         location.replace(u.toString());
       } catch (e) { location.reload(); }
     };
-    setTimeout(go, isReduced ? 60 : 330);
+    setTimeout(go, isReduced ? 60 : 430);
   }
 
   /* skip the gate for deep links / ?nointro */

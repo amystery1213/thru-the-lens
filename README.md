@@ -101,20 +101,29 @@ reflections, rim light, split-tone grade, grain, chromatic aberration, halation,
 
 ## Interactions
 
-- **Gate** — `Enter with sound` starts the Web Audio bed; `Enter without sound` goes quiet.
-  The aperture emblem is six capped blades; on enter they slide 54 px along their own axes on a
-  fast ease-in (`cubic-bezier(0.55, 0, 0.9, 0.45)`, 0.2 s, staggered 8 ms per blade) so the caps
-  accelerate into the close and the last one lands at ~0.24 s. On that frame the **shutter flash**
-  fires: one fixed overlay (`#shutterFlash`, five layers — wash, bloom, star rays, blade rim ring,
-  hot core) aimed at the live `getBoundingClientRect()` of the gate lens (`--fx/--fy` at the lens
-  centre, `--fr` at the lens radius, `--fk` for strength), rising in ~30 ms and decaying inside
-  ~0.5 s. The gate lifts under the flash 60 ms later (opacity 0.46 s), the page reveals at 300 ms
-  and the gate node is hidden at 760 ms. The flash is always tied to the aperture that released it,
-  never the viewport centre.
-- **Shutter snap** (click the nav logo, or press `P`) — plays the shutter sfx, the aperture mark in the
-  logo snaps shut and turns amber, the same flash overlay fires anchored on the nav mark (60 %
-  strength), then the page reloads at ~330 ms with `?nointro=1&snap=1`; the landed page replays the
-  flash from the nav mark as the `boot-snap` grain pulse fades over 320 ms.
+- **Gate** — `Enter with sound` starts the Web Audio bed (master is at level on the click so the
+  first beat lands at full level; the room-tone nodes swell in on their own) and plays the
+  synthesized six-leaf iris close: lever tick, six climbing
+  ratchet ticks as the leaves swing, the aperture clack at ~0.3 s, a spring rebound and the seat
+  tick at ~0.42 s. The aperture emblem is a real six-leaf diaphragm: each blade is a lens-shaped
+  leaf hinged on a rim pivot (`300,180` in the 360 viewBox) swinging about it while its group sits
+  at `60i`, so the six leaves spiral shut into one solid metal disc (seams + dome sheen). On enter
+  they close over 0.4 s (`cubic-bezier(0.4, 0, 0.6, 1)`, 6 ms stagger): full closure at 75°,
+  overshoot to 86.5°, rebound to 82.5°, seat at 84°, while the lens housing squeezes to 0.97
+  (`emblemSeat`). At 450 ms the **shutter flash** fires: one fixed overlay (`#shutterFlash`, seven
+  layers — white-hot full-frame burst, core disc, crossed anamorphic streaks, hex-aperture ghost,
+  lens-coating ring, counter-flare ghost), normal-blended, aimed at the live
+  `getBoundingClientRect()` of the gate lens (`--fx/--fy` lens centre, `--fr` lens radius, `--fk`
+  strength), with a crack/ping/thump flash sfx; peaks in ~30 ms, gone inside 0.6 s. The gate lifts
+  20 ms later under the white-out (opacity 0.46 s), the page reveals at 470 ms and the gate node is
+  hidden at 760 ms after reveal. The flash is always tied to the aperture that released it, never
+  the viewport centre. The gate iris + flash are deliberately exempt from
+  `prefers-reduced-motion`: the OS animation-effects switch used to snap the blades in one frame
+  and kill the flash entirely.
+- **Shutter snap** (click the nav logo, or press `P`) — plays the iris shutter sfx, the aperture mark
+  in the logo snaps shut and turns amber, the same flash overlay fires anchored on the nav mark
+  (60 % strength), then the page reloads at ~430 ms with `?nointro=1&snap=1`; the landed page
+  replays the flash from the nav mark as the `boot-snap` grain pulse fades over 320 ms.
 - **Cursor** (fine pointers only) — autofocus cursor: 4 px centre dot tracks 1:1, four corner brackets
   trail on a lerp, snap inward + turn amber on anything clickable with a short lock pulse on entry,
   compress on press, and swap to an I-beam bar over text fields. Pointer position rides a single
@@ -151,7 +160,8 @@ reflections, rim light, split-tone grade, grain, chromatic aberration, halation,
 - `R` — tape rewind effect · type `lens` — hidden anomaly log · `Esc` — close it.
 - `?nointro=1` skips the gate; `?nointro=1&snap=1` also plays the boot flash from the nav mark.
 - Reduced motion — Lenis, grain jitter, pops, cursor transitions, rail transitions and sheen are
-  skipped or made instant; the shutter still hard-cuts on snap.
+  skipped or made instant; the gate iris, shutter flash and iris sfx keep their full timing (the
+  entry beat is motion-always-on), and the shutter still hard-cuts on snap.
 
 ## Logo
 
