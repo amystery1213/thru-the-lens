@@ -70,7 +70,45 @@
   const btnPlay = $('#btnPlay');
   const btnMuted = $('#btnMuted');
   const soundBtn = $('#soundBtn');
+  const shutterFlash = $('#shutterFlash');
+  /* lens geometry in each svg's own viewBox: the gate wordmark lens (r157.5
+     at 180,180 inside 1095.6 x 360) and the nav/reload aperture mark (r23
+     ring at 32,32 inside 64 x 64). the flash is aimed at the live rect of
+     these nodes, so it always sits on the aperture that released it. */
+  const GATE_LENS = { vw: 1095.6, cx: 180, cy: 180, r: 157.5 };
+  const MARK_LENS = { vw: 64, cx: 32, cy: 32, r: 15 };
   let entered = false;
+  let flashOffT = 0;
+
+  function aimShutterFlash(node, lens) {
+    if (!shutterFlash) return;
+    const r = node && node.getBoundingClientRect ? node.getBoundingClientRect() : null;
+    let fx = (window.innerWidth || 0) / 2;
+    let fy = (window.innerHeight || 0) / 2;
+    let fr = 72;
+    if (r && r.width > 4 && r.height > 4) {
+      const k = r.width / lens.vw;
+      fx = r.left + lens.cx * k;
+      fy = r.top + lens.cy * k;
+      fr = Math.max(8, lens.r * k);
+    }
+    shutterFlash.style.setProperty('--fx', fx.toFixed(1) + 'px');
+    shutterFlash.style.setProperty('--fy', fy.toFixed(1) + 'px');
+    shutterFlash.style.setProperty('--fr', fr.toFixed(1) + 'px');
+  }
+
+  /* fire the flash from a real aperture node: aim at its rect right now,
+     set the strength, restart the keyframes. one overlay for every release. */
+  function fireShutterFlash(node, lens, strength) {
+    if (!shutterFlash || isReduced) return;
+    aimShutterFlash(node, lens);
+    shutterFlash.style.setProperty('--fk', String(strength == null ? 1 : strength));
+    shutterFlash.classList.remove('fire');
+    void shutterFlash.offsetWidth;
+    shutterFlash.classList.add('fire');
+    clearTimeout(flashOffT);
+    flashOffT = setTimeout(() => { if (shutterFlash) shutterFlash.classList.remove('fire'); }, 640);
+  }
 
   function syncSound() {
     if (!soundBtn) return;
@@ -80,26 +118,19 @@
     if (lab) lab.textContent = on ? 'Sound on' : 'Sound off';
   }
 
-  function enter(withSound) {
+  function enter(withSound, instant) {
     if (entered) return;
     entered = true;
-    /* gate beat on a fixed clock: shutter click at 0, blades close over 0.42s
-       and the flash blooms at 0.30s, reveal at 0.62s. never held hostage by
-       stills: the hero is painted before the gate is usable, and the other
-       eight warm in idle slices after the page is already in */
+    /* gate beat on a fixed clock: the six blades slam shut over 0.24s, the
+       shutter flash fires from the lens on that frame, and the gate lifts
+       under the flash 60ms later. never held hostage by stills: the hero is
+       painted before the gate is usable, the other eight warm in idle slices
+       once the page is already in */
     if (withSound && TTL.Audio) {
       try { TTL.Audio.enable(); } catch (e) {}
     }
     sfx('shutter');
-    const flash = $('#flash');
-    const fireFlash = () => {
-      if (!flash) return;
-      /* a ?snap=1 reload already flashed via the boot animation: never stack a second one */
-      if (flash.classList.contains('boot')) return;
-      flash.classList.remove('fire', 'boot');
-      void flash.offsetWidth;
-      flash.classList.add('fire');
-    };
+    const logo = $('.gate-logo');
     if (gate) {
       gate.classList.add('is-entering');
       gate.setAttribute('aria-hidden', 'true');
@@ -117,20 +148,19 @@
       setTimeout(() => { body.classList.add('clip-done'); }, isReduced ? 30 : 1700);
       if (gate) {
         gate.classList.add('done');
-        setTimeout(() => { if (gate) gate.hidden = true; }, 950);
+        setTimeout(() => { if (gate) gate.hidden = true; }, 760);
       }
       if (lenis) lenis.start();
       if (TTL.Scenes && TTL.Scenes.prewarm) TTL.Scenes.prewarm();
       requestAnimationFrame(() => { layout(); });
     };
-    if (isReduced) {
-      fireFlash();
+    if (isReduced || instant) {
       reveal();
       return;
     }
-    if (withSound) setTimeout(() => { sfx('recStart'); }, 280);
-    setTimeout(fireFlash, 300);
-    setTimeout(reveal, 620);
+    if (withSound) setTimeout(() => { sfx('recStart'); }, 250);
+    setTimeout(() => { fireShutterFlash(logo, GATE_LENS, 1); }, 240);
+    setTimeout(reveal, 300);
   }
 
   if (btnPlay) btnPlay.addEventListener('click', () => enter(true));
@@ -144,9 +174,8 @@
   syncSound();
 
   /* ------------------------------ SHUTTER --------------------------------- */
-  /* the nav aperture mark is the release: the blades in the mark snap shut,
-     a small flash pops, and the page reloads with ?snap=1 landing on boot */
-  const flashEl = $('#flash');
+  /* the nav aperture mark is the release: the mark snaps shut, the flash
+     fires from the mark, and the page reloads with ?snap=1 landing on boot */
   const navMark = $('.nav-mark');
   let snapping = false;
 
@@ -156,11 +185,7 @@
     sfx('shutter');
     body.classList.add('is-closing');
     if (navMark) navMark.classList.add('shut');
-    if (flashEl) {
-      flashEl.classList.remove('fire', 'boot');
-      void flashEl.offsetWidth;
-      flashEl.classList.add('fire');
-    }
+    fireShutterFlash(navMark, MARK_LENS, 0.6);
     const go = () => {
       try {
         const u = new URL(location.href);
@@ -170,7 +195,7 @@
         location.replace(u.toString());
       } catch (e) { location.reload(); }
     };
-    setTimeout(go, isReduced ? 60 : 460);
+    setTimeout(go, isReduced ? 60 : 330);
   }
 
   /* skip the gate for deep links / ?nointro */
@@ -181,11 +206,11 @@
       body.classList.add('boot-snap');
       if (gate) gate.hidden = true;
     }
-    enter(false);
+    enter(false, bootSnap);
     if (bootSnap) {
-      if (flashEl) flashEl.classList.add('boot');
       requestAnimationFrame(() => requestAnimationFrame(() => {
-        setTimeout(() => body.classList.remove('boot-snap'), isReduced ? 0 : 260);
+        fireShutterFlash(navMark, MARK_LENS, 0.6);
+        setTimeout(() => body.classList.remove('boot-snap'), isReduced ? 0 : 320);
       }));
     }
   }

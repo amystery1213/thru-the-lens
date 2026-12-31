@@ -18,33 +18,15 @@ body .grain,
 .hero-scene,
 .morph-frame,
 .af-box,
+.af-dot,
+.af-bar,
 .cursor,
 .cursor-spot,
 .magnetic,
 #drift .mote { will-change: transform, opacity !important; }
 .gate[hidden] { display: none !important; }
 
-/* 2 · film grain: one small raster noise tile instead of SVG filter plates */
-body .grain {
-  inset: -72px;
-  opacity: 0.06;
-  background-image: url("../assets/tex/noise.webp");
-  background-size: 176px 176px;
-  background-repeat: repeat;
-  animation: grainTile 0.72s steps(1) infinite;
-}
-@keyframes grainTile {
-  0%   { transform: translate3d(0, 0, 0); }
-  12%  { transform: translate3d(-34px, 22px, 0); }
-  24%  { transform: translate3d(28px, -38px, 0); }
-  36%  { transform: translate3d(-15px, -27px, 0); }
-  48%  { transform: translate3d(40px, 16px, 0); }
-  60%  { transform: translate3d(-42px, -9px, 0); }
-  72%  { transform: translate3d(11px, 37px, 0); }
-  84%  { transform: translate3d(-25px, -33px, 0); }
-  100% { transform: translate3d(0, 0, 0); }
-}
-body.is-closing .grain { opacity: 0.09; }
+/* 2 · film grain: tuned in refresh.css (small tile, 7 poses per 0.92s) */
 
 /* 3 · old dust plate (156% viewport, overlay blend) → static scanline veil */
 body::after { content: none !important; animation: none !important; }
@@ -64,7 +46,7 @@ body::before {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
-.modal, .lightbox, .vf-report, .roles,
+.modal, .lightbox, .vf-report, .roles, .menu,
 .place-card[data-stamp="lock"] .place-media::before {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
@@ -73,6 +55,7 @@ body::before {
 .lightbox { background: rgba(3, 5, 6, 0.97) !important; }
 .vf-report { background: rgba(4, 6, 10, 0.94) !important; }
 .roles { background: rgba(6, 8, 11, 0.84) !important; }
+.menu { background: rgba(3, 5, 6, 0.97) !important; }
 .place-card[data-stamp="lock"] .place-media::before { background: rgba(6, 8, 11, 0.56) !important; }
 
 /* 5 · full-viewport blends → plain alpha (same tint, no backdrop snapshot) */
@@ -80,11 +63,10 @@ main::after,
 .hero-fx,
 .hero-grade::before,
 .place-bg::after,
-.flash,
 .rewind-bars,
 .cursor-spot { mix-blend-mode: normal !important; }
 
-/* 6 · animated filters on big surfaces → static */
+/* 6 · animated filters on big surfaces → static; footer sheen repaint off */
 .hero-scene { animation: none !important; }
 .static-fx, .static-fx-b {
   filter: none !important;
@@ -92,6 +74,7 @@ main::after,
   mix-blend-mode: normal !important;
   opacity: 0.05 !important;
 }
+.footer-word { animation: none !important; }
 
 /* 7 · trim continuous micro-loops without touching the look */
 #drift .mote:nth-child(n+17) { display: none; }

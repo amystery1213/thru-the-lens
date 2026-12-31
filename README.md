@@ -22,10 +22,12 @@ website/
                       [data-pop] scroll pops
     kit.css           kit bench: rig stage + gear docks + loadout + tile picker
     polish.css        polish layer: scroller hand-off, grain, chapter veil, scroll-linked type, hover/focus
-    perf.css          perf layer: layer budget, raster grain tile, lighter blended plates (same look)
+    perf.css          perf layer: layer budget, lighter blended plates, no backdrop re-blur, static
+                      footer sheen (same look)
     refresh.css       refresh layer (loaded last): seamless transparency-based section washes, grain
-                      tile, six-blade gate iris, viewfinder reticle cursor, phone transitions /
-                      Clippy compose + account + Following, Titris, home indicator, type-scale floor
+                      tile, six-blade gate iris + anchored shutter flash, viewfinder reticle cursor,
+                      phone transitions / Clippy compose + account + Following, Titris, home
+                      indicator, type-scale floor
   js/
     audio.js          Web Audio ambient bed + UI sfx (incl. mechanical shutter)
     main.js           gate, HUD, renderers, reveals, scroll transforms, pops, cursor, snap
@@ -101,18 +103,30 @@ reflections, rim light, split-tone grade, grain, chromatic aberration, halation,
 
 - **Gate** — `Enter with sound` starts the Web Audio bed; `Enter without sound` goes quiet.
   The aperture emblem is six capped blades; on enter they slide 54 px along their own axes on a
-  staggered 0.42 s cubic ease so the hexagon closes to zero, then the loader hands off.
+  fast ease-in (`cubic-bezier(0.55, 0, 0.9, 0.45)`, 0.2 s, staggered 8 ms per blade) so the caps
+  accelerate into the close and the last one lands at ~0.24 s. On that frame the **shutter flash**
+  fires: one fixed overlay (`#shutterFlash`, five layers — wash, bloom, star rays, blade rim ring,
+  hot core) aimed at the live `getBoundingClientRect()` of the gate lens (`--fx/--fy` at the lens
+  centre, `--fr` at the lens radius, `--fk` for strength), rising in ~30 ms and decaying inside
+  ~0.5 s. The gate lifts under the flash 60 ms later (opacity 0.46 s), the page reveals at 300 ms
+  and the gate node is hidden at 760 ms. The flash is always tied to the aperture that released it,
+  never the viewport centre.
 - **Shutter snap** (click the nav logo, or press `P`) — plays the shutter sfx, the aperture mark in the
-  logo snaps shut and turns amber, a small centre flash pops, then the page reloads with
-  `?nointro=1&snap=1`; the landed page opens with the boot flash.
+  logo snaps shut and turns amber, the same flash overlay fires anchored on the nav mark (60 %
+  strength), then the page reloads at ~330 ms with `?nointro=1&snap=1`; the landed page replays the
+  flash from the nav mark as the `boot-snap` grain pulse fades over 320 ms.
 - **Cursor** (fine pointers only) — autofocus cursor: 4 px centre dot tracks 1:1, four corner brackets
   trail on a lerp, snap inward + turn amber on anything clickable with a short lock pulse on entry,
-  compress on press, and swap to an I-beam bar over text fields. Over the viewfinder the native
-  cursor is hidden entirely and the finder's own reticle fades in on hover or while rolling; it
-  steps aside while a report panel is open.
+  compress on press, and swap to an I-beam bar over text fields. Pointer position rides a single
+  pair of CSS vars (`--x`/`--y`) on the root overlay and each part is placed with
+  `translate: calc(var(--x) - offset) calc(var(--y) - offset)` — no `left`/`top` animation, so
+  pointer moves stay on the compositor. Over the viewfinder the native cursor is hidden entirely and
+  the finder's own reticle fades in on hover or while rolling; it steps aside while a report panel
+  is open.
 - **Fixed grain** — one viewport-fixed layer textured with the generated 256×256 RGBA `grain.png`
-  tile (mixed-polarity speckle + clumps), jittered through 13 translate steps every 0.46 s at
-  opacity 0.28 (boosted to 0.42 closing / 0.34 rewinding), replacing the old SVG fractal-noise plate.
+  tile (mixed-polarity speckle + clumps), inset `-72px`, jittered through 7 translate poses per
+  0.92 s (~7.6 jumps/s) at opacity 0.15 (0.21 closing / 0.18 rewinding), replacing the old SVG
+  fractal-noise plate.
 - **Phone** — the device on the right runs three layers: home screen, Clippy (feed app with Feed /
   Following / For you tabs, story filter, like/reply/share counters, and a compose sheet with tag
   chips + reach meter), Titris (stack game), and the account cart, all cross-faded with
@@ -134,7 +148,7 @@ reflections, rim light, split-tone grade, grain, chromatic aberration, halation,
   with `#still-<id>` (no scroll jump), so a still is shareable; loading that hash boots straight into
   the viewer with the gate skipped.
 - `R` — tape rewind effect · type `lens` — hidden anomaly log · `Esc` — close it.
-- `?nointro=1` skips the gate; `?nointro=1&snap=1` also plays the boot flash.
+- `?nointro=1` skips the gate; `?nointro=1&snap=1` also plays the boot flash from the nav mark.
 - Reduced motion — Lenis, grain jitter, pops, cursor transitions, rail transitions and sheen are
   skipped or made instant; the shutter still hard-cuts on snap.
 

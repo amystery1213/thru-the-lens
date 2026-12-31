@@ -13,34 +13,31 @@ body::before { display: none !important; }
 main::after { display: none !important; }
 #drift, .hero-fx, .static-fx, .static-fx-b { display: none !important; }
 
+/* animated film grain: one small tile, seven poses per 0.92s (~7.6 jumps/s,
+   a quarter of the old full-frame redraw rate), low opacity so it reads as
+   grain on the plates instead of TV snow over the whole room */
 body .grain {
-  inset: -160px;
-  opacity: 0.28;
+  inset: -72px;
+  opacity: 0.15;
   background-image: url("../assets/tex/grain.png");
   background-size: 256px 256px;
   background-repeat: repeat;
-  animation: grainStep 0.46s steps(1) infinite !important;
+  animation: grainStep 0.92s steps(1) infinite !important;
   transform: none;
-  will-change: transform !important;
 }
 @keyframes grainStep {
   0%   { transform: translate3d(0, 0, 0); }
-  8%   { transform: translate3d(-38px, 22px, 0); }
-  16%  { transform: translate3d(24px, -42px, 0); }
-  25%  { transform: translate3d(-19px, -27px, 0); }
-  33%  { transform: translate3d(48px, 16px, 0); }
-  42%  { transform: translate3d(-52px, -9px, 0); }
-  50%  { transform: translate3d(14px, 46px, 0); }
-  58%  { transform: translate3d(-30px, -44px, 0); }
-  67%  { transform: translate3d(36px, 28px, 0); }
-  75%  { transform: translate3d(-12px, 52px, 0); }
-  83%  { transform: translate3d(54px, -18px, 0); }
-  92%  { transform: translate3d(-44px, 36px, 0); }
+  14%  { transform: translate3d(-34px, 22px, 0); }
+  28%  { transform: translate3d(28px, -38px, 0); }
+  43%  { transform: translate3d(-18px, -26px, 0); }
+  57%  { transform: translate3d(44px, 16px, 0); }
+  71%  { transform: translate3d(-46px, -10px, 0); }
+  86%  { transform: translate3d(12px, 40px, 0); }
   100% { transform: translate3d(0, 0, 0); }
 }
-body.is-closing .grain { opacity: 0.42; }
-body.is-rewinding .grain { opacity: 0.34; }
-body.boot-snap .grain { opacity: 0.34; animation-duration: 0.3s; }
+body.is-closing .grain { opacity: 0.21; }
+body.is-rewinding .grain { opacity: 0.18; }
+body.boot-snap .grain { opacity: 0.18; animation-duration: 0.5s; }
 
 .phone-glow {
   animation: none !important;
@@ -121,34 +118,12 @@ body.boot-snap .grain { opacity: 0.34; animation-duration: 0.3s; }
 }
 
 /* --------------------------------------------------------------------------
-   2 · gate chrome: load bar, aperture logo (blades close on enter), flash
+   2 · gate chrome: load bar, aperture logo, anchored shutter flash
    -------------------------------------------------------------------------- */
-.gate { z-index: 1000; }
-.flash {
-  z-index: 1100;
-  inset: 0;
-  width: auto;
-  height: auto;
-  margin: 0;
-  border-radius: 0;
-  background:
-    radial-gradient(120% 100% at 50% 46%, #ffffff 0%, #f4fffb 26%, #d2f6ea 52%, rgba(143, 230, 191, 0.52) 80%, rgba(143, 230, 191, 0.16) 100%);
-  mix-blend-mode: normal;
-}
-.flash.fire { animation: ttlFlash 0.95s cubic-bezier(0.2, 0.7, 0.3, 1) both; }
-@keyframes ttlFlash {
-  0% { opacity: 0; }
-  5% { opacity: 1; }
-  17% { opacity: 1; }
-  34% { opacity: 0.84; }
-  60% { opacity: 0.3; }
-  100% { opacity: 0; }
-}
-.flash.boot { animation: ttlFlashBoot 1.2s cubic-bezier(0.16, 1, 0.3, 1) both; }
-@keyframes ttlFlashBoot {
-  0% { opacity: 0.96; }
-  28% { opacity: 0.76; }
-  100% { opacity: 0; }
+.gate {
+  z-index: 1000;
+  /* the gate lifts fast under the flash instead of a slow 0.85s dissolve */
+  transition: opacity 0.46s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.46s, transform 0.72s var(--ease-3);
 }
 
 .gate-load {
@@ -191,39 +166,149 @@ body.boot-snap .grain { opacity: 0.34; animation-duration: 0.3s; }
 .gate-shutter { display: none; }
 
 /* each cap sits in a rotated group and slides 54px along its own axis; the
-   flat edge lands on the centre line, so all six close the hexagon to zero */
+   flat edge lands on the centre line, so all six slam the hexagon shut.
+   fast ease-in so the blades accelerate into the close; slight stagger so
+   they do not move as one plate. last cap lands at ~0.24s, the flash fires
+   on that frame. */
 .gate-logo .gl-blade {
   transform-box: view-box;
   transform: translateY(0);
-  transition: transform 0.42s cubic-bezier(0.62, 0, 0.22, 1);
-  will-change: transform;
+  transition: transform 0.2s cubic-bezier(0.55, 0, 0.9, 0.45);
 }
-.gate-logo .gl-rot:nth-child(2) .gl-blade { transition-delay: 0.012s; }
-.gate-logo .gl-rot:nth-child(3) .gl-blade { transition-delay: 0.024s; }
-.gate-logo .gl-rot:nth-child(4) .gl-blade { transition-delay: 0.036s; }
-.gate-logo .gl-rot:nth-child(5) .gl-blade { transition-delay: 0.048s; }
-.gate-logo .gl-rot:nth-child(6) .gl-blade { transition-delay: 0.06s; }
+.gate-logo .gl-rot:nth-child(2) .gl-blade { transition-delay: 0.008s; }
+.gate-logo .gl-rot:nth-child(3) .gl-blade { transition-delay: 0.016s; }
+.gate-logo .gl-rot:nth-child(4) .gl-blade { transition-delay: 0.024s; }
+.gate-logo .gl-rot:nth-child(5) .gl-blade { transition-delay: 0.032s; }
+.gate-logo .gl-rot:nth-child(6) .gl-blade { transition-delay: 0.04s; }
 .gate.is-entering .gl-blade { transform: translateY(54px); }
 
-.gate-logo .gl-flash {
-  opacity: 0;
-  transform-box: view-box;
-  transform-origin: 180px 180px;
+/* shutter flash — one fixed overlay aimed at whichever aperture fired it.
+   --fx/--fy lens centre in viewport px · --fr lens radius px · --fk 0..1
+   strength. layers: full-frame wash lit from the lens point, halo, star
+   burst spokes, blade rim ring, white-hot core. the root screens over the
+   page; keyframes rise in ~30ms and decay inside half a second. */
+.shutter-flash {
+  --fx: 50vw;
+  --fy: 50vh;
+  --fr: 90px;
+  --fk: 1;
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
   pointer-events: none;
+  opacity: var(--fk);
+  mix-blend-mode: screen;
 }
-.gate.is-entering .gl-flash { animation: glPop 0.66s cubic-bezier(0.16, 1, 0.3, 1) 0.24s both; }
-@keyframes glPop {
-  0% { opacity: 0; transform: scale(0.3); }
-  20% { opacity: 1; transform: scale(1); }
-  55% { opacity: 0.55; transform: scale(1.32); }
-  100% { opacity: 0; transform: scale(1.9); }
+.shutter-flash i {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+  opacity: 0;
+}
+.shutter-flash .sf-wash {
+  inset: 0;
+  background: radial-gradient(circle calc(var(--fr) * 12) at var(--fx) var(--fy),
+    rgba(255, 255, 255, 0.98) 0%,
+    rgba(240, 255, 250, 0.94) 8%,
+    rgba(202, 252, 238, 0.7) 22%,
+    rgba(136, 232, 208, 0.36) 44%,
+    rgba(84, 190, 168, 0.12) 66%,
+    transparent 86%);
+}
+.shutter-flash .sf-bloom {
+  left: calc(var(--fx) - var(--fr) * 3.6);
+  top: calc(var(--fy) - var(--fr) * 3.6);
+  width: calc(var(--fr) * 7.2);
+  height: calc(var(--fr) * 7.2);
+  border-radius: 50%;
+  background: radial-gradient(closest-side,
+    rgba(255, 255, 255, 0.96) 0%,
+    rgba(226, 255, 247, 0.86) 22%,
+    rgba(150, 244, 218, 0.5) 46%,
+    rgba(80, 202, 178, 0.16) 68%,
+    transparent 100%);
+}
+.shutter-flash .sf-rays {
+  left: calc(var(--fx) - var(--fr) * 4.6);
+  top: calc(var(--fy) - var(--fr) * 4.6);
+  width: calc(var(--fr) * 9.2);
+  height: calc(var(--fr) * 9.2);
+  border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg at 50% 50%,
+    rgba(255, 255, 255, 0) 0deg,
+    rgba(244, 255, 250, 0.95) 1.6deg,
+    rgba(255, 255, 255, 0) 3.4deg,
+    rgba(255, 255, 255, 0) 14deg,
+    rgba(214, 255, 242, 0.7) 15.4deg,
+    rgba(255, 255, 255, 0) 17deg,
+    rgba(255, 255, 255, 0) 30deg);
+  -webkit-mask-image: radial-gradient(closest-side, #000 0%, rgba(0, 0, 0, 0.92) 14%, rgba(0, 0, 0, 0.4) 42%, transparent 74%);
+  mask-image: radial-gradient(closest-side, #000 0%, rgba(0, 0, 0, 0.92) 14%, rgba(0, 0, 0, 0.4) 42%, transparent 74%);
+}
+.shutter-flash .sf-ring {
+  left: calc(var(--fx) - var(--fr));
+  top: calc(var(--fy) - var(--fr));
+  width: calc(var(--fr) * 2);
+  height: calc(var(--fr) * 2);
+  border-radius: 50%;
+  border: max(1px, calc(var(--fr) * 0.07)) solid rgba(240, 255, 250, 0.94);
+  box-shadow: 0 0 calc(var(--fr) * 0.55) rgba(160, 248, 224, 0.7);
+}
+.shutter-flash .sf-core {
+  left: calc(var(--fx) - var(--fr) * 0.9);
+  top: calc(var(--fy) - var(--fr) * 0.9);
+  width: calc(var(--fr) * 1.8);
+  height: calc(var(--fr) * 1.8);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fff 0%, #fff 38%, rgba(255, 255, 255, 0.72) 62%, rgba(226, 255, 246, 0) 100%);
+}
+
+.shutter-flash.fire .sf-wash { animation: sfWash 0.54s cubic-bezier(0.16, 0.8, 0.3, 1) both; }
+@keyframes sfWash {
+  0% { opacity: 0; }
+  5% { opacity: 1; }
+  15% { opacity: 0.84; }
+  36% { opacity: 0.34; }
+  68% { opacity: 0.08; }
+  100% { opacity: 0; }
+}
+.shutter-flash.fire .sf-bloom { animation: sfBloom 0.48s cubic-bezier(0.12, 0.8, 0.24, 1) both; }
+@keyframes sfBloom {
+  0% { opacity: 0; transform: scale(0.1); }
+  8% { opacity: 1; transform: scale(0.46); }
+  24% { opacity: 0.9; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.6); }
+}
+.shutter-flash.fire .sf-rays { animation: sfRays 0.44s cubic-bezier(0.12, 0.8, 0.24, 1) both; }
+@keyframes sfRays {
+  0% { opacity: 0; transform: scale(0.18) rotate(0deg); }
+  7% { opacity: 1; transform: scale(0.6) rotate(0deg); }
+  24% { opacity: 0.86; transform: scale(1.02) rotate(8deg); }
+  100% { opacity: 0; transform: scale(1.55) rotate(22deg); }
+}
+.shutter-flash.fire .sf-ring { animation: sfRing 0.46s cubic-bezier(0.1, 0.7, 0.3, 1) both; }
+@keyframes sfRing {
+  0% { opacity: 0; transform: scale(0.84); }
+  6% { opacity: 0.95; transform: scale(1); }
+  100% { opacity: 0; transform: scale(3.2); }
+}
+.shutter-flash.fire .sf-core { animation: sfCore 0.34s cubic-bezier(0.1, 0.8, 0.3, 1) both; }
+@keyframes sfCore {
+  0% { opacity: 0; transform: scale(0.2); }
+  6% { opacity: 1; transform: scale(1); }
+  20% { opacity: 1; transform: scale(1.2); }
+  100% { opacity: 0; transform: scale(0.62); }
 }
 
 .gate.is-entering { pointer-events: none; }
 .gate.is-entering .gate-top,
-.gate.is-entering .gate-bottom { opacity: 0; transition: opacity 0.3s ease; }
-.gate.is-entering .gate-center { opacity: 0; transition: opacity 0.24s ease 0.3s; }
-.gate.is-entering .gate-load-bar i { transition-duration: 0.2s; }
+.gate.is-entering .gate-bottom { opacity: 0; transition: opacity 0.16s ease; }
+.gate.is-entering .gate-kicker,
+.gate.is-entering .gate-sub,
+.gate.is-entering .gate-actions,
+.gate.is-entering .gate-note,
+.gate.is-entering .gate-load { opacity: 0; transition: opacity 0.14s ease; }
+.gate.is-entering .gate-load-bar i { transition-duration: 0.14s; }
 
 /* --------------------------------------------------------------------------
    3 · viewfinder: shot chips, next button, pointer parallax
@@ -1255,7 +1340,7 @@ html { font-size: 107%; }
   .gate.is-entering .gate-bottom,
   .gate.is-entering .gate-center { opacity: 1; transition: none; }
   .gate-logo .gl-blade { transition: none; }
-  .gate.is-entering .gl-flash { animation: none; }
+  .shutter-flash.fire i { animation: none !important; }
   .vf-scene { transition: filter 0.5s var(--ease), opacity 0.25s; }
   .phone-home, .phone-app, .phone-account, .phone-tetris, .phone-compose { transition: none !important; }
   .phone-toast { transition: none; }

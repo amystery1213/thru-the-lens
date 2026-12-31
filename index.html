@@ -67,7 +67,7 @@
   <div class="gate-center">
     <div class="gate-kicker"><span class="dot dot-rec"></span> Sound on</div>
     <div class="gate-title">
-      <svg class="gate-logo" viewBox="0 0 1095.6 360" role="img" aria-label="Thru The Lens"><g class="gl-emblem"><circle cx="180" cy="180" r="157.5" fill="#070b1c" fill-opacity="0.94"/><circle cx="180" cy="180" r="157.5" fill="url(#ttlLensLight)"/><g class="gl-blades" clip-path="url(#ttlClip)" fill="url(#ttlBlade)" stroke="#9fe3d0" stroke-opacity="0.22" stroke-width="1.3" stroke-linejoin="round"><g class="gl-rot" transform="rotate(0 180 180)"><path class="gl-blade" d="M-53.84 126H413.84A240 240 0 0 0 -53.84 126Z"/></g><g class="gl-rot" transform="rotate(60 180 180)"><path class="gl-blade" d="M-53.84 126H413.84A240 240 0 0 0 -53.84 126Z"/></g><g class="gl-rot" transform="rotate(120 180 180)"><path class="gl-blade" d="M-53.84 126H413.84A240 240 0 0 0 -53.84 126Z"/></g><g class="gl-rot" transform="rotate(180 180 180)"><path class="gl-blade" d="M-53.84 126H413.84A240 240 0 0 0 -53.84 126Z"/></g><g class="gl-rot" transform="rotate(240 180 180)"><path class="gl-blade" d="M-53.84 126H413.84A240 240 0 0 0 -53.84 126Z"/></g><g class="gl-rot" transform="rotate(300 180 180)"><path class="gl-blade" d="M-53.84 126H413.84A240 240 0 0 0 -53.84 126Z"/></g></g><circle class="gl-flash" cx="180" cy="180" r="157.5" fill="#eafff9"/><circle cx="180" cy="180" r="157.5" fill="none" stroke="#f3f0ea" stroke-opacity="0.34" stroke-width="1.8"/><circle cx="180" cy="180" r="171.4" fill="none" stroke="#67f5db" stroke-width="5"/><circle cx="315" cy="74.5" r="11.9" fill="#ff4d47" stroke="#070b1c" stroke-width="3.2"/></g><use href="#ttlRow1"/><use href="#ttlRow2"/></svg>
+      <svg class="gate-logo" viewBox="0 0 1095.6 360" role="img" aria-label="Thru The Lens"><g class="gl-emblem"><circle cx="180" cy="180" r="157.5" fill="#070b1c" fill-opacity="0.94"/><circle cx="180" cy="180" r="157.5" fill="url(#ttlLensLight)"/><g class="gl-blades" clip-path="url(#ttlClip)" fill="url(#ttlBlade)" stroke="#9fe3d0" stroke-opacity="0.22" stroke-width="1.3" stroke-linejoin="round"><g class="gl-rot" transform="rotate(0 180 180)"><path class="gl-blade" d="M-53.84 126H413.84A240 240 0 0 0 -53.84 126Z"/></g><g class="gl-rot" transform="rotate(60 180 180)"><path class="gl-blade" d="M-53.84 126H413.84A240 240 0 0 0 -53.84 126Z"/></g><g class="gl-rot" transform="rotate(120 180 180)"><path class="gl-blade" d="M-53.84 126H413.84A240 240 0 0 0 -53.84 126Z"/></g><g class="gl-rot" transform="rotate(180 180 180)"><path class="gl-blade" d="M-53.84 126H413.84A240 240 0 0 0 -53.84 126Z"/></g><g class="gl-rot" transform="rotate(240 180 180)"><path class="gl-blade" d="M-53.84 126H413.84A240 240 0 0 0 -53.84 126Z"/></g><g class="gl-rot" transform="rotate(300 180 180)"><path class="gl-blade" d="M-53.84 126H413.84A240 240 0 0 0 -53.84 126Z"/></g></g><circle cx="180" cy="180" r="157.5" fill="none" stroke="#f3f0ea" stroke-opacity="0.34" stroke-width="1.8"/><circle cx="180" cy="180" r="171.4" fill="none" stroke="#67f5db" stroke-width="5"/><circle cx="315" cy="74.5" r="11.9" fill="#ff4d47" stroke="#070b1c" stroke-width="3.2"/></g><use href="#ttlRow1"/><use href="#ttlRow2"/></svg>
     </div>
     <p class="gate-sub serif"><em>A co-op urbex game on Roblox.</em></p>
     <div class="gate-actions">
@@ -141,8 +141,8 @@
   <div class="hud-br"><span class="hud-batt-label">BATT</span><span class="hud-batt"><i id="battery"></i></span><span id="battText">100%</span></div>
 </div>
 
-<!-- flash -->
-<div class="flash" id="flash" aria-hidden="true"></div>
+<!-- shutter flash: one overlay, aimed at whichever aperture released it (--fx/--fy/--fr/--fk) -->
+<div class="shutter-flash" id="shutterFlash" aria-hidden="true"><i class="sf-wash"></i><i class="sf-bloom"></i><i class="sf-rays"></i><i class="sf-ring"></i><i class="sf-core"></i></div>
 
 <main>
 
