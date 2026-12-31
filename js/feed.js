@@ -27,16 +27,33 @@
     { handle: '@pale.lamp', scene: 'quarry' },
     { handle: '@soft.rewind', scene: 'waterpark' }
   ];
-  const FOLLOWING = ['@lens.crew', '@dead_air.di', '@rusted.hours', '@soft.rewind'];
+  /* follow list starts empty and lives in localStorage. @you always counts as
+     followed so your own shorts stay visible under Following */
+  const FOLLOW_KEY = 'ttl.following.v1';
+  let following = [];
+  (function loadFollowing() {
+    try {
+      const raw = JSON.parse(window.localStorage.getItem(FOLLOW_KEY) || '[]');
+      if (Array.isArray(raw)) {
+        raw.forEach(function (h) {
+          if (typeof h === 'string' && h && h !== '@you' && following.indexOf(h) < 0) following.push(h);
+        });
+      }
+    } catch (e) {}
+  })();
+  function saveFollowing() {
+    try { window.localStorage.setItem(FOLLOW_KEY, JSON.stringify(following)); } catch (e) {}
+  }
 
   /* pure filter rules — unit-tested in Node, no DOM needed */
   function isFollowing(handle) {
-    return FOLLOWING.indexOf(handle) > -1 || handle === '@you';
+    return handle === '@you' || following.indexOf(handle) > -1;
   }
-  function visibleHandles(posts, view, story) {
+  function visibleHandles(posts, view, story, list) {
+    const set = Array.isArray(list) ? list : following;
     return posts.filter(function (p) {
       if (story) return p.handle === story;
-      if (view === 'following') return isFollowing(p.handle);
+      if (view === 'following') return p.handle === '@you' || set.indexOf(p.handle) > -1;
       return true;
     }).map(function (p) { return p.handle; });
   }
@@ -198,6 +215,9 @@
     const tagHtml = p.tags.map(function (t) { return '<span class="post-tag">' + t + '</span>'; }).join('');
     const seedCount = fresh ? 1 : 2;
     const seedHtml = seededReplies(p, seedCount);
+    const followed = isFollowing(p.handle);
+    const followHtml = p.handle === '@you' ? '' :
+      '<button class="post-follow' + (followed ? ' on' : '') + '" type="button" data-follow="' + p.handle + '" aria-pressed="' + (followed ? 'true' : 'false') + '" aria-label="' + (followed ? 'Unfollow ' : 'Follow ') + p.handle + '">' + (followed ? 'Following' : 'Follow') + '</button>';
     el.innerHTML =
       '<div class="post-media">' +
         '<span class="post-grade" data-grade="' + p.grade + '">' + p.grade + '</span>' +
@@ -207,6 +227,7 @@
       '<div class="post-head">' +
         avatarHtml(p.handle, 'post-av') +
         '<span class="post-handle">' + p.handle + '</span>' +
+        followHtml +
         '<span class="post-meta">' + (p.meta || '1D') + '</span>' +
       '</div>' +
       '<p class="post-title">' + p.title + '</p>' +
@@ -272,37 +293,97 @@
       els.feed.appendChild(el);
       order.push(el);
     });
-    const empty = document.createElement('p');
+    const empty = document.createElement('div');
     empty.className = 'feed-empty';
     empty.id = 'feedEmpty';
     empty.hidden = true;
-    empty.textContent = 'Nothing here yet. Switch back to Feed, or post a short and it shows up under Following.';
+    empty.innerHTML =
+      '<span id="feedEmptyText">Nothing here yet. Follow someone from Feed, or post a short and it shows up under Following.</span>' +
+      '<button class="feed-empty-btn" type="button" data-empty-all hidden>Browse Feed</button>';
     els.feed.appendChild(empty);
     els.empty = empty;
+    els.emptyText = empty.querySelector('#feedEmptyText');
+    els.emptyAll = empty.querySelector('.feed-empty-btn');
   }
 
-  function renderChips() {
-    els.chips.innerHTML = TTL.tags.map(function (t) {
+  function chipsHtml() {
+    return TTL.tags.map(function (t) {
       return '<button class="chip' + (t.hot ? ' hot' : '') + '" type="button" data-tag="' + t.tag + '" aria-pressed="false">' + t.tag + '</button>';
     }).join('');
   }
 
-  function updateUI() {
-    const m = mult();
+  function renderChips() {
+    const html = chipsHtml();
+    if (els.chips) els.chips.innerHTML = html;
+    if (els.composeChips) els.composeChips.innerHTML = html;
+  }
+
+  function paintChipButtons(root) {
+    if (!root) return;
     const n = selected.length;
-    els.multVal.textContent = '×' + m.toFixed(1);
-    els.multMeter.style.width = (8 + ((m - 1) / 1.5) * 84).toFixed(1) + '%';
-    els.postBtn.disabled = n === 0;
-    if (n === 0) els.hint.textContent = 'Pick up to three tags';
-    else if (n < MAX_TAGS) els.hint.textContent = n + ' of 3 tags. Each hot tag adds ×0.5.';
-    else els.hint.textContent = 'Three tags. Good to post.';
-    const chips = els.chips.querySelectorAll('.chip');
-    chips.forEach(function (c) {
+    root.querySelectorAll('.chip').forEach(function (c) {
       const on = selected.indexOf(c.getAttribute('data-tag')) > -1;
       c.classList.toggle('on', on);
       c.classList.toggle('locked', !on && n >= MAX_TAGS);
       c.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
+  }
+
+  function setButtonLabel(el, label) {
+    if (!el) return;
+    const span = el.querySelector('.btn-label span');
+    if (span) { if (span.textContent !== label) span.textContent = label; }
+    else if (el.textContent !== label) el.textContent = label;
+  }
+
+  function updateUI() {
+    const m = mult();
+    const n = selected.length;
+    const multText = '×' + m.toFixed(1);
+    const meterW = (8 + ((m - 1) / 1.5) * 84).toFixed(1) + '%';
+    const hint = n === 0 ? 'Pick up to three tags' : n < MAX_TAGS ? n + ' of 3 tags. Each hot tag adds ×0.5.' : 'Three tags. Good to post.';
+    [els.multVal, els.composeMult].forEach(function (el) { if (el && el.textContent !== multText) el.textContent = multText; });
+    [els.multMeter, els.composeMeter].forEach(function (el) { if (el) el.style.width = meterW; });
+    [els.postBtn, els.composePost].forEach(function (el) { if (el) el.disabled = n === 0; });
+    [els.hint, els.composeHint].forEach(function (el) { if (el && el.textContent !== hint) el.textContent = hint; });
+    paintChipButtons(els.chips);
+    paintChipButtons(els.composeChips);
+  }
+
+  function toggleTag(tag) {
+    if (!tag) return;
+    const i = selected.indexOf(tag);
+    if (i > -1) selected.splice(i, 1);
+    else {
+      if (selected.length >= MAX_TAGS) return;
+      selected.push(tag);
+    }
+    if (TTL.Audio) TTL.Audio.sfx.click();
+    updateUI();
+  }
+
+  function syncFollowButtons() {
+    if (!els.feed) return;
+    els.feed.querySelectorAll('.post-follow').forEach(function (b) {
+      const h = b.getAttribute('data-follow');
+      const on = isFollowing(h);
+      const label = on ? 'Following' : 'Follow';
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.setAttribute('aria-label', (on ? 'Unfollow ' : 'Follow ') + h);
+      if (b.textContent !== label) b.textContent = label;
+    });
+  }
+
+  function toggleFollow(handle) {
+    if (!handle || handle === '@you') return;
+    const i = following.indexOf(handle);
+    if (i > -1) following.splice(i, 1);
+    else following.push(handle);
+    saveFollowing();
+    applyView();
+    if (TTL.Audio) TTL.Audio.sfx.click();
+    toast(i > -1 ? 'Unfollowed ' + handle : 'Following ' + handle);
   }
 
   function syncTabs() {
@@ -337,7 +418,17 @@
       post.classList.toggle('filtered', !show);
       if (show) shown++;
     });
-    if (els.empty) els.empty.hidden = shown > 0;
+    if (els.empty) {
+      els.empty.hidden = shown > 0;
+      const followingView = !storyFilter && tab === 'following';
+      if (els.emptyText) {
+        els.emptyText.textContent = followingView
+          ? 'Nothing here yet. Follow someone from Feed, or post a short and it shows up under Following.'
+          : (storyFilter ? 'No posts from this account yet.' : 'Nothing here yet. Switch back to Feed, or post a short.');
+      }
+      if (els.emptyAll) els.emptyAll.hidden = !followingView;
+    }
+    syncFollowButtons();
 
     let ordered = list.filter(function (post) { return !post.classList.contains('filtered'); });
     if (tab === 'foryou' && !storyFilter) {
@@ -521,7 +612,9 @@
     }
     selected = [];
     updateUI();
-    els.hint.textContent = 'Posted. Go again whenever.';
+    if (els.hint) els.hint.textContent = 'Posted. Go again whenever.';
+    if (els.composeHint) els.composeHint.textContent = 'Posted. Go again whenever.';
+    setCompose(false, true);
     updateAccount();
     toast('Short posted');
   }
@@ -549,6 +642,21 @@
   }
 
   /* --------------------------- phone: home + apps --------------------------- */
+  function setCompose(open, silent) {
+    if (!els.compose || !els.phone) return;
+    const on = !!open && els.phone.classList.contains('app-clippy');
+    els.phone.classList.toggle('compose-open', on);
+    els.compose.setAttribute('aria-hidden', on ? 'false' : 'true');
+    if (on) {
+      updateUI();
+      setTimeout(function () {
+        const first = els.composeChips && els.composeChips.querySelector('.chip');
+        if (first) { try { first.focus({ preventScroll: true }); } catch (e) {} }
+      }, 90);
+    }
+    if (!silent && TTL.Audio) TTL.Audio.sfx.click();
+  }
+
   function setPhoneApp(app) {
     if (!els.phone) return;
     const want = app === 'clippy' ? 'app-clippy' : app === 'titris' ? 'app-titris' : 'app-home';
@@ -557,7 +665,7 @@
     if (els.home) els.home.setAttribute('aria-hidden', want === 'app-home' ? 'false' : 'true');
     if (els.app) els.app.setAttribute('aria-hidden', want === 'app-clippy' ? 'false' : 'true');
     if (els.tetris) els.tetris.setAttribute('aria-hidden', want === 'app-titris' ? 'false' : 'true');
-    if (want !== 'app-clippy') setAccount(false, true);
+    if (want !== 'app-clippy') { setCompose(false, true); setAccount(false, true); }
     if (els.nav) {
       const homeBtn = els.nav.querySelector('[data-nav="home"]');
       if (homeBtn) homeBtn.classList.toggle('is-on', want === 'app-home');
@@ -837,6 +945,13 @@
       multMeter: $('multMeter'),
       postBtn: $('postBtn'),
       hint: $('postHint'),
+      compose: $('phoneCompose'),
+      composeChips: $('composeChips'),
+      composeMult: $('composeMult'),
+      composeMeter: $('composeMeter'),
+      composePost: $('composePost'),
+      composeHint: $('composeHint'),
+      homeBar: document.querySelector('.ph-home-bar'),
       feed: $('phoneFeed'),
       tabs: $('phoneTabs'),
       nav: $('phoneNav'),
@@ -863,18 +978,21 @@
     els.chips.addEventListener('click', function (e) {
       const b = e.target.closest('.chip');
       if (!b) return;
-      const tag = b.getAttribute('data-tag');
-      const i = selected.indexOf(tag);
-      if (i > -1) selected.splice(i, 1);
-      else {
-        if (selected.length >= MAX_TAGS) return;
-        selected.push(tag);
-      }
-      if (TTL.Audio) TTL.Audio.sfx.click();
-      updateUI();
+      toggleTag(b.getAttribute('data-tag'));
     });
+    if (els.composeChips) {
+      els.composeChips.addEventListener('click', function (e) {
+        const b = e.target.closest('.chip');
+        if (!b) return;
+        toggleTag(b.getAttribute('data-tag'));
+      });
+    }
 
     els.feed.addEventListener('click', function (e) {
+      const followBtn = e.target.closest('.post-follow');
+      if (followBtn) { toggleFollow(followBtn.getAttribute('data-follow')); return; }
+      const browse = e.target.closest('[data-empty-all]');
+      if (browse) { setTab('all'); return; }
       const like = e.target.closest('.post-like');
       if (like) { toggleLike(like); return; }
       const share = e.target.closest('.post-share');
@@ -936,17 +1054,7 @@
           if (TTL.Audio) TTL.Audio.sfx.click();
         } else if (which === 'create') {
           openClippy();
-          const panel = els.postBtn ? els.postBtn.closest('.trend-panel') : null;
-          if (panel) {
-            panel.classList.remove('attn');
-            void panel.offsetWidth;
-            panel.classList.add('attn');
-            setTimeout(function () { panel.classList.remove('attn'); }, 1900);
-            try { panel.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (err) { panel.scrollIntoView(); }
-            const first = els.chips.querySelector('.chip');
-            if (first) setTimeout(function () { try { first.focus({ preventScroll: true }); } catch (err) {} }, 520);
-          }
-          if (TTL.Audio) TTL.Audio.sfx.click();
+          setCompose(true);
         } else if (which === 'profile') {
           const inClippy = els.phone && els.phone.classList.contains('app-clippy');
           const open = inClippy && els.phone.classList.contains('account-open');
@@ -997,8 +1105,33 @@
         if (taps >= 5) { taps = 0; openTetris(); }
       });
     }
+    if (els.compose) {
+      els.compose.addEventListener('click', function (e) {
+        if (e.target.closest('[data-compose-close]')) setCompose(false);
+      });
+    }
+    if (els.homeBar) {
+      els.homeBar.addEventListener('click', function () {
+        if (!els.phone || els.phone.classList.contains('app-home')) return;
+        goHome();
+        if (TTL.Audio) TTL.Audio.sfx.click();
+      });
+    }
+    window.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      if (els.phone && els.phone.classList.contains('compose-open')) {
+        e.preventDefault();
+        setCompose(false);
+        return;
+      }
+      if (els.phone && els.phone.classList.contains('account-open')) {
+        e.preventDefault();
+        setAccount(false);
+      }
+    });
     window.addEventListener('keydown', tetrisKey, true);
     if (els.postBtn) els.postBtn.addEventListener('click', postShort);
+    if (els.composePost) els.composePost.addEventListener('click', postShort);
   }
 
   function boot() {
@@ -1018,5 +1151,9 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 
-  TTL.FeedTest = { isFollowing: isFollowing, visibleHandles: visibleHandles, FOLLOWING: FOLLOWING };
+  TTL.FeedTest = {
+    isFollowing: isFollowing,
+    visibleHandles: visibleHandles,
+    get FOLLOWING() { return following.slice(); }
+  };
 })();

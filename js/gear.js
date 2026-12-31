@@ -10,7 +10,7 @@
   const STAT_LABEL = {};
   (TTL.gearStats || []).forEach(function (s) { STAT_LABEL[s.id] = s.label; });
 
-  const ASSET = 'assets/gear/';
+  const ASSET = new URL('assets/gear/', document.baseURI).href;
   const VER = '?v=3';
   function asset(file) { return ASSET + file + VER; }
   const EMPTY_IMG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='34' fill='none' stroke='%23d0e0d8' stroke-opacity='.34' stroke-width='1.5' stroke-dasharray='5 6'/%3E%3Cpath d='M37 50h26' stroke='%23e9e4d6' stroke-opacity='.6' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E";
@@ -64,46 +64,58 @@
   /* every stage image (body + five docks) is two stacked <img> layers. a swap
      loads the next render in the idle layer, then crossfades it over the old
      one once it is decoded. a token per holder drops stale loads, so fast
-     clicking can never flash an older render. */
-  function makeArt(layers) {
-    return { layers: layers, active: -1, token: 0 };
+     clicking can never flash an older render. the first layer is seeded from
+     the markup image (already in browser cache), so the initial paint and the
+     first swap never blink through an empty frame. */
+  function resolvedSrc(el) {
+    if (!el) return '';
+    const raw = el.getAttribute('src') || '';
+    if (!raw) return '';
+    try { return new URL(raw, document.baseURI).href; } catch (e) { return raw; }
+  }
+  function makeArt(layers, firstSrc) {
+    const art = { layers: layers, active: 0, token: 0 };
+    if (layers && layers.length) {
+      layers[0]._src = firstSrc || resolvedSrc(layers[0]);
+      for (let i = 0; i < layers.length; i++) layers[i].classList.toggle('is-on', i === 0);
+    }
+    return art;
   }
 
   function setArt(art, src, alt) {
     if (!art || !art.layers || !art.layers.length || !src) return;
     const layers = art.layers;
-    const cur = art.active >= 0 ? layers[art.active] : null;
+    const cur = layers[art.active];
     if (cur && cur._src === src) {
-      if (alt != null) cur.alt = alt;
+      if (alt != null && cur.alt !== alt) cur.alt = alt;
       /* bump the token so an in-flight swap for a different render can never land on top */
       art.token++;
       return;
     }
     const idx = art.active === 0 ? 1 : 0;
     const next = layers[idx];
-    if (next._src === src && next.complete && next.naturalWidth > 0) {
-      /* this layer already holds the target render: still swap over cleanly */
-    }
     const token = ++art.token;
-    next._src = src;
     if (alt != null) next.alt = alt;
-    function commit() {
-      if (art.token !== token) return;
-      /* reveal a frame later so the fade always has a start state to run from */
+    let settled = false;
+    function done(ok) {
+      if (settled) return;
+      settled = true;
+      next.onload = null;
+      next.onerror = null;
+      /* a failed render keeps the current one up instead of blanking the slot */
+      if (!ok || art.token !== token) return;
+      next._src = src;
       requestAnimationFrame(function () {
         if (art.token !== token) return;
-        for (let i = 0; i < layers.length; i++) layers[i].classList.toggle('is-on', layers[i] === next);
+        for (let i = 0; i < layers.length; i++) layers[i].classList.toggle('is-on', i === idx);
         art.active = idx;
       });
     }
-    next.onload = function () { next.onload = null; commit(); };
-    next.onerror = function () { next.onerror = null; commit(); };
-    next.classList.remove('is-on');
-    next.src = src;
-    if (next.complete && next.naturalWidth > 0) {
-      next.onload = null;
-      commit();
-    }
+    if (next.src === src && next.complete && next.naturalWidth > 0) { done(true); return; }
+    next.onload = function () { done(true); };
+    next.onerror = function () { done(false); };
+    if (next.src !== src || next.complete) next.src = src;
+    if (next.complete && next.naturalWidth > 0) done(true);
   }
 
   function setupBodyArt() {
@@ -117,7 +129,7 @@
       els.body.classList.add('rig-art-layer');
       second.classList.add('rig-art-layer');
       els.bodyWrap.appendChild(second);
-      els.bodyWrap._art = makeArt([els.body, second]);
+      els.bodyWrap._art = makeArt([els.body, second], resolvedSrc(els.body));
     }
     return els.bodyWrap._art;
   }
@@ -127,6 +139,7 @@
     if (dock._art) return dock._art;
     const first = dock.querySelector('[data-dock-img]');
     if (!first) return null;
+    const firstSrc = resolvedSrc(first);
     const wrap = document.createElement('span');
     wrap.className = 'rig-dock-art';
     wrap.setAttribute('aria-hidden', 'true');
@@ -139,7 +152,7 @@
     first.classList.add('rig-art-layer');
     second.classList.add('rig-art-layer');
     wrap.appendChild(second);
-    dock._art = makeArt([first, second]);
+    dock._art = makeArt([first, second], firstSrc);
     return dock._art;
   }
 
@@ -190,7 +203,20 @@
     els.items.classList.toggle('no-enter', !anim);
     if (!itemCache[slot.id]) itemCache[slot.id] = itemHtml(slot);
     els.items.innerHTML = itemCache[slot.id];
+    syncItemCards(slot.id);
     if (focusId) focusIn(els.items, '[data-item="' + focusId + '"]');
+  }
+
+  /* flip the equipped state on the cards that are already in the grid instead
+     of rebuilding the buttons (and re-decoding every tile) on each click */
+  function syncItemCards(slotId) {
+    if (!els || !els.items || slotId !== state.slot) return;
+    const cards = els.items.querySelectorAll('.rig-item');
+    for (let i = 0; i < cards.length; i++) {
+      const on = cards[i].getAttribute('data-item') === state.equipped[slotId];
+      cards[i].classList.toggle('on', on);
+      cards[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
   }
   function focusIn(root, sel) {
     const b = root.querySelector(sel);
@@ -461,9 +487,50 @@
   }
 
   /* every dock render, every card tile, every body+lens combo and every lit
-     render, in two waves: the open tab, the equipped pieces and the current
-     body's combos first; the rest once the page goes idle. the Image refs are
-     kept so the decoded bitmaps stay warm for the first swap */
+     render. wave one (current tab tiles, equipped cutouts, current body's
+     three lens combos) goes immediately; the rest is fed one image per idle
+     slice so decoding never lands as a burst while the page is settling. the
+     Image refs are kept so the decoded bitmaps stay warm for the first swap */
+  const loaded = {};
+  function loadNow(urls) {
+    (urls || []).forEach(function (u) {
+      if (!u || loaded[u]) return;
+      loaded[u] = 1;
+      const im = new Image();
+      im.decoding = 'async';
+      im.src = u;
+      kept.push(im);
+    });
+  }
+
+  const idleQueue = [];
+  let idleBusy = false;
+  function pumpIdle() {
+    if (idleBusy || !idleQueue.length) return;
+    idleBusy = true;
+    const run = function () {
+      idleBusy = false;
+      const u = idleQueue.shift();
+      if (u) loadNow([u]);
+      if (idleQueue.length) pumpIdle();
+    };
+    if (typeof requestIdleCallback === 'function') requestIdleCallback(run, { timeout: 700 });
+    else setTimeout(run, 70);
+  }
+  function queuePreload(urls) {
+    (urls || []).forEach(function (u) {
+      if (!u || loaded[u]) return;
+      loaded[u] = 1;
+      idleQueue.push(u);
+    });
+    pumpIdle();
+  }
+
+  function prefetchCombos(bodyId) {
+    const id = bodyId || state.equipped.body || 'camcorder';
+    loadNow(LENSES.map(function (l) { return asset(id + '_' + l + '.webp'); }));
+  }
+
   function preload() {
     if (preloaded) return;
     preloaded = true;
@@ -497,18 +564,10 @@
         if (it.lit) push(rest, lightSrc(it.id, true));
       });
     });
-    function load(urls) {
-      urls.forEach(function (u) {
-        const im = new Image();
-        im.decoding = 'async';
-        im.src = u;
-        kept.push(im);
-      });
-    }
-    load(first);
-    const startRest = function () { load(rest); };
+    loadNow(first);
+    const startRest = function () { queuePreload(rest); };
     if (typeof requestIdleCallback === 'function') requestIdleCallback(startRest, { timeout: 2500 });
-    else setTimeout(startRest, 800);
+    else setTimeout(startRest, 900);
   }
 
   function armPreload() {
@@ -536,6 +595,7 @@
     sfxClick();
     renderSlots(focus ? id : null);
     renderItems(null, true);
+    if (id === 'body') prefetchCombos();
   }
 
   function equip(slotId, itemId) {
@@ -554,10 +614,10 @@
     }
     if (TTL.Audio && TTL.Audio.sfx && TTL.Audio.sfx.equip) TTL.Audio.sfx.equip();
     else sfxClick();
-    itemCache[slotId] = '';
-    renderItems(itemId);
+    if (state.slot === slotId) syncItemCards(slotId);
     renderLoadout(slotId);
     if (slotId === 'body') {
+      prefetchCombos(itemId);
       swapBody(true);
     } else if (slotId === 'lens') {
       swapBody(true);
@@ -632,6 +692,7 @@
       state.slot = next;
       renderSlots(next);
       renderItems(null, true);
+      if (next === 'body') prefetchCombos();
       sfxClick();
     });
 

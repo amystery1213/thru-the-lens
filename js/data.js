@@ -14,7 +14,7 @@
       unlock: 'Free entry', tools: 'None needed',
       hazard: 'Groundskeeper doing rounds, slippery tile, one weak deck panel',
       shots: ['Slide tower, wide, from the shallow end', 'Tele down the pump-room stairs', 'Roots coming through the lazy-river ceiling', 'Snack-bar menu board, one light still going'],
-      note: 'The pool is bone dry. So is the drain. Something gurgles in it anyway, every few minutes. The deck stays dry too.',
+      note: 'Go early or just before dusk: the groundskeeper walks the loop at dusk. Tile near the pump room stays slick, and the deck panel by the shallow end flexes, so test it before you put weight on it.',
       tag: '#AbandonedWaterPark', hot: true
     },
     {
@@ -25,7 +25,7 @@
       unlock: '500 followers or 250 cash after your first short', tools: 'Light recommended',
       hazard: 'Torch patrol in the atrium, ceiling panels drop when bumped, shutters need two hands',
       shots: ['Skylight shaft cutting through the dust', 'Escalator up to the dark floor', 'Carousel horse, close, peeling paint', 'Staff rosters still pinned in the back hall'],
-      note: 'The PA keeps looping the same half sentence: “…allies, level one, closes in…” And the mannequins in the shop window have turned to face the escalator. When we first walked past, they were facing the street.',
+      note: 'The caretaker sweeps the atrium on a loop, so time your crossings. The back hall behind the food court still has the rosters pinned up; shoot them before you move on. The skylight shaft is strongest around midday.',
       tag: '#DeadMall', hot: false
     },
     {
@@ -36,7 +36,7 @@
       unlock: 'Sponsor note from the mall and 2K followers', tools: 'Respirator, light',
       hazard: 'Caretaker checks the generator on a schedule, mold in the east wing, noisy breakers',
       shots: ['Long hall with half the lights dead', 'Torch sweep across the operating room', 'Records room, one reading lamp left on', 'Light coming through the roof of the stairwell'],
-      note: 'Every call light in the east wing came on at once, then the breaker tripped and the corridor went dark. One light stayed on: Room 14. Nobody has been in there since it closed.',
+      note: 'Wear the respirator in the east wing. The generator kicks in on a schedule and drowns out footsteps, so plan your hallway shots around it. The records room has one reading lamp that still works.',
       tag: '#ScaryMoments', hot: true
     },
     {
@@ -47,7 +47,7 @@
       unlock: 'Hospital intel and waders owned', tools: 'Waders, light',
       hazard: 'Track-side caretaker working a route, deep water slows you down and makes noise, dripping covers footsteps',
       shots: ['Platform in the water, dead emergency lights reflected', 'Tunnel mouth, tele on the far work lamp', 'Turnstiles from above, ticket hall', 'Your mate wading across with the light'],
-      note: 'The work lamp is lit 40 metres down the tunnel, with no cable and nothing holding it up. It swung twice. There is no wind down here. And the water along the wall ran the wrong way, uphill, for about a second.',
+      note: 'Waders only, and stay on the platform edge where you can still read the floor. The service corridor is the quiet way in. Use the work lamp further down the tunnel as your depth marker.',
       tag: '#Flooded', hot: false
     },
     {
@@ -58,7 +58,7 @@
       unlock: 'Subway intel and 10K followers', tools: 'Torch or flood, night site',
       hazard: 'Night manager swinging a torch, wide open lot, loose railing, a sign box that sparks',
       shots: ['Neon sign, half lit, over the empty lot', 'Balcony walkway at night, doors going back into the dark', 'Room interior: unmade bed, TV glow', 'Pool at night, one underwater light still on'],
-      note: 'Room 13’s TV turned itself on, static, volume at six. Then the shower started behind the locked door. Then two knocks, from the inside. The register’s last entry for 13 is October 2019.',
+      note: 'Best after dark, from the far end of the lot. The night manager swings a torch around the office, so keep to the back of the wing. The balcony rail on the north side is loose; don’t lean on it for a shot.',
       tag: '#LostPlaces', hot: true
     },
     {
@@ -69,7 +69,7 @@
       unlock: 'Motel intel and 25K followers', tools: 'Rope, strong light',
       hazard: 'Watchman around the crusher house, rope work, loose rock, deep drops, no light at all',
       shots: ['Quarry wall from the lip, fog in the pit', 'Conveyor belts in the torch beam', 'Mine-cart rails running into the tunnel mouth', 'Going down the shaft on rope'],
-      note: 'An empty mine cart rolled ten metres on rails that haven’t moved since the quarry shut. Then something coughed, down below the shaft mouth. Not close. Not far.',
+      note: 'Rope and a strong light, or don’t go down. The watchman passes the crusher house on the hour. Check your anchors before you weight them and watch for loose rock at the adit mouth.',
       tag: '#HiddenRooms', hot: true
     }
   ];

@@ -15,12 +15,32 @@ main::after { display: none !important; }
 
 body .grain {
   inset: -160px;
-  opacity: 0.11;
-  animation: grainJit 0.7s steps(1) infinite !important;
+  opacity: 0.28;
+  background-image: url("../assets/tex/grain.png");
+  background-size: 256px 256px;
+  background-repeat: repeat;
+  animation: grainStep 0.46s steps(1) infinite !important;
   transform: none;
   will-change: transform !important;
 }
-body.is-closing .grain { opacity: 0.19; }
+@keyframes grainStep {
+  0%   { transform: translate3d(0, 0, 0); }
+  8%   { transform: translate3d(-38px, 22px, 0); }
+  16%  { transform: translate3d(24px, -42px, 0); }
+  25%  { transform: translate3d(-19px, -27px, 0); }
+  33%  { transform: translate3d(48px, 16px, 0); }
+  42%  { transform: translate3d(-52px, -9px, 0); }
+  50%  { transform: translate3d(14px, 46px, 0); }
+  58%  { transform: translate3d(-30px, -44px, 0); }
+  67%  { transform: translate3d(36px, 28px, 0); }
+  75%  { transform: translate3d(-12px, 52px, 0); }
+  83%  { transform: translate3d(54px, -18px, 0); }
+  92%  { transform: translate3d(-44px, 36px, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+body.is-closing .grain { opacity: 0.42; }
+body.is-rewinding .grain { opacity: 0.34; }
+body.boot-snap .grain { opacity: 0.34; animation-duration: 0.3s; }
 
 .phone-glow {
   animation: none !important;
@@ -41,25 +61,23 @@ body.is-closing .grain { opacity: 0.19; }
 /* loop rail: let wheel / trackpad scroll chain out to the page when the rail ends */
 .loop-rail { overscroll-behavior: auto; }
 
-/* seams: every section fades to the page floor at both ends so no hard edges
-   between the art-pass washes; edge radials pulled in from the borders */
+/* seams: every section now carries only soft radial washes on transparent, so
+   neighbouring sections and the page floor (#040507) run together without a
+   visible band edge; solid gradient plates and the old arc/veil are gone */
+#toneVeil, .sec-arc { display: none !important; }
+.pitch, .places, .camera, .kit, .feed, .crew { box-shadow: none; }
 .pitch {
   background:
-    linear-gradient(180deg, #040507 0%, rgba(4, 5, 7, 0) 13%),
-    linear-gradient(0deg, #040507 0%, rgba(4, 5, 7, 0) 13%),
-    radial-gradient(46% 30% at 88% 62%, rgba(110, 200, 160, 0.09), transparent 72%),
-    radial-gradient(48% 34% at 8% 24%, rgba(70, 120, 110, 0.16), transparent 72%),
-    radial-gradient(38% 22% at 92% 16%, rgba(180, 70, 50, 0.08), transparent 70%),
-    linear-gradient(180deg, #050708 0%, #080c0d 48%, #050708 100%);
+    radial-gradient(46% 34% at 88% 58%, rgba(110, 200, 160, 0.09), transparent 72%),
+    radial-gradient(48% 38% at 8% 20%, rgba(70, 120, 110, 0.15), transparent 72%),
+    radial-gradient(38% 24% at 92% 14%, rgba(180, 70, 50, 0.075), transparent 70%);
 }
+.places { background: transparent; }
 .places-pin {
   background:
-    linear-gradient(180deg, #040507 0%, rgba(4, 5, 7, 0) 9%),
-    linear-gradient(0deg, #040507 0%, rgba(4, 5, 7, 0) 9%),
-    radial-gradient(56% 58% at 8% 76%, rgba(50, 130, 110, 0.18), transparent 70%),
-    radial-gradient(50% 54% at 94% 24%, rgba(80, 120, 108, 0.16), transparent 70%),
-    radial-gradient(36% 36% at 78% 84%, rgba(190, 84, 52, 0.1), transparent 72%),
-    linear-gradient(180deg, #040507 0%, #080c0d 50%, #040507 100%);
+    radial-gradient(56% 58% at 8% 72%, rgba(50, 130, 110, 0.16), transparent 70%),
+    radial-gradient(50% 54% at 92% 22%, rgba(80, 120, 108, 0.14), transparent 70%),
+    radial-gradient(36% 34% at 78% 82%, rgba(190, 84, 52, 0.09), transparent 72%);
 }
 .place-bg {
   -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 9%, #000 91%, transparent 100%);
@@ -67,46 +85,39 @@ body.is-closing .grain { opacity: 0.19; }
 }
 .camera {
   background:
-    linear-gradient(180deg, #040507 0%, rgba(4, 5, 7, 0) 13%),
-    linear-gradient(0deg, #040507 0%, rgba(4, 5, 7, 0) 13%),
-    radial-gradient(50% 46% at 94% 26%, rgba(90, 150, 140, 0.14), transparent 70%),
-    radial-gradient(46% 44% at 6% 76%, rgba(44, 110, 92, 0.16), transparent 70%),
-    radial-gradient(34% 30% at 60% 92%, rgba(170, 76, 50, 0.09), transparent 72%),
-    linear-gradient(180deg, #040507 0%, #070a0c 50%, #040507 100%);
+    radial-gradient(50% 46% at 94% 26%, rgba(90, 150, 140, 0.13), transparent 70%),
+    radial-gradient(46% 44% at 6% 72%, rgba(44, 110, 92, 0.15), transparent 70%),
+    radial-gradient(34% 30% at 60% 90%, rgba(170, 76, 50, 0.085), transparent 72%);
 }
 .kit {
   background:
-    linear-gradient(180deg, #040507 0%, rgba(4, 5, 7, 0) 13%),
-    linear-gradient(0deg, #040507 0%, rgba(4, 5, 7, 0) 13%),
-    radial-gradient(48% 42% at 6% 16%, rgba(220, 130, 66, 0.12), transparent 70%),
-    radial-gradient(50% 48% at 96% 78%, rgba(60, 120, 106, 0.16), transparent 70%),
-    radial-gradient(40% 36% at 56% 90%, rgba(110, 190, 152, 0.07), transparent 72%),
-    linear-gradient(180deg, #040507 0%, #080b0c 50%, #040507 100%);
+    radial-gradient(48% 42% at 6% 16%, rgba(220, 130, 66, 0.11), transparent 70%),
+    radial-gradient(50% 48% at 94% 76%, rgba(60, 120, 106, 0.15), transparent 70%),
+    radial-gradient(40% 36% at 56% 88%, rgba(110, 190, 152, 0.065), transparent 72%);
 }
 .feed {
   background:
-    linear-gradient(180deg, #040507 0%, rgba(4, 5, 7, 0) 12%),
-    linear-gradient(0deg, #040507 0%, rgba(4, 5, 7, 0) 12%),
-    radial-gradient(46% 50% at 88% 46%, rgba(170, 64, 60, 0.12), transparent 70%),
-    radial-gradient(42% 42% at 6% 22%, rgba(60, 110, 104, 0.14), transparent 70%),
-    radial-gradient(40% 36% at 18% 88%, rgba(110, 190, 152, 0.08), transparent 72%),
-    linear-gradient(180deg, #040507 0%, #070a0b 50%, #040507 100%);
+    radial-gradient(46% 50% at 88% 46%, rgba(170, 64, 60, 0.11), transparent 70%),
+    radial-gradient(42% 42% at 6% 22%, rgba(60, 110, 104, 0.13), transparent 70%),
+    radial-gradient(40% 36% at 18% 86%, rgba(110, 190, 152, 0.075), transparent 72%);
+}
+.crew { background: transparent; }
+.crew-bg {
+  background-color: #040507;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 11%, #000 89%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 11%, #000 89%, transparent 100%);
 }
 .crew-grade {
   background:
-    linear-gradient(180deg, #040507 0%, rgba(4, 5, 7, 0) 15%),
-    linear-gradient(0deg, #040507 0%, rgba(4, 5, 7, 0) 15%),
-    linear-gradient(180deg, rgba(4, 5, 7, 0.88) 0%, rgba(4, 5, 7, 0.46) 34%, rgba(4, 5, 7, 0.92) 100%),
-    radial-gradient(52% 46% at 74% 22%, rgba(190, 90, 56, 0.16), transparent 70%),
-    radial-gradient(52% 48% at 12% 80%, rgba(40, 100, 86, 0.22), transparent 70%),
-    radial-gradient(40% 36% at 50% 100%, rgba(110, 190, 152, 0.08), transparent 72%);
+    linear-gradient(180deg, #040507 0%, rgba(4, 5, 7, 0.5) 16%, rgba(4, 5, 7, 0.46) 46%, rgba(4, 5, 7, 0.58) 82%, #040507 100%),
+    radial-gradient(52% 46% at 74% 22%, rgba(190, 90, 56, 0.14), transparent 70%),
+    radial-gradient(52% 48% at 12% 80%, rgba(40, 100, 86, 0.2), transparent 70%),
+    radial-gradient(40% 36% at 50% 100%, rgba(110, 190, 152, 0.07), transparent 72%);
 }
 .footer {
   background:
-    linear-gradient(180deg, #040507 0%, rgba(4, 5, 7, 0) 22%),
-    radial-gradient(58% 62% at 50% 6%, rgba(100, 180, 146, 0.08), transparent 70%),
-    radial-gradient(40% 50% at 10% 100%, rgba(170, 70, 54, 0.08), transparent 72%),
-    #030406;
+    radial-gradient(58% 62% at 50% 6%, rgba(100, 180, 146, 0.075), transparent 70%),
+    radial-gradient(40% 50% at 10% 100%, rgba(170, 70, 54, 0.07), transparent 72%);
 }
 
 /* --------------------------------------------------------------------------
@@ -179,18 +190,20 @@ body.is-closing .grain { opacity: 0.19; }
    the shutter now. Blades pivot on their own rim points and close clockwise */
 .gate-shutter { display: none; }
 
+/* each cap sits in a rotated group and slides 54px along its own axis; the
+   flat edge lands on the centre line, so all six close the hexagon to zero */
 .gate-logo .gl-blade {
   transform-box: view-box;
-  transform: rotate(0deg);
-  transition: transform 0.38s cubic-bezier(0.62, 0, 0.22, 1);
+  transform: translateY(0);
+  transition: transform 0.42s cubic-bezier(0.62, 0, 0.22, 1);
   will-change: transform;
 }
-.gate-logo .gl-blade:nth-child(2) { transition-delay: 0.012s; }
-.gate-logo .gl-blade:nth-child(3) { transition-delay: 0.024s; }
-.gate-logo .gl-blade:nth-child(4) { transition-delay: 0.036s; }
-.gate-logo .gl-blade:nth-child(5) { transition-delay: 0.048s; }
-.gate-logo .gl-blade:nth-child(6) { transition-delay: 0.06s; }
-.gate.is-entering .gl-blade { transform: rotate(26deg); }
+.gate-logo .gl-rot:nth-child(2) .gl-blade { transition-delay: 0.012s; }
+.gate-logo .gl-rot:nth-child(3) .gl-blade { transition-delay: 0.024s; }
+.gate-logo .gl-rot:nth-child(4) .gl-blade { transition-delay: 0.036s; }
+.gate-logo .gl-rot:nth-child(5) .gl-blade { transition-delay: 0.048s; }
+.gate-logo .gl-rot:nth-child(6) .gl-blade { transition-delay: 0.06s; }
+.gate.is-entering .gl-blade { transform: translateY(54px); }
 
 .gate-logo .gl-flash {
   opacity: 0;
@@ -319,11 +332,19 @@ body.is-closing .grain { opacity: 0.19; }
   color: var(--bone-faint);
 }
 
-/* the reticle is the only pointer now: no crosshair swap inside the finder,
-   no second native cursor layered under it */
-html.has-cursor .vf,
-html.has-cursor .vf * { cursor: none; }
-/* viewfinder draws its own reticle; hide the page autofocus cursor over it */
+/* the reticle in this section is the only pointer while the finder is hovered:
+   it fades in on hover / while rolling, hides while a report is open, and the
+   native crosshair is pinned off so no second pointer ever layers under it */
+html .vf,
+html .vf * { cursor: none !important; }
+.vf-cross {
+  opacity: 0;
+  transition: opacity 0.22s ease, border-color 0.2s, width 0.22s var(--ease), height 0.22s var(--ease), margin 0.22s var(--ease);
+}
+.vf:hover .vf-cross,
+.vf.rolling .vf-cross { opacity: 1; }
+.vf.report-open .vf-cross { opacity: 0; }
+/* hide the page autofocus cursor while the pointer is over the viewfinder */
 html.has-cursor .af.vf-hide { opacity: 0; pointer-events: none; }
 
 /* --------------------------------------------------------------------------
@@ -423,7 +444,7 @@ html { font-size: 107%; }
   opacity: 1;
   transform: none;
   visibility: visible;
-  transition: opacity 0.3s ease, transform 0.42s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s;
+  transition: opacity 0.26s ease 0.04s, transform 0.44s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s;
 }
 .phone-home::before {
   content: '';
@@ -443,7 +464,7 @@ html { font-size: 107%; }
   transform: scale(1.08);
   visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.24s ease, transform 0.4s cubic-bezier(0.4, 0, 0.6, 1), visibility 0s 0.4s;
+  transition: opacity 0.2s ease, transform 0.32s cubic-bezier(0.4, 0, 0.2, 1), visibility 0s 0.32s;
 }
 .ph-status {
   position: relative;
@@ -574,14 +595,14 @@ html { font-size: 107%; }
   transform-origin: 50% 62%;
   visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.26s ease, transform 0.42s cubic-bezier(0.4, 0, 0.6, 1), visibility 0s 0.42s;
+  transition: opacity 0.2s ease, transform 0.32s cubic-bezier(0.4, 0, 0.2, 1), visibility 0s 0.32s;
 }
 .phone.app-clippy .phone-app {
   opacity: 1;
   transform: none;
   visibility: visible;
   pointer-events: auto;
-  transition: opacity 0.26s ease, transform 0.46s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s;
+  transition: opacity 0.26s ease 0.04s, transform 0.44s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s;
 }
 
 .phone-head-row {
@@ -678,6 +699,27 @@ html { font-size: 107%; }
   text-align: center;
 }
 .feed-empty[hidden] { display: none; }
+.feed-empty > span { display: block; }
+.feed-empty-btn {
+  appearance: none;
+  margin: 12px auto 0;
+  padding: 8px 14px;
+  border: 1px solid rgba(143, 230, 191, 0.42);
+  border-radius: 999px;
+  background: rgba(143, 230, 191, 0.1);
+  color: var(--amber);
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 0.56rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+.feed-empty-btn:hover { background: rgba(143, 230, 191, 0.2); border-color: rgba(143, 230, 191, 0.62); }
+.feed-empty-btn:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+.feed-empty-btn[hidden] { display: none; }
 
 /* avatars: one tint per crew handle */
 .post-av, .pa-av {
@@ -718,7 +760,29 @@ html { font-size: 107%; }
 /* post card */
 .post { border-radius: 16px; }
 .post-head { gap: 9px; padding: 10px 11px 0; }
-.post-handle { font-size: 0.78rem; }
+.post-handle { font-size: 0.78rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.post-follow {
+  flex: 0 0 auto;
+  appearance: none;
+  margin: 0;
+  padding: 4px 9px;
+  border: 1px solid rgba(143, 230, 191, 0.42);
+  border-radius: 999px;
+  background: rgba(143, 230, 191, 0.1);
+  color: var(--amber);
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 0.5rem;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+.post-follow:hover { background: rgba(143, 230, 191, 0.2); border-color: rgba(143, 230, 191, 0.62); }
+.post-follow.on { border-color: var(--line); background: transparent; color: var(--bone-faint); }
+.post-follow.on:hover { color: var(--bone); border-color: var(--line-strong); }
+.post-follow:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
 .post-title { padding: 7px 11px 0; font-size: 0.86rem; line-height: 1.36; }
 .post-tags { gap: 5px; padding: 6px 11px 0; }
 .post-tag { color: var(--cold); }
@@ -867,7 +931,7 @@ html { font-size: 107%; }
   transform: translateY(16px) scale(0.97);
   visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.24s ease, transform 0.4s cubic-bezier(0.4, 0, 0.6, 1), visibility 0s 0.4s;
+  transition: opacity 0.2s ease, transform 0.32s cubic-bezier(0.4, 0, 0.2, 1), visibility 0s 0.32s;
 }
 .phone-account::-webkit-scrollbar { display: none; }
 .phone.app-clippy.account-open .phone-account {
@@ -875,7 +939,7 @@ html { font-size: 107%; }
   transform: none;
   visibility: visible;
   pointer-events: auto;
-  transition: opacity 0.26s ease, transform 0.42s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s;
+  transition: opacity 0.26s ease 0.04s, transform 0.42s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s;
 }
 .pa-top { display: flex; align-items: center; gap: 11px; }
 .pa-av { width: 44px; height: 44px; font-size: 1rem; }
@@ -883,7 +947,7 @@ html { font-size: 107%; }
 .pa-id { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .pa-id strong { color: var(--bone); font-family: var(--font-mono); font-weight: 600; font-size: 0.84rem; letter-spacing: 0.02em; }
 .pa-id span { color: var(--bone-faint); font-size: 0.62rem; line-height: 1.35; }
-.pa-close, .tet-close {
+.pa-close, .tet-close, .pc-close {
   flex: 0 0 auto;
   appearance: none;
   margin: 0;
@@ -900,8 +964,8 @@ html { font-size: 107%; }
   cursor: pointer;
   transition: color 0.2s ease, border-color 0.2s ease;
 }
-.pa-close:hover, .tet-close:hover { color: var(--bone); border-color: var(--line-strong); }
-.pa-close:focus-visible, .tet-close:focus-visible, .pa-cart:focus-visible, .tet-pad button:focus-visible, .phone-nav button:focus-visible {
+.pa-close:hover, .tet-close:hover, .pc-close:hover { color: var(--bone); border-color: var(--line-strong); }
+.pa-close:focus-visible, .tet-close:focus-visible, .pc-close:focus-visible, .pa-cart:focus-visible, .tet-pad button:focus-visible, .phone-nav button:focus-visible {
   outline: 2px solid var(--amber);
   outline-offset: 2px;
 }
@@ -945,6 +1009,48 @@ html { font-size: 107%; }
 .pa-cart-k { color: var(--amber); font-family: var(--font-mono); font-weight: 600; font-size: 0.58rem; letter-spacing: 0.12em; text-transform: uppercase; }
 .pa-cart-t { color: var(--bone-dim); font-size: 0.7rem; line-height: 1.4; }
 
+/* compose sheet inside Clippy: same chip picker + reach meter as the trend
+   panel, sized for the phone and sitting above the app, below the nav */
+.phone-compose {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 50px 13px 66px;
+  border-radius: inherit;
+  overflow: hidden;
+  background:
+    radial-gradient(84% 40% at 50% 0%, rgba(103, 245, 219, 0.11), transparent 70%),
+    linear-gradient(180deg, #0a1117 0%, #070c11 58%, #05090c 100%);
+  opacity: 0;
+  transform: translateY(24px) scale(0.97);
+  transform-origin: 50% 82%;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.32s cubic-bezier(0.4, 0, 0.2, 1), visibility 0s 0.32s;
+}
+.phone.app-clippy.compose-open .phone-compose {
+  opacity: 1;
+  transform: none;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 0.26s ease 0.04s, transform 0.44s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s;
+}
+.pc-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.pc-title { color: var(--bone); font-family: var(--font-mono); font-weight: 600; font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; }
+.pc-body { display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow-y: auto; scrollbar-width: none; }
+.pc-body::-webkit-scrollbar { display: none; }
+.pc-label { color: var(--bone-faint); font-family: var(--font-mono); font-weight: 500; font-size: 0.56rem; letter-spacing: 0.14em; text-transform: uppercase; }
+.phone-compose .tag-chips { margin: 0; gap: 6px; }
+.phone-compose .chip { padding: 7px 9px; font-size: 0.54rem; }
+.pc-meter { gap: 10px; }
+.pc-meter strong { font-family: var(--font-display); font-weight: 400; font-size: 1.4rem; line-height: 1; letter-spacing: 0.02em; color: var(--amber); }
+.pc-foot { display: flex; flex-direction: column; gap: 9px; margin-top: auto; }
+.pc-post { width: 100%; justify-content: center; }
+.pc-foot .trend-hint { display: block; text-align: center; font-size: 0.54rem; letter-spacing: 0.1em; line-height: 1.45; }
+
 /* Titris app layer */
 .phone-tetris {
   position: absolute;
@@ -966,7 +1072,7 @@ html { font-size: 107%; }
   transform: translateY(22px) scale(0.94);
   visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.26s ease, transform 0.42s cubic-bezier(0.4, 0, 0.6, 1), visibility 0s 0.42s;
+  transition: opacity 0.2s ease, transform 0.32s cubic-bezier(0.4, 0, 0.2, 1), visibility 0s 0.32s;
 }
 .phone-tetris::-webkit-scrollbar { display: none; }
 .phone.app-titris .phone-tetris {
@@ -974,7 +1080,7 @@ html { font-size: 107%; }
   transform: none;
   visibility: visible;
   pointer-events: auto;
-  transition: opacity 0.26s ease, transform 0.46s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s;
+  transition: opacity 0.26s ease 0.04s, transform 0.44s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s;
 }
 .tet-head { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 8px; }
 .tet-head > span { color: var(--amber); font-family: var(--font-mono); font-weight: 600; font-size: 0.62rem; letter-spacing: 0.16em; text-transform: uppercase; }
@@ -1060,8 +1166,39 @@ html { font-size: 107%; }
 }
 .phone-toast.show { opacity: 1; transform: translate(-50%, 0); }
 
-/* bottom nav */
-.phone-nav { position: relative; z-index: 6; margin-top: auto; padding: 0 6px; gap: 4px; }
+/* bottom nav + home indicator: the bar is always drawn, live only off home */
+.phone-nav { position: relative; z-index: 6; margin-top: auto; height: 58px; padding: 0 6px 10px; gap: 4px; }
+.ph-home-bar {
+  position: absolute;
+  left: 50%;
+  bottom: 13px;
+  z-index: 8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 112px;
+  height: 18px;
+  margin: 0 0 0 -56px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  opacity: 0.4;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+.ph-home-bar span {
+  display: block;
+  width: 76px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(242, 235, 224, 0.6);
+  transition: background 0.2s ease, width 0.25s var(--ease-3);
+}
+.phone:not(.app-home) .ph-home-bar { opacity: 1; pointer-events: auto; }
+.ph-home-bar:hover span,
+.ph-home-bar:focus-visible span { background: var(--amber); width: 88px; }
+.ph-home-bar:focus-visible { outline: 2px solid var(--amber); outline-offset: 1px; border-radius: 999px; }
 .phone-nav button {
   appearance: none;
   position: relative;
@@ -1095,15 +1232,6 @@ html { font-size: 107%; }
   box-shadow: 0 0 8px rgba(143, 230, 191, 0.8);
 }
 
-/* trend panel attention pulse (create with nothing selected) */
-.trend-panel.attn { animation: trendAttn 1.9s ease both; }
-@keyframes trendAttn {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(143, 230, 191, 0); }
-  15% { box-shadow: 0 0 0 1px rgba(143, 230, 191, 0.55), 0 0 44px rgba(143, 230, 191, 0.22); }
-  45% { box-shadow: 0 0 0 1px rgba(143, 230, 191, 0.22), 0 0 28px rgba(143, 230, 191, 0.09); }
-  70% { box-shadow: 0 0 0 1px rgba(143, 230, 191, 0.5), 0 0 40px rgba(143, 230, 191, 0.18); }
-}
-
 /* --------------------------------------------------------------------------
    8 · small screens + reduced motion
    -------------------------------------------------------------------------- */
@@ -1129,10 +1257,11 @@ html { font-size: 107%; }
   .gate-logo .gl-blade { transition: none; }
   .gate.is-entering .gl-flash { animation: none; }
   .vf-scene { transition: filter 0.5s var(--ease), opacity 0.25s; }
-  .phone-home, .phone-app, .phone-account, .phone-tetris { transition: none !important; }
+  .phone-home, .phone-app, .phone-account, .phone-tetris, .phone-compose { transition: none !important; }
   .phone-toast { transition: none; }
+  .vf-cross { transition: none; }
+  body .grain { animation: none !important; }
   .ph-status .ph-dot { animation: none; }
-  .trend-panel.attn { animation: none; box-shadow: 0 0 0 1px rgba(143, 230, 191, 0.5), 0 0 36px rgba(143, 230, 191, 0.18); }
 }
 
 /* --------------------------------------------------------------------------

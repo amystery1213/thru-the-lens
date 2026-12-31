@@ -71,21 +71,6 @@
   const btnMuted = $('#btnMuted');
   const soundBtn = $('#soundBtn');
   let entered = false;
-  let stillsReady = false;
-  const stillsWaiters = [];
-
-  function markStillsReady() {
-    if (stillsReady) return;
-    stillsReady = true;
-    while (stillsWaiters.length) {
-      const fn = stillsWaiters.shift();
-      try { fn(); } catch (e) {}
-    }
-  }
-  function whenStills(fn) {
-    if (stillsReady) fn();
-    else stillsWaiters.push(fn);
-  }
 
   function syncSound() {
     if (!soundBtn) return;
@@ -98,9 +83,10 @@
   function enter(withSound) {
     if (entered) return;
     entered = true;
-    /* gate beat: shutter clicks at 0, the emblem blades pivot shut over 0.42s,
-       the flash blooms at 0.33s, and the reveal waits for the stills warm-up
-       only if it is still running (2.6s cap so a slow paint never traps it) */
+    /* gate beat on a fixed clock: shutter click at 0, blades close over 0.42s
+       and the flash blooms at 0.30s, reveal at 0.62s. never held hostage by
+       stills: the hero is painted before the gate is usable, and the other
+       eight warm in idle slices after the page is already in */
     if (withSound && TTL.Audio) {
       try { TTL.Audio.enable(); } catch (e) {}
     }
@@ -134,6 +120,7 @@
         setTimeout(() => { if (gate) gate.hidden = true; }, 950);
       }
       if (lenis) lenis.start();
+      if (TTL.Scenes && TTL.Scenes.prewarm) TTL.Scenes.prewarm();
       requestAnimationFrame(() => { layout(); });
     };
     if (isReduced) {
@@ -141,13 +128,9 @@
       reveal();
       return;
     }
-    if (withSound) setTimeout(() => { sfx('recStart'); }, 300);
-    setTimeout(fireFlash, 330);
-    setTimeout(() => {
-      if (stillsReady) { reveal(); return; }
-      whenStills(reveal);
-      setTimeout(reveal, 2600);
-    }, 540);
+    if (withSound) setTimeout(() => { sfx('recStart'); }, 280);
+    setTimeout(fireFlash, 300);
+    setTimeout(reveal, 620);
   }
 
   if (btnPlay) btnPlay.addEventListener('click', () => enter(true));
@@ -1057,9 +1040,12 @@
   }
 
   /* ------------------------------- CURSOR --------------------------------- */
-  /* autofocus cursor: centre dot tracks the pointer 1:1, four corner brackets
-     trail it on a lerp and snap inward when hovering anything clickable, and
-     an I-beam bar takes over the moment the pointer enters a text field. */
+  /* autofocus cursor: centre dot and corner brackets track the pointer 1:1
+     from one pair of CSS vars (--x/--y), brackets snap inward on anything
+     clickable, and an I-beam bar takes over over text fields. the state is
+     recomputed whenever the target element under the pointer changes; over
+     the viewfinder the autofocus cursor steps aside for the reticle and the
+     native cursor is pinned to none, so there is never a second pointer. */
   function initCursor() {
     if (!fineQ.matches || doc.getElementById('af')) return;
     const cur = doc.createElement('div');
@@ -1072,40 +1058,27 @@
       '<span class="af-bar"></span>';
     body.appendChild(cur);
     root.classList.add('has-cursor');
-    const box = cur.querySelector('.af-box');
     const setX = (ax) => cur.style.setProperty('--x', ax + 'px');
     const setY = (ay) => cur.style.setProperty('--y', ay + 'px');
-    const setBX = (ax) => cur.style.setProperty('--bx', ax + 'px');
-    const setBY = (ay) => cur.style.setProperty('--by', ay + 'px');
 
-    let x = -100, y = -100, bx = -100, by = -100, shown = false, raf = 0, lockT = 0;
+    let shown = false, lockT = 0, lastTarget = null;
     const HOT = 'a, button, [role="button"], .loop-card, .gear-card, .chip, .slot, .places-rail-btn, .place-dot, .rig-item, .rig-tab, .rig-dock, label, summary';
     const TXT = 'input, textarea, select, [contenteditable="true"]';
-    const step = () => {
-      bx += (x - bx) * 0.26;
-      by += (y - by) * 0.26;
-      if (Math.abs(x - bx) < 0.08 && Math.abs(y - by) < 0.08) { bx = x; by = y; raf = 0; }
-      setBX(bx.toFixed(2)); setBY(by.toFixed(2));
-      if (raf) raf = requestAnimationFrame(step);
-    };
-    const kick = () => { if (!raf) raf = requestAnimationFrame(step); };
     doc.addEventListener('pointermove', (e) => {
       if (e.pointerType && e.pointerType !== 'mouse') return;
-      x = e.clientX; y = e.clientY;
-      if (!shown) { shown = true; bx = x; by = y; setBX(bx); setBY(by); cur.classList.add('on'); }
-      setX(x); setY(y);
-      kick();
-    }, { passive: true });
-    doc.addEventListener('pointerover', (e) => {
-      if (e.pointerType && e.pointerType !== 'mouse') return;
+      setX(e.clientX); setY(e.clientY);
+      if (!shown) { shown = true; cur.classList.add('on'); }
       const t = e.target;
+      if (t === lastTarget) return;
+      lastTarget = t;
+      const inVf = !!(t && t.closest && t.closest('.vf'));
+      cur.classList.toggle('vf-hide', inVf);
+      if (inVf) { cur.classList.remove('hot', 'text'); return; }
       const isText = !!(t && t.closest && t.closest(TXT));
       const isHot = !isText && !!(t && t.closest && t.closest(HOT));
-      const inVf = !!(t && t.closest && t.closest('.vf'));
       const wasHot = cur.classList.contains('hot');
       cur.classList.toggle('text', isText);
       cur.classList.toggle('hot', isHot);
-      cur.classList.toggle('vf-hide', inVf);
       if (isHot && !wasHot) {
         cur.classList.remove('lock');
         void cur.offsetWidth;
@@ -1116,14 +1089,14 @@
     }, { passive: true });
     doc.addEventListener('pointerdown', (e) => {
       if (e.pointerType && e.pointerType !== 'mouse') return;
+      setX(e.clientX); setY(e.clientY);
       cur.classList.add('press');
     }, { passive: true });
     const release = () => cur.classList.remove('press');
     doc.addEventListener('pointerup', release, { passive: true });
     doc.addEventListener('pointercancel', release, { passive: true });
-    root.addEventListener('mouseleave', () => { cur.classList.remove('on'); shown = false; });
+    root.addEventListener('mouseleave', () => { cur.classList.remove('on'); shown = false; lastTarget = null; });
     window.addEventListener('blur', () => { cur.classList.remove('on', 'press'); shown = false; });
-    void box;
   }
 
   /* ------------------------------ HERO DEPTH ------------------------------- */
@@ -1429,19 +1402,20 @@
     const txt = $('#gateLoadTxt');
     const wrap = $('#gateLoad');
     const p = total ? clamp(done / total, 0, 1) : 1;
-    if (bar) bar.style.transform = 'scaleX(' + p.toFixed(3) + ')';
-    if (done >= total) {
+    const ready = done >= total;
+    if (bar) bar.style.transform = 'scaleX(' + (ready ? 1 : 0.22 + 0.55 * p).toFixed(3) + ')';
+    if (ready) {
       if (wrap) wrap.classList.add('is-ready');
       if (txt) txt.textContent = 'Stills ready';
     } else if (txt) {
-      txt.textContent = 'Loading still ' + Math.max(1, done + 1) + ' of ' + total;
+      txt.textContent = 'Warming the hero still';
     }
   }
 
   splitKinetic();
   if (TTL.Scenes && TTL.Scenes.apply) TTL.Scenes.apply(doc);
-  if (TTL.Scenes && TTL.Scenes.pregen) TTL.Scenes.pregen(gateStep, markStillsReady);
-  else { gateStep(9, 9); markStillsReady(); }
+  if (TTL.Scenes && TTL.Scenes.pregen) TTL.Scenes.pregen(gateStep);
+  else gateStep(1, 1);
   renderLoop();
   renderPlaces();
   renderRoles();

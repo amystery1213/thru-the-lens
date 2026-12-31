@@ -3059,8 +3059,8 @@ body.is-closing .nav-mark { filter: drop-shadow(0 0 9px rgba(143, 230, 191, 0.85
 .af.on { opacity: 1; }
 .af-box {
   position: fixed;
-  left: var(--bx, -100px);
-  top: var(--by, -100px);
+  left: var(--x, -100px);
+  top: var(--y, -100px);
   width: 34px;
   height: 34px;
   margin: -17px 0 0 -17px;

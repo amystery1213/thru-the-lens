@@ -23,20 +23,23 @@ website/
     kit.css           kit bench: rig stage + gear docks + loadout + tile picker
     polish.css        polish layer: scroller hand-off, grain, chapter veil, scroll-linked type, hover/focus
     perf.css          perf layer: layer budget, raster grain tile, lighter blended plates (same look)
-    refresh.css       refresh layer (loaded last): calm surfaces, gate loader + aperture shutter,
-                      viewfinder shot chips, phone tabs/grid/overlays, type-scale floor
+    refresh.css       refresh layer (loaded last): seamless transparency-based section washes, grain
+                      tile, six-blade gate iris, viewfinder reticle cursor, phone transitions /
+                      Clippy compose + account + Following, Titris, home indicator, type-scale floor
   js/
     audio.js          Web Audio ambient bed + UI sfx (incl. mechanical shutter)
     main.js           gate, HUD, renderers, reveals, scroll transforms, pops, cursor, snap
     scenes.js         original procedural scene painters (fallback)
-    scenes-cine.js    CINEMA layer — film-still painters for all 9 scenes + serial paint queue
+    scenes-cine.js    CINEMA layer — film-still painters for all 9 scenes, serial paint queue,
+                      per-scene localStorage still cache, hero pregen + idle prewarm
     data.js · feed.js · gear.js · grader.js   site copy + interactive widgets
     vendor/lenis.min.js   self-hosted smooth scroll
   assets/
     fonts/            self-hosted woff2 (Dafora, Instrument Sans/Serif, IBM Plex Mono)
-    gear/             20 rendered gear models — `<id>.webp` cutout + `<id>-t.webp` tile
-    tex/              online textures (see Credits)
-    img/              share card (og-card.jpg, 1200×630) + app icons (192 / 512 / apple-touch)
+    gear/             20 rendered gear models — `<id>.webp` cutout + `<id>-t.webp` tile (requested with `?v=3`)
+    tex/              bundled online textures + generated film-grain tile (`grain.png`, 256×256 RGBA)
+    img/              share card (og-card.jpg, 1200×630) + box-less app icons (192 / 512 / apple-touch,
+                      transparent outside the ring) + transparent favicons
 ```
 
 ## Gear artwork
@@ -63,8 +66,17 @@ and the tile versions into the picker.
 - **Tile picker** — role tabs (`#gearSlots`) + card grid (`#gearItems`). Each card: rendered
   thumbnail, index, tag, name, description, mod chips, equipped badge. Cards stagger in on tab
   change; `←`/`→`/`↑`/`↓` walk the grid, `Home`/`End` jump to the ends.
-- **Preload** — once the kit nears the viewport, the open tab's tiles, the equipped cutouts and
-  the current body's lens combos load first; the rest follow on `requestIdleCallback`.
+- **Preload** — once the kit nears the viewport, wave one loads immediately (the open tab's tiles,
+  the equipped cutouts, the current body's three lens combos and any equipped lit render); every
+  other tile, cutout, lit render and combo is fed one image per idle slice (`requestIdleCallback`
+  with a 700 ms timeout, `setTimeout` fallback) so decoding never lands as a burst. Opening or
+  equipping the Body tab prefetches that body's three lens combos at once. Loaded images are kept
+  referenced so the decoded bitmaps stay warm for the first swap.
+- **Double-buffered swaps** — the body and every dock hold two stacked `<img>` layers. A swap
+  loads the next render into the idle layer and crossfades once decoded; a token per holder drops
+  stale loads, failed loads keep the current art, and layer 0 is seeded from the markup image so
+  nothing blinks through an empty frame. Equipping flips card state in place instead of rebuilding
+  the card grid.
 - **Loadout** — live list, six stat bars (width-transitioned), per-row delta chips (`+12`, `-6`),
   dynamic note, and a last-swap readout (`Light: Torch → Flood · Stealth −18 · Light +34`).
 
@@ -79,20 +91,35 @@ reflections, rim light, split-tone grade, grain, chromatic aberration, halation,
   nodes, and `pump()` paints one scene per idle slot with a short gap. No scene blocks first paint.
 - **`TTL.Scenes.assign(el, name)`** — deferred slots (feed posts, grader preview, anomaly modal) wait
   in line; if the scene is already cached it lands immediately.
-- **Cached output** — each scene is cached as a data URL / painted canvas; `get`, `dataUrlCss`,
-  `paintEl`, `apply`, `assign` are the public surface.
+- **Cached output** — each scene is cached as a data URL and persisted per scene in
+  `localStorage` (`ttl.scene.v4.<name>`, with quota-pressure eviction; the old `ttl.scenes.v3`
+  blob is dropped). The gate's load step only waits on the hero still; the remaining eight warm
+  in idle slices after the reveal via `prewarm()`. `get`, `dataUrlCss`, `paintEl`, `apply`,
+  `assign`, `pregen`, `prewarm` are the public surface.
 
 ## Interactions
 
 - **Gate** — `Enter with sound` starts the Web Audio bed; `Enter without sound` goes quiet.
+  The aperture emblem is six capped blades; on enter they slide 54 px along their own axes on a
+  staggered 0.42 s cubic ease so the hexagon closes to zero, then the loader hands off.
 - **Shutter snap** (click the nav logo, or press `P`) — plays the shutter sfx, the aperture mark in the
   logo snaps shut and turns amber, a small centre flash pops, then the page reloads with
   `?nointro=1&snap=1`; the landed page opens with the boot flash.
 - **Cursor** (fine pointers only) — autofocus cursor: 4 px centre dot tracks 1:1, four corner brackets
   trail on a lerp, snap inward + turn amber on anything clickable with a short lock pulse on entry,
-  compress on press, and swap to an I-beam bar over text fields.
-- **Fixed grain** — one viewport-fixed noise layer built from an inline SVG fractal-noise filter
-  (no image request), stepped-jittered; replaces the old scrolling static layers.
+  compress on press, and swap to an I-beam bar over text fields. Over the viewfinder the native
+  cursor is hidden entirely and the finder's own reticle fades in on hover or while rolling; it
+  steps aside while a report panel is open.
+- **Fixed grain** — one viewport-fixed layer textured with the generated 256×256 RGBA `grain.png`
+  tile (mixed-polarity speckle + clumps), jittered through 13 translate steps every 0.46 s at
+  opacity 0.28 (boosted to 0.42 closing / 0.34 rewinding), replacing the old SVG fractal-noise plate.
+- **Phone** — the device on the right runs three layers: home screen, Clippy (feed app with Feed /
+  Following / For you tabs, story filter, like/reply/share counters, and a compose sheet with tag
+  chips + reach meter), Titris (stack game), and the account cart, all cross-faded with
+  visibility-gated CSS transitions. Following is a persisted list (`ttl.following.v1`): each post
+  carries a Follow/Following pill, `@you` always stays visible, and an empty Following view offers
+  a one-tap "Show everyone" reset. A home indicator pill under the nav returns to the home screen
+  from any app.
 - **Scroll pops** — `[data-pop]` blocks arm hidden, then pop in via `IntersectionObserver`; siblings
   in one parent cascade (`--pd` 80 ms steps, capped 480 ms). Variants: default lift, `left`, `right`,
   `zoom`. Skipped under reduced motion.
@@ -130,3 +157,5 @@ hero title. Aubrey is converted to outlines, so no font file is needed at runtim
 - **Gear art** — original, rendered in-house (SDF studio renderer; crowbar, cutters, tape, waders,
   respirator, gloves, stock and tuned vans in Blender Cycles); see "Gear artwork".
 - **Type** — Dafora, Aubrey, Instrument Sans, Instrument Serif, IBM Plex Mono (all self-hosted).
+- **Film grain tile** — `assets/tex/grain.png`, generated in-house for this site (256×256 RGBA
+  speckle tile; see "Fixed grain").

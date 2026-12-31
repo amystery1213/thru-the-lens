@@ -4103,32 +4103,39 @@
 
   /* ================================= API ================================== */
   const painters = { hero: hero, waterpark: waterpark, mall: mall, hospital: hospital, subway: subway, motel: motel, quarry: quarry, room13: room13, cta: cta };
-  const STORE_KEY = 'ttl.scenes.v3';
+  const STORE_PREFIX = 'ttl.scene.v4.';
+  const LEGACY_KEY = 'ttl.scenes.v3';
   const cache = {};
-  /* stills are deterministic: keep finished frames on the machine so return visits
-     paint instantly instead of re-running the whole panorama pass */
+  function validStill(v) {
+    return typeof v === 'string' && v.indexOf('data:image/') === 0 && v.length > 1024 && v.length < 900000;
+  }
+  /* stills are deterministic: keep finished frames on the machine so return
+     visits paint instantly. one localStorage key per scene so a single paint
+     never rewrites the whole blob, and a quota hit only evicts older scenes */
   (function loadCache() {
-    try {
-      const raw = window.localStorage.getItem(STORE_KEY);
-      if (!raw) return;
-      const saved = JSON.parse(raw);
-      if (!saved || typeof saved !== 'object') return;
-      Object.keys(painters).forEach(function (k) {
-        const v = saved[k];
-        if (typeof v === 'string' && v.indexOf('data:image/') === 0 && v.length > 1024 && v.length < 900000) cache[k] = v;
-      });
-    } catch (e) {}
+    try { window.localStorage.removeItem(LEGACY_KEY); } catch (e) {}
+    Object.keys(painters).forEach(function (k) {
+      try {
+        const v = window.localStorage.getItem(STORE_PREFIX + k);
+        if (validStill(v)) cache[k] = v;
+      } catch (e) {}
+    });
   })();
-  let saveTimer = 0;
-  function saveCache() {
-    if (saveTimer) return;
-    saveTimer = setTimeout(function () {
-      saveTimer = 0;
-      const out = {};
-      Object.keys(painters).forEach(function (k) { if (cache[k]) out[k] = cache[k]; });
-      try { window.localStorage.setItem(STORE_KEY, JSON.stringify(out)); }
-      catch (e) { try { window.localStorage.removeItem(STORE_KEY); } catch (e2) {} }
-    }, 260);
+  function saveStill(name) {
+    const v = cache[name];
+    if (!validStill(v)) return;
+    try { window.localStorage.setItem(STORE_PREFIX + name, v); return; } catch (e) {}
+    const keys = Object.keys(cache).filter(function (k) { return k !== name; });
+    for (let i = 0; i < keys.length; i++) {
+      try { window.localStorage.removeItem(STORE_PREFIX + keys[i]); } catch (e2) {}
+      delete cache[keys[i]];
+      try { window.localStorage.setItem(STORE_PREFIX + name, v); return; } catch (e3) {}
+    }
+  }
+  function paintNamed(name, url) {
+    if (!url) return;
+    const nodes = document.querySelectorAll('[data-scene="' + name + '"]');
+    for (let i = 0; i < nodes.length; i++) nodes[i].style.backgroundImage = 'url("' + url + '")';
   }
   let _cv = null;
   let _out = null;
@@ -4168,8 +4175,11 @@
       if (window.console && console.error) console.error('cine scene failed: ' + name, e);
     }
     const url = encodeStill();
-    cache[name] = url;
-    if (url && url.indexOf('data:image/') === 0) saveCache();
+    if (url && url.indexOf('data:image/') === 0) {
+      cache[name] = url;
+      saveStill(name);
+      paintNamed(name, url);
+    }
     return url;
   }
   function dataUrlCss(name) { return 'url("' + get(name) + '")'; }
@@ -4179,8 +4189,8 @@
     const url = get(n);
     if (url) el.style.backgroundImage = 'url("' + url + '")';
   }
-  /* serial paint queue: one scene per idle tick so a burst of cards never stalls the main thread;
-     also yields while the page is actively scrolling so paints never land mid-gesture */
+  /* serial paint queue: one scene per idle tick so a burst of cards never stalls
+     the main thread; no scroll deferral, so an image never lags a gesture */
   const q = [];
   let pumping = false;
   let lastScrollAt = 0;
@@ -4193,14 +4203,13 @@
     if (pumping || !q.length) return;
     pumping = true;
     const run = function () {
-      if (performance.now() - lastScrollAt < 200) { pumping = false; setTimeout(pump, 170); return; }
       const el = q.shift();
       if (el) { el.__q = false; paintEl(el); }
       pumping = false;
       if (q.length) setTimeout(pump, 90);
     };
-    if (typeof requestIdleCallback === 'function') requestIdleCallback(run, { timeout: 650 });
-    else setTimeout(run, 32);
+    if (typeof requestIdleCallback === 'function') requestIdleCallback(run, { timeout: 420 });
+    else setTimeout(run, 16);
   }
   /* deferred assign for cards that want a scene by name (feed posts etc.) */
   const aq = [];
@@ -4215,14 +4224,16 @@
     if (aBusy || !aq.length) return;
     aBusy = true;
     const run = function () {
-      if (performance.now() - lastScrollAt < 200) { aBusy = false; setTimeout(pumpAssign, 170); return; }
       const it = aq.shift();
-      if (it) { const url = get(it[1]); if (url) it[0].style.backgroundImage = 'url("' + url + '")'; }
+      if (it) {
+        const url = get(it[1]);
+        if (url) it[0].style.backgroundImage = 'url("' + url + '")';
+      }
       aBusy = false;
       if (aq.length) setTimeout(pumpAssign, 90);
     };
-    if (typeof requestIdleCallback === 'function') requestIdleCallback(run, { timeout: 650 });
-    else setTimeout(run, 32);
+    if (typeof requestIdleCallback === 'function') requestIdleCallback(run, { timeout: 420 });
+    else setTimeout(run, 16);
   }
   const io = (typeof IntersectionObserver !== 'undefined') ? new IntersectionObserver(function (entries) {
     entries.forEach(function (en) {
@@ -4238,45 +4249,59 @@
       for (let i = 0; i < found.length; i++) list.push(found[i]);
     }
     list.forEach(function (el) {
-      if (!painters[el.getAttribute('data-scene')]) {
+      const name = el.getAttribute('data-scene');
+      if (!painters[name]) {
         el.setAttribute('data-painted', '1');
         if (OLD.paintEl) OLD.paintEl(el);
         return;
       }
       el.setAttribute('data-painted', '1');
-      if (io) io.observe(el); else enqueue(el);
+      if (cache[name]) el.style.backgroundImage = 'url("' + cache[name] + '")';
+      else if (io) io.observe(el);
+      else enqueue(el);
     });
   }
-  /* warm every site still one per tick while the gate is up; the progress callback
-     receives (done, total) so the boot screen can show real work instead of guessing */
+  /* boot paints the hero first so the gate reveal never waits on the other
+     eight. the rest warm in idle slices once the visitor is inside */
   const PREGEN = ['hero', 'waterpark', 'mall', 'hospital', 'subway', 'motel', 'quarry', 'room13', 'cta'];
   let pregenBusy = false;
   function pregen(onStep, onReady) {
     if (pregenBusy) return;
     pregenBusy = true;
-    const queue = PREGEN.filter(function (n) { return painters[n] && !cache[n]; });
-    const total = PREGEN.length;
-    let done = total - queue.length;
-    function report() {
+    function report(done) {
       if (!onStep) return;
-      try { onStep(done, total); } catch (e) {}
+      try { onStep(done, 1); } catch (e) {}
     }
     function ready() {
       pregenBusy = false;
+      report(1);
       if (onReady) { try { onReady(); } catch (e) {} }
     }
-    function step() {
-      report();
-      if (!queue.length) { ready(); return; }
-      setTimeout(function () {
+    if (cache.hero) { ready(); return; }
+    report(0);
+    setTimeout(function () {
+      get('hero');
+      ready();
+    }, 24);
+  }
+  let prewarmBusy = false;
+  function prewarm() {
+    if (prewarmBusy) return;
+    prewarmBusy = true;
+    const queue = PREGEN.filter(function (n) { return painters[n] && n !== 'hero' && !cache[n]; });
+    function next() {
+      if (!queue.length) { prewarmBusy = false; return; }
+      const run = function () {
+        if (!queue.length) { prewarmBusy = false; return; }
+        if (performance.now() - lastScrollAt < 320) { setTimeout(next, 360); return; }
         const name = queue.shift();
         if (name && !cache[name]) get(name);
-        done++;
-        step();
-      }, 24);
+        next();
+      };
+      if (typeof requestIdleCallback === 'function') requestIdleCallback(run, { timeout: 900 });
+      else setTimeout(run, 80);
     }
-    if (!queue.length) { report(); ready(); return; }
-    step();
+    next();
   }
-  TTL.Scenes = { get: get, dataUrlCss: dataUrlCss, apply: apply, paintEl: paintEl, assign: assign, pregen: pregen, names: Object.keys(painters) };
+  TTL.Scenes = { get: get, dataUrlCss: dataUrlCss, apply: apply, paintEl: paintEl, assign: assign, pregen: pregen, prewarm: prewarm, names: Object.keys(painters) };
 })();
