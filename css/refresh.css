@@ -13,31 +13,28 @@ body::before { display: none !important; }
 main::after { display: none !important; }
 #drift, .hero-fx, .static-fx, .static-fx-b { display: none !important; }
 
-/* animated film grain: one small tile, seven poses per 0.92s (~7.6 jumps/s,
-   a quarter of the old full-frame redraw rate), low opacity so it reads as
-   grain on the plates instead of TV snow over the whole room */
+/* film grain as a backdrop texture: one small tile at 0.05 opacity — a faint
+   tooth on the dark room, not TV snow over the plates and type. four tiny
+   poses per 3.6s (~1.1 shifts/s) so the sheet still breathes a little. */
 body .grain {
   inset: -72px;
-  opacity: 0.15;
+  opacity: 0.05;
   background-image: url("../assets/tex/grain.png");
   background-size: 256px 256px;
   background-repeat: repeat;
-  animation: grainStep 0.92s steps(1) infinite !important;
+  animation: grainStep 3.6s steps(1) infinite !important;
   transform: none;
 }
 @keyframes grainStep {
   0%   { transform: translate3d(0, 0, 0); }
-  14%  { transform: translate3d(-34px, 22px, 0); }
-  28%  { transform: translate3d(28px, -38px, 0); }
-  43%  { transform: translate3d(-18px, -26px, 0); }
-  57%  { transform: translate3d(44px, 16px, 0); }
-  71%  { transform: translate3d(-46px, -10px, 0); }
-  86%  { transform: translate3d(12px, 40px, 0); }
+  25%  { transform: translate3d(-16px, 10px, 0); }
+  50%  { transform: translate3d(14px, -12px, 0); }
+  75%  { transform: translate3d(-10px, -9px, 0); }
   100% { transform: translate3d(0, 0, 0); }
 }
-body.is-closing .grain { opacity: 0.21; }
-body.is-rewinding .grain { opacity: 0.18; }
-body.boot-snap .grain { opacity: 0.18; animation-duration: 0.5s; }
+body.is-closing .grain { opacity: 0.085; }
+body.is-rewinding .grain { opacity: 0.07; }
+body.boot-snap .grain { opacity: 0.07; animation-duration: 1.2s; }
 
 .phone-glow {
   animation: none !important;

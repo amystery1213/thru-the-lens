@@ -26,7 +26,7 @@ body .grain,
 #drift .mote { will-change: transform, opacity !important; }
 .gate[hidden] { display: none !important; }
 
-/* 2 · film grain: tuned in refresh.css (small tile, 7 poses per 0.92s) */
+/* 2 · film grain: tuned in refresh.css (faint 0.05 tile, 4 slow poses per 3.6s) */
 
 /* 3 · old dust plate (156% viewport, overlay blend) → static scanline veil */
 body::after { content: none !important; animation: none !important; }

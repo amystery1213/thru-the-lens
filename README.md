@@ -124,9 +124,10 @@ reflections, rim light, split-tone grade, grain, chromatic aberration, halation,
   the finder's own reticle fades in on hover or while rolling; it steps aside while a report panel
   is open.
 - **Fixed grain** — one viewport-fixed layer textured with the generated 256×256 RGBA `grain.png`
-  tile (mixed-polarity speckle + clumps), inset `-72px`, jittered through 7 translate poses per
-  0.92 s (~7.6 jumps/s) at opacity 0.15 (0.21 closing / 0.18 rewinding), replacing the old SVG
-  fractal-noise plate.
+  tile (mixed-polarity speckle + clumps), inset `-72px`, running as a faint backdrop texture at
+  opacity 0.05 (0.085 closing / 0.07 rewinding) with four small translate poses per 3.6 s
+  (~1.1 shifts/s) so it reads as tooth on the dark room, not snow over the plates, replacing the
+  old SVG fractal-noise plate.
 - **Phone** — the device on the right runs three layers: home screen, Clippy (feed app with Feed /
   Following / For you tabs, story filter, like/reply/share counters, and a compose sheet with tag
   chips + reach meter), Titris (stack game), and the account cart, all cross-faded with
